@@ -1,0 +1,268 @@
+{
+  "id": "m02",
+  "number": 2,
+  "title": "Graph Search Basics: BFS & DFS",
+  "shortTitle": "BFS & DFS",
+  "summary": "Explains frontier discipline: a FIFO queue gives BFS level-by-level expansion and fewest-edge paths on unweighted maps, while a LIFO stack gives DFS depth-first expansion with no optimality guarantee.",
+  "examCoverage": [
+    "Paper B §I.2",
+    "Paper B §II.1",
+    "Paper C §I.2",
+    "Paper C §II.1"
+  ],
+  "learningGoals": [
+    "Trace BFS and DFS by hand on a small directed graph and list the expansion order.",
+    "Explain why BFS returns a fewest-edges path while DFS does not.",
+    "State the frontier data structure, memory cost and completeness of each method.",
+    "Answer the BFS and DFS true-or-false statements with a one-line justification."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Search problems and the frontier",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A graph search problem has a start node, a goal test, a set of states, edges with costs, and a successor function. For the robot, nodes are map locations, edges are walkable stretches, and cost is metres or travel time."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "node / state", "v": "one location on the campus map, e.g. S, A, G"},
+            {"k": "edge", "v": "an allowed move from one node to a neighbour, with a cost"},
+            {"k": "frontier (open list)", "v": "nodes generated but not yet expanded"},
+            {"k": "expanded / closed set", "v": "nodes already removed from the frontier and processed"},
+            {"k": "solution path", "v": "an ordered list of edges from S to G"}
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "The universal search loop",
+          "items": [
+            "Put the start node in the frontier.",
+            "Pop one node from the frontier — the data structure decides which (queue = BFS, stack = DFS).",
+            "If the node passes the goal test, return the reconstructed path.",
+            "Otherwise expand it: generate its children and add the unseen ones to the frontier.",
+            "Repeat until the goal is returned or the frontier is empty (no solution)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The difference between BFS and DFS is only **which node the frontier yields next**: BFS uses a FIFO queue, DFS uses a LIFO stack. Costs play no part in either method."
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Frontier versus expanded set",
+          "text": "The frontier holds candidates waiting to be expanded; the expanded/visited set prevents loops. A node can sit in the frontier while a different path to it is discovered — that is why duplicate checking matters."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "BFS: fewest edges by level",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "BFS expands nodes in order of depth: S first, then every node at distance 1, then distance 2, and so on. On an unweighted map that order is exactly what makes the first goal path the fewest-edges path."
+        },
+        {
+          "type": "steps",
+          "title": "How to trace BFS",
+          "items": [
+            "Write the frontier as a queue; start with [S].",
+            "Pop the leftmost node and mark it expanded.",
+            "Append its unseen neighbours on the right, in the order the question states.",
+            "Record the parent of every newly discovered node.",
+            "Stop when the goal is popped; read the path by following parents back to S."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: BFS on a small map",
+          "body": "Map (directed): S→A, S→B, S→C, A→D, B→D, C→G, D→G. Expand neighbours in alphabetical order. Step 1: queue [S]; pop S → enqueue A, B, C. Step 2: queue [A,B,C]; pop A → enqueue D. Step 3: pop B → its child D is already discovered, skip. Step 4: pop C → enqueue G. Step 5: pop D → G already discovered, skip. Step 6: pop G, which is the goal. Expansion order: S, A, B, C, D, G. Parents: G←C←S. BFS answer: S→C→G, which has 2 edges. Note that S→A→D→G has 3 edges, so BFS correctly prefers the 2-edge route."
+        },
+        {
+          "type": "table",
+          "head": ["BFS property", "Value", "Why"],
+          "rows": [
+            ["Frontier", "FIFO queue", "First generated is first expanded, so expansion is level by level."],
+            ["Goal guarantee", "Fewest edges when every edge cost is equal", "All nodes at depth k are expanded before any at depth k+1."],
+            ["Completeness", "Yes on finite maps with finite branching", "Every reachable node is eventually generated."],
+            ["Memory", "O(b^d) nodes", "The whole current level waits in the queue."]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: BFS means fewest edges",
+          "text": "Paper B §I.2 and Paper C §I.2 both reward 'fewest edges/moves' for BFS on a unit-cost map. An option saying 'minimum total cost' while edge costs differ is the wrong option."
+        },
+        {
+          "type": "p",
+          "text": "The safe phrasing for the exam: BFS finds the route with the fewest edges when all moves cost the same; it does not look at edge costs at all."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "DFS: dive deep with a stack",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "DFS expands the most recently generated node first: it follows one branch to the end, then backtracks. It uses far less memory than BFS but makes no optimality promise."
+        },
+        {
+          "type": "steps",
+          "title": "How to trace DFS",
+          "items": [
+            "Write the frontier as a stack; start with [S].",
+            "Pop the top node and mark it expanded.",
+            "Push its unseen neighbours so that the desired first neighbour ends on top (push in reverse of the expansion order).",
+            "Continue until the goal is popped; reconstruct the path from the parents."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: DFS on the same map",
+          "body": "Same map and alphabetical order: S→A, S→B, S→C, A→D, B→D, C→G, D→G. Step 1: stack [S]; pop S and push C, B, A so that A is on top → stack [C,B,A]. Step 2: pop A, push D → stack [C,B,D]. Step 3: pop D, push G → stack [C,B,G]. Step 4: pop G, which is the goal. Expansion order: S, A, D, G. DFS answer: S→A→D→G with 3 edges. BFS returned the 2-edge path S→C→G, so DFS is not optimal even on this unweighted map."
+        },
+        {
+          "type": "table",
+          "head": ["Feature", "BFS", "DFS"],
+          "rows": [
+            ["Frontier structure", "queue (FIFO)", "stack (LIFO)"],
+            ["Expansion order", "level by level", "deepest branch first"],
+            ["Fewest-edge guarantee", "yes on unweighted maps", "no"],
+            ["Minimum total-cost guarantee", "no (unless all costs equal)", "no"],
+            ["Memory", "O(b^d), grows with depth", "O(b·m), only the current path"],
+            ["Complete on finite graphs", "yes", "yes only if visited nodes are not re-expanded"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: DFS is not a cheapest-route method",
+          "text": "Paper C §II.1 claims DFS guarantees a minimum-total-cost route on every weighted map — **False**. Neither BFS nor DFS reads edge costs, so neither can guarantee minimum cost when costs differ."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Guarantees: the two True/False starters",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "True/False questions attack one word at a time. For BFS and DFS the dangerous words are **always** and **total cost**."
+        },
+        {
+          "type": "keyval",
+          "title": "Guarantee conditions",
+          "items": [
+            {"k": "BFS optimal for edges", "v": "only when all edge costs are equal (typically 1); then fewest edges = lowest cost"},
+            {"k": "BFS with unequal costs", "v": "no minimum-cost guarantee — it may return a more expensive route with fewer edges"},
+            {"k": "DFS anywhere", "v": "no optimality guarantee: neither fewest edges nor lowest cost"},
+            {"k": "Both on finite graphs", "v": "complete if visited nodes are not re-expanded; cycles or infinite branches break them"}
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Paper statement", "Answer", "One-line reason"],
+          "rows": [
+            ["B §II.1: BFS always finds the smallest-total-cost route even if edge costs differ", "False", "BFS counts edges, not costs."],
+            ["C §II.1: DFS guarantees a minimum-total-cost route on every weighted map", "False", "DFS ignores costs and is not optimal."]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: check the priority key",
+          "text": "When a statement says a method 'always' guarantees the minimum cost, check what the method orders by: BFS by depth, DFS by last-in, UCS by g, A* by g + h. Only the last two look at cost."
+        },
+        {
+          "type": "p",
+          "text": "Cheapest-route questions with different edge costs belong to UCS (m03) or A* (m04), not to BFS or DFS. Saying that cleanly is often worth the mark."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Tracing questions and decision rules",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An expansion-order question is settled by the frontier discipline plus the neighbour order stated in the question. Never reorder neighbours because another order 'looks more natural'."
+        },
+        {
+          "type": "steps",
+          "title": "How to answer an expansion-order question",
+          "items": [
+            "Copy the neighbour lists exactly as given.",
+            "Maintain the frontier in sequence, showing it after each pop.",
+            "Mark expanded nodes and skip duplicates.",
+            "Record each node's parent for the final path.",
+            "Write the expansion order and the final path as two separate answers."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "BFS: pop front, enqueue back → level order.  DFS: pop back, push back → depth order.",
+          "note": "The queue-versus-stack choice is the whole difference between the two methods."
+        },
+        {
+          "type": "keyval",
+          "title": "Decision rule",
+          "items": [
+            {"k": "Question asks fewest edges / fewest moves / unit cost", "v": "answer BFS"},
+            {"k": "Question asks any path / low memory / dive deep", "v": "answer DFS"},
+            {"k": "Question asks minimum total cost with different edge costs", "v": "answer UCS (m03), not BFS or DFS"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Trace format that earns marks",
+          "text": "Show a frontier line after each pop, e.g. 'pop S → queue [A,B,C]', then list the parents and the final path. Name the method and give the answer explicitly; an unlabelled frontier is hard to mark."
+        },
+        {
+          "type": "p",
+          "text": "Complexity shorthand: b = branching factor, d = depth of the shallowest goal, m = maximum depth. BFS time and memory are O(b^d); DFS time is O(b^m) but memory is only O(b·m)."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "graph search problem", "definition": "A start node, a goal test, a set of states, a successor function and edge costs, searched by repeatedly expanding frontier nodes."},
+    {"term": "frontier", "definition": "The set of nodes that have been generated but not yet expanded; its data structure (queue or stack) defines BFS or DFS."},
+    {"term": "expansion", "definition": "Removing a node from the frontier and generating its children as new candidates."},
+    {"term": "visited set", "definition": "The nodes already expanded; it prevents loops and repeated work."},
+    {"term": "completeness", "definition": "A search method is complete if it is guaranteed to find a solution whenever one exists."},
+    {"term": "optimality", "definition": "A search method is optimal if it is guaranteed to return a solution with the lowest possible total cost."},
+    {"term": "branching factor (b)", "definition": "The average number of children generated from one node."},
+    {"term": "depth (d)", "definition": "The number of edges on the path from the start node to a given node; for BFS, d is the depth of the shallowest goal."}
+  ],
+  "formulas": [
+    {"name": "Frontier discipline", "text": "BFS: queue (FIFO) — pop front, add back. DFS: stack (LIFO) — pop back, add back.", "when": "Use it to decide the expansion order in every trace question."},
+    {"name": "BFS optimality condition", "text": "fewest edges = smallest total cost  ⟺  all edge costs are equal", "when": "Only under this condition may BFS be called cost-optimal."},
+    {"name": "Simple complexity bounds", "text": "BFS: time O(b^d), space O(b^d). DFS: time O(b^m), space O(b·m).", "when": "b = branching factor, d = goal depth, m = maximum depth."}
+  ],
+  "examTips": [
+    "For expansion-order traces keep a frontier line after every pop; the working is where the method marks come from.",
+    "Say 'fewest edges' for BFS, never 'cheapest route', unless the question states all edge costs are equal.",
+    "Tie-breaking in BFS/DFS follows the neighbour order given in the question; state the order you used in one line.",
+    "If the question asks for the route itself, reconstruct it from the parent links — do not read it off the frontier."
+  ],
+  "commonTraps": [
+    "Claiming BFS finds the minimum-cost route when costs differ: it minimises edges, not cost.",
+    "Calling DFS 'complete and optimal on finite graphs': it is complete only with cycle handling and never cost-optimal.",
+    "Forgetting the visited set, which turns BFS/DFS traces into infinite loops on cyclic campus maps."
+  ],
+  "checklist": [
+    "I can trace BFS with a queue and DFS with a stack on a small map.",
+    "I can state the expansion order and reconstruct the goal path with parents.",
+    "I can explain the fewest-edges guarantee and its equal-cost condition.",
+    "I can name the frontier structure, memory cost and completeness of each method.",
+    "I can answer the Paper B §II.1 and Paper C §II.1 statements as False with a reason.",
+    "I know that different edge costs mean UCS or A*, not BFS or DFS."
+  ]
+}

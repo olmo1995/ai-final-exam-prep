@@ -1,0 +1,42 @@
+{
+  "id": "paper-b",
+  "title": "Paper B — Full Mock Exam",
+  "subtitle": "Campus delivery robot · 120 minutes · 100 marks · closed book",
+  "durationMinutes": 120,
+  "totalMarks": 100,
+  "sections": [
+    {
+      "id": "I",
+      "title": "Section I — Multiple-Choice Questions",
+      "instructions": "10 questions × 2 marks = 20 marks. Select ONE best answer.",
+      "questionIds": [
+        "pb-mcq-01", "pb-mcq-02", "pb-mcq-03", "pb-mcq-04", "pb-mcq-05",
+        "pb-mcq-06", "pb-mcq-07", "pb-mcq-08", "pb-mcq-09", "pb-mcq-10"
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Section II — True or False",
+      "instructions": "5 questions × 2 marks = 10 marks. Write True or False.",
+      "questionIds": ["pb-tf-01", "pb-tf-02", "pb-tf-03", "pb-tf-04", "pb-tf-05"]
+    },
+    {
+      "id": "III",
+      "title": "Section III — Calculations and Algorithmic Procedures",
+      "instructions": "35 marks. Show intermediate calculation steps; state the final decision.",
+      "questionIds": ["pb-calc-01", "pb-calc-02", "pb-calc-03", "pb-calc-04", "pb-calc-05"]
+    },
+    {
+      "id": "IV",
+      "title": "Section IV — Python Code Reading",
+      "instructions": "3 questions × 5 marks = 15 marks. Give the printed output or the computed values.",
+      "questionIds": ["pb-code-01", "pb-code-02", "pb-code-03"]
+    },
+    {
+      "id": "V",
+      "title": "Section V — Integrated Understanding",
+      "instructions": "20 marks. Short, precise answers; one sentence per method is enough.",
+      "questionIds": ["pb-int-01", "pb-int-02"]
+    }
+  ]
+}

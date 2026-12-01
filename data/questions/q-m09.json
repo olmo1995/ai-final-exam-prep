@@ -1,0 +1,233 @@
+{
+  "file": "q-m09",
+  "items": [
+    {
+      "id": "m09-q01",
+      "module": "m09",
+      "topic": "Classification task identification",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A dataset records each historical delivery with route distance, weather, congestion index, and a label that is either 'safe' or 'unsafe'. Training a model to predict that label is:",
+      "choices": [
+        { "id": "A", "text": "Binary classification" },
+        { "id": "B", "text": "Regression" },
+        { "id": "C", "text": "Clustering" },
+        { "id": "D", "text": "Adversarial search" }
+      ],
+      "answer": "A",
+      "source": "Paper B §V.2 (task identification variant)",
+      "explanation": "The target is one of two discrete classes, so the task is binary classification. Regression would be needed for a numeric target such as minutes."
+    },
+    {
+      "id": "m09-q02",
+      "module": "m09",
+      "topic": "Regression task identification",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Using the same trip features to predict the delivery duration in minutes is:",
+      "choices": [
+        { "id": "A", "text": "Classification" },
+        { "id": "B", "text": "Regression" },
+        { "id": "C", "text": "Reinforcement learning" },
+        { "id": "D", "text": "Rule-based inference" }
+      ],
+      "answer": "B",
+      "source": "Paper C §V.2 (task identification variant)",
+      "explanation": "Minutes are a continuous numeric target, which makes the task regression. The word 'minutes' is the quickest cue in the exam: a number to be predicted means regression."
+    },
+    {
+      "id": "m09-q03",
+      "module": "m09",
+      "topic": "Features versus label",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In a delivery dataset, which of these is the label (target) for a model that predicts how many minutes a trip takes?",
+      "choices": [
+        { "id": "A", "text": "Route distance in kilometres" },
+        { "id": "B", "text": "Congestion index" },
+        { "id": "C", "text": "Actual delivery time in minutes" },
+        { "id": "D", "text": "Weather condition" }
+      ],
+      "answer": "C",
+      "source": "Paper B §V.2 (data variant)",
+      "explanation": "Features are the inputs used to make the prediction; the label is the known answer the model is trained to reproduce. Here the known delivery time is the target, so A, B and D are features."
+    },
+    {
+      "id": "m09-q04",
+      "module": "m09",
+      "topic": "Prediction versus safe plan",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A regression model predicts that a route will take 12 minutes. Why does this prediction not guarantee that the route can safely be executed?",
+      "choices": [
+        { "id": "A", "text": "It says nothing about obstacles, collisions, or other safety constraints" },
+        { "id": "B", "text": "Regression models cannot use input features" },
+        { "id": "C", "text": "It can only be computed after the trip is finished" },
+        { "id": "D", "text": "Predictions are always overestimates" }
+      ],
+      "answer": "A",
+      "source": "Paper C §V.2 (limits variant)",
+      "explanation": "A time prediction is an estimate learnt from history, not a plan check. A planner or rule-based safety layer must still verify reachability, obstacle clearance and collision avoidance before the robot moves."
+    },
+    {
+      "id": "m09-q05",
+      "module": "m09",
+      "topic": "Regression outputs",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A regression model outputs a discrete class label such as 'safe' or 'unsafe'.",
+      "answer": false,
+      "source": "Paper B §V.2 (concept variant)",
+      "explanation": "Regression predicts a numeric value such as minutes or distance. A discrete class label is the output of a classifier, so this statement swaps the two task types."
+    },
+    {
+      "id": "m09-q06",
+      "module": "m09",
+      "topic": "Supervised training examples",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "In supervised learning, each training example pairs an input feature vector with a known target label or value.",
+      "answer": true,
+      "source": "Paper C §V.2 (pipeline variant)",
+      "explanation": "Supervision means the correct answer is supplied during training. The model compares its forward prediction with that known target and uses the loss to update parameters."
+    },
+    {
+      "id": "m09-q07",
+      "module": "m09",
+      "topic": "Train-test split counts",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A route dataset contains 420 labelled trips and 5 input features per trip (distance, congestion index, weather code, time of day, battery level). The team uses a 70% / 30% train-test split. Compute the number of training samples, the number of test samples, and the number of feature values in the training input matrix.",
+      "fields": [
+        { "id": "f1", "label": "training samples", "answer": 294, "tolerance": 0.01 },
+        { "id": "f2", "label": "test samples", "answer": 126, "tolerance": 0.01 },
+        { "id": "f3", "label": "feature values in the training input matrix", "answer": 1470, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "If the target column is delivery time in minutes, what kind of learning problem is this?",
+        "choices": [
+          { "id": "A", "text": "Regression on a numeric target" },
+          { "id": "B", "text": "Classification into class labels" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper B §V.2 (pipeline variant)",
+      "solution": [
+        "Training samples = 420 × 0.70 = 294",
+        "Test samples = 420 − 294 = 126",
+        "Training input matrix = 294 × 5 = 1470 feature values"
+      ],
+      "explanation": "The split keeps rows intact: each of the 294 training rows still has 5 features, giving 1470 values. Losing the row/column distinction is the usual slip."
+    },
+    {
+      "id": "m09-q08",
+      "module": "m09",
+      "topic": "Evaluating a safety classifier",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 7,
+      "prompt": "A safety classifier is evaluated on 60 held-out routes: 15 are truly unsafe and 45 are truly safe. Of the 15 unsafe routes it flags 12 as unsafe; of the 45 safe routes it passes 39 as safe. Compute the number of correct predictions, the accuracy on the 60 routes, the number of false alarms, and the number of missed unsafe routes.",
+      "fields": [
+        { "id": "f1", "label": "correct predictions", "answer": 51, "tolerance": 0.01 },
+        { "id": "f2", "label": "accuracy on the 60 routes", "answer": 0.85, "tolerance": 0.005 },
+        { "id": "f3", "label": "false alarms (safe routes flagged unsafe)", "answer": 6, "tolerance": 0.01 },
+        { "id": "f4", "label": "missed unsafe routes", "answer": 3, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "What kind of learning task is this model performing?",
+        "choices": [
+          { "id": "A", "text": "Binary classification" },
+          { "id": "B", "text": "Regression" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper C §V.2 (evaluation variant)",
+      "solution": [
+        "Correct predictions = 12 correctly flagged unsafe + 39 correctly passed safe = 51",
+        "Accuracy = 51 / 60 = 0.85",
+        "False alarms = 45 − 39 = 6; missed unsafe routes = 15 − 12 = 3"
+      ],
+      "explanation": "Accuracy counts all four cells of the confusion table. The 6 false alarms matter for a robot even though accuracy is 0.85, because a safety screen should keep false negatives small."
+    },
+    {
+      "id": "m09-q09",
+      "module": "m09",
+      "topic": "Regression error metrics",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A regression model predicts delivery times of 10, 12, 9 and 15 minutes for four trips. The actual times were 11, 14, 9 and 13 minutes. Compute the mean absolute error (MAE), the mean squared error (MSE), and the root mean squared error (RMSE), all in minutes.",
+      "fields": [
+        { "id": "f1", "label": "MAE in minutes", "answer": 1.25, "tolerance": 0.01 },
+        { "id": "f2", "label": "MSE in squared minutes", "answer": 2.25, "tolerance": 0.01 },
+        { "id": "f3", "label": "RMSE in minutes", "answer": 1.5, "tolerance": 0.01 }
+      ],
+      "source": "Paper B §V.2 (regression evaluation variant)",
+      "solution": [
+        "Absolute errors: |10−11| = 1, |12−14| = 2, |9−9| = 0, |15−13| = 2, so MAE = 5/4 = 1.25 minutes",
+        "Squared errors: 1, 4, 0, 4, so MSE = 9/4 = 2.25",
+        "RMSE = √2.25 = 1.5 minutes"
+      ],
+      "explanation": "MAE and RMSE are reported in minutes while MSE is in squared minutes. MSE punishes the two 2-minute errors more heavily, which is why RMSE (1.5) is larger than MAE (1.25)."
+    },
+    {
+      "id": "m09-q10",
+      "module": "m09",
+      "topic": "Counting labels in Python",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "The code summarises a tiny labelled dataset where 1 means safe and 0 means unsafe. Read it and write exactly what it prints, one line per print statement.",
+      "code": "samples = [(\"route_a\", 1), (\"route_b\", 0), (\"route_c\", 1)]\nsafe = 0\nfor name, label in samples:\n    safe = safe + label\nprint(safe)\nprint(len(samples) - safe)",
+      "expected": ["2", "1"],
+      "normalize": "trim",
+      "source": "Paper B §IV.1 (code variant)",
+      "explanation": "The loop adds the labels 1 + 0 + 1 = 2, so the first print is 2. There are 3 samples and 2 safe ones, so len(samples) - safe prints 1, the number of unsafe routes."
+    },
+    {
+      "id": "m09-q11",
+      "module": "m09",
+      "topic": "Order of the training pipeline",
+      "type": "order",
+      "difficulty": 1,
+      "marks": 5,
+      "prompt": "Put the stages of one supervised-learning training iteration in the correct order.",
+      "items": [
+        "Collect labelled examples with features and targets",
+        "Choose a model whose parameters will be learned",
+        "Compute a forward prediction with the current parameters",
+        "Calculate the loss against the known label or value",
+        "Calculate the gradient of the loss",
+        "Update the parameters and repeat over the dataset"
+      ],
+      "source": "Paper C §V.2 (pipeline variant)",
+      "explanation": "The model must predict before a loss can exist, the loss must exist before its gradient, and the update comes last. Data collection is the start, so the ordering follows the information flow forward then backward."
+    },
+    {
+      "id": "m09-q12",
+      "module": "m09",
+      "topic": "Learning tasks and pipeline (integrated)",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "The robot's records include route length, weather, congestion index, actual delivery time and safety labels. (a) Which learning task predicts whether a route is safe, and how can the output help choose an action? (b) Which task predicts delivery time in minutes, and how can predictions be compared? (c) List the stages between training samples and parameter updates, and explain why a good prediction alone does not guarantee a safe final route.",
+      "source": "Paper B §V.2 and Paper C §V.2 (integrated variant)",
+      "explanation": "This is the integrated question both papers use: identify the task from the target type, describe how the output feeds a decision, then give the training loop and state its limits. Marks are earned for each of the three parts.",
+      "rubric": [
+        "Identifies safety prediction as binary classification and mentions a threshold or safety score",
+        "Identifies delivery-time prediction as regression and says to compare predicted times, usually preferring the smaller",
+        "Lists the pipeline order: forward prediction → loss calculation → gradient calculation → parameter update",
+        "Explains that predictions do not check obstacles, collisions or planning constraints, so a planner or rules must verify the route",
+        "Mentions that historical labelled examples are the training signal and that a model's output is only an estimate"
+      ],
+      "modelAnswer": "(a) Predicting 'safe' versus 'unsafe' is binary classification: the class label is discrete. The model can output a safety probability, and the robot screens candidate routes by requiring that probability to exceed a safety threshold before considering them. (b) Predicting delivery time in minutes is regression, because the target is numeric. Among routes that already pass the safety screen, the robot compares the predicted times and prefers the smaller one (or defines a score such as negative predicted time). (c) The stages are: forward prediction with the current parameters, loss calculation against the known target, gradient calculation, and parameter update using the learning rate; the loop repeats over the training set. A prediction only estimates time or safety from past data; it does not prove that the route is reachable, obstacle-free or collision-free, so a planner and rule-based safety checks are still required before the robot drives."
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "file": "q-m10",
+  "items": [
+    {
+      "id": "m10-q01",
+      "module": "m10",
+      "topic": "Role of the sigmoid",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "In binary logistic regression, what does the sigmoid function do to the linear score z = wx + b?",
+      "choices": [
+        { "id": "A", "text": "Maps it to a value between 0 and 1 that can be read as a probability" },
+        { "id": "B", "text": "Maps it to an integer class label directly" },
+        { "id": "C", "text": "Maps it to a non-negative distance" },
+        { "id": "D", "text": "Sorts the training examples by feature value" }
+      ],
+      "answer": "A",
+      "source": "Paper B §II.4 (concept variant)",
+      "explanation": "The sigmoid squashes any real score into (0, 1), so p = sigmoid(z) can be interpreted as the probability of class 1. The class decision itself would need a threshold such as 0.5."
+    },
+    {
+      "id": "m10-q02",
+      "module": "m10",
+      "topic": "The error term dz",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "For one training example with true label y and predicted probability p = sigmoid(z), which expression is the error dz used in the exam's parameter update?",
+      "choices": [
+        { "id": "A", "text": "dz = p − y" },
+        { "id": "B", "text": "dz = x × w" },
+        { "id": "C", "text": "dz = p + y" },
+        { "id": "D", "text": "dz = y − x" }
+      ],
+      "answer": "A",
+      "source": "Paper C §III.5 (formula variant)",
+      "explanation": "dz = p − y is the prediction error for binary cross-entropy with a sigmoid. It is negative when y = 1 and p is too small, and positive when y = 0 and p is too large."
+    },
+    {
+      "id": "m10-q03",
+      "module": "m10",
+      "topic": "Gradient-descent update rule",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Which pair of updates correctly performs one gradient-descent step for logistic regression with learning rate η?",
+      "choices": [
+        { "id": "A", "text": "w_new = w − η(dz × x), and b_new = b − η × dz" },
+        { "id": "B", "text": "w_new = w + η × z, and b_new = b + η × x" },
+        { "id": "C", "text": "w_new = w − η × y, and b_new = b − η × p" },
+        { "id": "D", "text": "w_new = w × dz, and b_new = b × dz" }
+      ],
+      "answer": "A",
+      "source": "Paper B §III.5 (formula variant)",
+      "explanation": "The gradient of the loss with respect to w is dz × x and with respect to b is dz, so gradient descent subtracts η times each gradient. Multiplying w by dz would shrink or flip it nonsensically."
+    },
+    {
+      "id": "m10-q04",
+      "module": "m10",
+      "topic": "Direction of a y = 1 update",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "For one example with y = 1 and p = 0.62, what is the sign of dz = p − y, and what does the gradient step do to the score for that example?",
+      "choices": [
+        { "id": "A", "text": "dz < 0, and the step raises the score for this example" },
+        { "id": "B", "text": "dz > 0, and the step raises the score for this example" },
+        { "id": "C", "text": "dz = 0, so no update is made" },
+        { "id": "D", "text": "dz < 0, and the step lowers the score for this example" }
+      ],
+      "answer": "A",
+      "source": "Paper B §III.5 (concept variant)",
+      "explanation": "dz = 0.62 − 1 = −0.38. Subtracting η × dz with a negative dz increases the weights along the feature, so the score and probability rise for this example, as they should for label 1."
+    },
+    {
+      "id": "m10-q05",
+      "module": "m10",
+      "topic": "Direction of a y = 0 update",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "With label y = 0, one gradient-descent step on an example whose predicted probability is 0.8 moves the model so that the predicted probability for the same input becomes lower.",
+      "answer": true,
+      "source": "Paper B §III.5 (concept variant)",
+      "explanation": "Here dz = 0.8 − 0 = 0.8 is positive, so the step subtracts a positive amount from the score and pushes the probability down for this input. The label direction always drives the prediction the correct way."
+    },
+    {
+      "id": "m10-q06",
+      "module": "m10",
+      "topic": "Sigmoid output range",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "For a very negative score z, the sigmoid can output exactly 0, so a logistic model can become fully certain that the class is 0.",
+      "answer": false,
+      "source": "Paper C §II.4 (property variant)",
+      "explanation": "The sigmoid approaches 0 as z tends to −∞ but never reaches it, so p is always strictly between 0 and 1. The model can be very confident but never perfectly certain, which is why probabilities are compared with a threshold."
+    },
+    {
+      "id": "m10-q07",
+      "module": "m10",
+      "topic": "One logistic update, y = 1",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 7,
+      "prompt": "One logistic-regression training example has x = 3 and y = 1. The current parameters are w = 0.2 and b = −0.1, with learning rate η = 0.5. Compute z = wx + b, then use the supplied value p = sigmoid(0.5) ≈ 0.622 for this example. Compute dz = p − y and dw = dz × x, then w_new = w − η × dw and b_new = b − η × dz.",
+      "fields": [
+        { "id": "f1", "label": "z = wx + b", "answer": 0.5, "tolerance": 0.01 },
+        { "id": "f2", "label": "dz = p − y", "answer": -0.378, "tolerance": 0.005 },
+        { "id": "f3", "label": "dw = dz × x", "answer": -1.134, "tolerance": 0.01 },
+        { "id": "f4", "label": "w_new", "answer": 0.767, "tolerance": 0.01 },
+        { "id": "f5", "label": "b_new", "answer": 0.089, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "After this update, what happens to the predicted probability for the same input x = 3?",
+        "choices": [
+          { "id": "A", "text": "It increases" },
+          { "id": "B", "text": "It decreases" },
+          { "id": "C", "text": "It stays exactly the same" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper B §III.5 (adapted with new numbers)",
+      "solution": [
+        "z = 0.2 × 3 + (−0.1) = 0.5, and p ≈ 0.622",
+        "dz = 0.622 − 1 = −0.378; the negative error means the prediction is below the label",
+        "dw = dz × x = −0.378 × 3 = −1.134 and db = −0.378",
+        "w_new = 0.2 − 0.5 × (−1.134) = 0.2 + 0.567 = 0.767",
+        "b_new = −0.1 − 0.5 × (−0.378) = −0.1 + 0.189 = 0.089",
+        "The new score is 0.767 × 3 + 0.089 = 2.39, so the probability for this input increases."
+      ],
+      "explanation": "With y = 1 the prediction is too low, so dz is negative and the update adds to both parameters. Note the two minus signs: w_new = w − η × (negative) increases w."
+    },
+    {
+      "id": "m10-q08",
+      "module": "m10",
+      "topic": "One logistic update, y = 0",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 7,
+      "prompt": "One logistic-regression example has x = 2 and y = 0. The current parameters are w = 0.8 and b = 0.2, with learning rate η = 0.2. Use the supplied value p = sigmoid(1.8) ≈ 0.858 for this example. Compute dz = p − y, dw = dz × x, db = dz, then w_new = w − η × dw and b_new = b − η × db.",
+      "fields": [
+        { "id": "f1", "label": "dz = p − y", "answer": 0.858, "tolerance": 0.005 },
+        { "id": "f2", "label": "dw = dz × x", "answer": 1.716, "tolerance": 0.01 },
+        { "id": "f3", "label": "db = dz", "answer": 0.858, "tolerance": 0.005 },
+        { "id": "f4", "label": "w_new", "answer": 0.4568, "tolerance": 0.01 },
+        { "id": "f5", "label": "b_new", "answer": 0.0284, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "After the update, the probability of class 1 for this example will:",
+        "choices": [
+          { "id": "A", "text": "Decrease" },
+          { "id": "B", "text": "Increase" },
+          { "id": "C", "text": "Stay unchanged until the next example" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper C §III.5 (adapted with new numbers)",
+      "solution": [
+        "p ≈ 0.858 and dz = 0.858 − 0 = 0.858",
+        "dw = 0.858 × 2 = 1.716 and db = 0.858",
+        "w_new = 0.8 − 0.2 × 1.716 = 0.8 − 0.3432 = 0.4568",
+        "b_new = 0.2 − 0.2 × 0.858 = 0.2 − 0.1716 = 0.0284",
+        "The new score is 0.4568 × 2 + 0.0284 ≈ 0.942, so the predicted probability falls."
+      ],
+      "explanation": "With y = 0 the prediction is too high, so dz is positive and the step subtracts from both parameters. Students who keep dz = y − p get the wrong sign and incorrectly increase w."
+    },
+    {
+      "id": "m10-q09",
+      "module": "m10",
+      "topic": "One logistic update with negative score",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "One training example has x = 2 and y = 1. The current parameters are w = −0.4 and b = 0.1, with learning rate η = 0.5. Use the supplied value p = sigmoid(−0.7) ≈ 0.332. Compute z, dz, dw, db and the updated parameters.",
+      "fields": [
+        { "id": "f1", "label": "z = wx + b", "answer": -0.7, "tolerance": 0.01 },
+        { "id": "f2", "label": "dz = p − y", "answer": -0.668, "tolerance": 0.005 },
+        { "id": "f3", "label": "dw = dz × x", "answer": -1.336, "tolerance": 0.01 },
+        { "id": "f4", "label": "db = dz", "answer": -0.668, "tolerance": 0.005 },
+        { "id": "f5", "label": "w_new", "answer": 0.268, "tolerance": 0.01 },
+        { "id": "f6", "label": "b_new", "answer": 0.434, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "Does the predicted probability for x = 2 increase or decrease after the step?",
+        "choices": [
+          { "id": "A", "text": "It increases" },
+          { "id": "B", "text": "It decreases" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper B §III.5 (negative-score variant)",
+      "solution": [
+        "z = −0.4 × 2 + 0.1 = −0.7, so p ≈ 0.332",
+        "dz = 0.332 − 1 = −0.668",
+        "dw = −0.668 × 2 = −1.336 and db = −0.668",
+        "w_new = −0.4 − 0.5 × (−1.336) = −0.4 + 0.668 = 0.268",
+        "b_new = 0.1 − 0.5 × (−0.668) = 0.1 + 0.334 = 0.434",
+        "The new score is 0.268 × 2 + 0.434 = 0.97, so the probability rises."
+      ],
+      "explanation": "A negative current weight is allowed; the update still adds a positive amount because y = 1 and the probability is low. Check the signs twice: w_new = negative w minus a negative product becomes plus."
+    },
+    {
+      "id": "m10-q10",
+      "module": "m10",
+      "topic": "Tracing a logistic forward pass",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Read the code and write exactly what it prints, one line per print statement.",
+      "code": "import math\n\ndef sigmoid(z):\n    return 1 / (1 + math.exp(-z))\n\nw = 0.2\nb = -0.1\nx = 3\n\nz = w * x + b\np = sigmoid(z)\nprint(round(z, 2))\nprint(round(p, 3))",
+      "expected": ["0.5", "0.622"],
+      "normalize": "trim",
+      "source": "Paper B §III.5 (code variant)",
+      "explanation": "z = 0.2 × 3 + (−0.1) = 0.5, which rounds to 0.5. The sigmoid of 0.5 is about 0.62246, so round(p, 3) prints 0.622. Be careful to print the rounded value, not the raw float."
+    },
+    {
+      "id": "m10-q11",
+      "module": "m10",
+      "topic": "Ordering a gradient-descent step",
+      "type": "order",
+      "difficulty": 1,
+      "marks": 4,
+      "prompt": "Put the computations of one logistic-regression gradient-descent step in the order they must be performed.",
+      "items": [
+        "Compute the linear score z = w × x + b for the example",
+        "Apply the sigmoid to obtain p = sigmoid(z)",
+        "Compute the error dz = p − y",
+        "Compute the gradients dw = dz × x and db = dz",
+        "Update w and b using w_new = w − η × dw and b_new = b − η × db"
+      ],
+      "source": "Paper C §III.5 (method variant)",
+      "explanation": "The forward pass (z then p) must happen before the error, and the gradients must be known before the update. Reversing forward and backward passes is the standard tracing mistake."
+    },
+    {
+      "id": "m10-q12",
+      "module": "m10",
+      "topic": "Meaning of one parameter update",
+      "type": "short",
+      "difficulty": 2,
+      "marks": 8,
+      "prompt": "Explain in words what one logistic-regression parameter update does. Use the rule dz = p − y, dw = dz × x, db = dz, w_new = w − η × dw, b_new = b − η × db, and explain why the sign of the change is different for a label of 1 and a label of 0.",
+      "source": "Paper B §III.5 and Paper C §III.5 (integrated variant)",
+      "explanation": "A good answer follows the forward pass, the error, and the backward update, then interprets the two label cases. The key insight is that the error's sign automatically points the parameters in the correcting direction.",
+      "rubric": [
+        "Describes the forward pass z = wx + b and p = sigmoid(z)",
+        "Defines dz = p − y as the prediction error",
+        "Explains that w and b move opposite to the gradient, scaled by the learning rate η",
+        "Explains that with y = 1 a small p gives negative dz and raises the score, while with y = 0 a large p gives positive dz and lowers the score",
+        "Mentions that after one step the probability for that example moves toward the label"
+      ],
+      "modelAnswer": "For one example the model first computes the linear score z = w × x + b and turns it into a probability p = sigmoid(z). The error is dz = p − y, which is negative if the label is 1 but the model predicted too little, and positive if the label is 0 but the model predicted too much. The gradients are dw = dz × x and db = dz, and gradient descent subtracts a small multiple of them: w_new = w − η × dw and b_new = b − η × db. The learning rate η controls the step size. Because the subtraction uses the sign of dz, the step automatically pushes the score in the direction that reduces the error: up when y = 1 and p is too small, down when y = 0 and p is too large. Thus one update moves the predicted probability for that example toward its label."
+    }
+  ]
+}

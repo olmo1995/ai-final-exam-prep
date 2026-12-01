@@ -1,0 +1,223 @@
+{
+  "file": "q-m02",
+  "items": [
+    {
+      "id": "m02-q01",
+      "module": "m02",
+      "topic": "BFS frontier discipline",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "BFS keeps its frontier in a queue. From which end is the next node taken?",
+      "source": "Original practice — frontier data structures",
+      "explanation": "BFS is first-in-first-out: the oldest frontier node is removed next, which expands the map level by level. Taking the newest node (LIFO) is DFS.",
+      "choices": [
+        {"id": "A", "text": "The front, the oldest node (first in, first out)"},
+        {"id": "B", "text": "The back, the newest node (last in, first out)"},
+        {"id": "C", "text": "The node with the smallest edge cost"},
+        {"id": "D", "text": "A random node in the queue"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m02-q02",
+      "module": "m02",
+      "topic": "Fewest-moves guarantee",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Every move on the campus map costs the same 1 unit and the goal is reachable. Which method's first goal path is guaranteed to use the fewest moves?",
+      "source": "Paper C §I.2 (variant)",
+      "explanation": "BFS discovers nodes in order of increasing number of edges, so the first goal it reaches is a fewest-edge path. DFS may return a much longer path, and minimax or regression do not search a graph this way.",
+      "choices": [
+        {"id": "A", "text": "DFS"},
+        {"id": "B", "text": "BFS"},
+        {"id": "C", "text": "Minimax"},
+        {"id": "D", "text": "Logistic regression"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m02-q03",
+      "module": "m02",
+      "topic": "DFS behaviour",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Which statement about DFS on a finite map is correct?",
+      "source": "Original practice — BFS/DFS contrast",
+      "explanation": "DFS follows one branch as far as possible before backtracking, so it can return a long route even when a short one exists. Its memory advantage is typical but not guaranteed on every graph.",
+      "choices": [
+        {"id": "A", "text": "DFS always returns the path with the fewest edges"},
+        {"id": "B", "text": "DFS can dive deep along one branch and return a longer path even when a shorter one exists"},
+        {"id": "C", "text": "DFS always stores fewer nodes in the frontier than BFS"},
+        {"id": "D", "text": "DFS cannot find a goal on a tree"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m02-q04",
+      "module": "m02",
+      "topic": "BFS on weighted maps",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "On a map where edge costs differ, BFS returns the route with the smallest total cost.",
+      "source": "Paper B §II.1 (variant)",
+      "explanation": "False. BFS counts edges, not costs; a two-edge route with expensive edges can cost more than a three-edge cheap route. UCS is the cost-ordered method.",
+      "answer": false
+    },
+    {
+      "id": "m02-q05",
+      "module": "m02",
+      "topic": "Visited marking in BFS",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In BFS, marking a node visited as soon as it is added to the frontier means the first path recorded for that node uses the fewest edges.",
+      "source": "Original practice — BFS mechanics",
+      "explanation": "True. Nodes enter the frontier in nondecreasing edge-count order, so the first discovery of a node is along a fewest-edge path and later discoveries are ignored.",
+      "answer": true
+    },
+    {
+      "id": "m02-q06",
+      "module": "m02",
+      "topic": "Tracing BFS and DFS expansion counts",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A possible-move tree for the robot is: S has children A and B; A has children C and D; B has children E and F; C has child G, the goal.\nChildren are always visited left to right (A before B, C before D, E before F). BFS uses a FIFO queue; DFS uses a LIFO stack and explores the leftmost child first. A node is expanded when it is removed from the frontier, and the goal test happens at expansion.\nCount only the expansions that happen strictly before G is expanded.\n(a) How many nodes does BFS expand before expanding G?\n(b) How many nodes does DFS expand before expanding G?\n(c) How many edges lie on the path from S to G?",
+      "source": "Original practice — BFS/DFS trace with new tree",
+      "explanation": "BFS visits level by level: S, A, B, C, D, E, F, then G, so seven expansions happen before G. DFS goes S, A, C, then G, so only three expansions happen first. The path S–A–C–G has three edges.",
+      "fields": [
+        {"id": "f1", "label": "BFS expansions before G", "answer": 7, "tolerance": 0.1},
+        {"id": "f2", "label": "DFS expansions before G", "answer": 3, "tolerance": 0.1},
+        {"id": "f3", "label": "Edges on the path S to G", "answer": 3, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which method expands fewer nodes before reaching G on this tree?",
+        "choices": [
+          {"id": "A", "text": "BFS"},
+          {"id": "B", "text": "DFS"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "BFS order: S, A, B, C, D, E, F, then G, so 7 expansions happen before G.",
+        "DFS order: S, A, C, then G, so 3 expansions happen before G.",
+        "Path S–A–C–G has 3 edges."
+      ]
+    },
+    {
+      "id": "m02-q07",
+      "module": "m02",
+      "topic": "BFS queue trace on a small graph",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 6,
+      "prompt": "A small campus graph has these directed edges: S → A, S → B, A → C, B → C, B → D, C → G, D → G.\nBFS starts at S, uses a FIFO queue, adds neighbours in the order listed (A before B before C), and marks a node visited as soon as it is added to the queue. The goal test is performed when a node is removed and expanded.\n(a) Which position in the expansion order does G have? (S is position 1.)\n(b) How many nodes are expanded before G?\n(c) How many edges are on the path BFS records for G?",
+      "source": "Original practice — BFS queue trace (new graph)",
+      "explanation": "The expansion order is S, A, B, C, D, G: G is sixth, so five nodes come before it. G is discovered from C, whose parent is A, so the recorded path is S–A–C–G with three edges.",
+      "fields": [
+        {"id": "f1", "label": "Position of G in the expansion order", "answer": 6, "tolerance": 0.1},
+        {"id": "f2", "label": "Nodes expanded before G", "answer": 5, "tolerance": 0.1},
+        {"id": "f3", "label": "Edges on the BFS path for G", "answer": 3, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which node does BFS expand immediately after A?",
+        "choices": [
+          {"id": "A", "text": "B"},
+          {"id": "B", "text": "C"},
+          {"id": "C", "text": "D"},
+          {"id": "D", "text": "G"}
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "Queue after S: [A, B]; expand A (position 2), which adds C: [B, C].",
+        "Expand B (position 3), which adds D: [C, D]; expand C (position 4), which adds G: [D, G].",
+        "Expand D (position 5); expand G (position 6) and stop. Path: S–A–C–G, 3 edges."
+      ]
+    },
+    {
+      "id": "m02-q08",
+      "module": "m02",
+      "topic": "Fewest edges is not cheapest cost",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "On a weighted campus map only these two complete routes from S to G are feasible:\nR1: S–B–G with 2 edges and edge costs 5 and 5.\nR2: S–A–C–G with 3 edges and edge costs 2, 3 and 2.\nBFS ignores weights and returns the route with the fewest edges; UCS orders the frontier by accumulated cost g.\n(a) Total cost of the BFS route R1.\n(b) Total cost of the other route R2.\n(c) Cost of the cheapest complete route.\nThen decide which method returns the lower-cost route on this map.",
+      "source": "Original practice — BFS vs cost comparison (new data)",
+      "explanation": "R1 has fewer edges but costs 10, while R2 costs 7: BFS would return R1 and UCS would return R2. This shows the BFS guarantee is about edge count only, not cost.",
+      "fields": [
+        {"id": "f1", "label": "Total cost of R1", "answer": 10, "tolerance": 0.1},
+        {"id": "f2", "label": "Total cost of R2", "answer": 7, "tolerance": 0.1},
+        {"id": "f3", "label": "Cost of the cheapest complete route", "answer": 7, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which method returns the lower-cost route on this map?",
+        "choices": [
+          {"id": "A", "text": "BFS"},
+          {"id": "B", "text": "UCS"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "R1 = 5 + 5 = 10 (2 edges).",
+        "R2 = 2 + 3 + 2 = 7 (3 edges).",
+        "The cheapest complete route costs 7, and UCS finds it; BFS would return R1."
+      ]
+    },
+    {
+      "id": "m02-q09",
+      "module": "m02",
+      "topic": "BFS code output",
+      "type": "code-output",
+      "difficulty": 3,
+      "marks": 5,
+      "prompt": "Trace the BFS code and write the two printed lines.",
+      "source": "Original practice — Paper C §IV.2 style (new code)",
+      "explanation": "The queue gives expansion order S, A, B, C, D, G. Joining that order produces SABCDG and the loop appends six nodes in total.",
+      "code": "from collections import deque\n\ngraph = {'S': ['A', 'B'], 'A': ['C'], 'B': ['C', 'D'], 'C': ['G'], 'D': ['G'], 'G': []}\nqueue = deque(['S'])\nvisited = {'S'}\norder = []\nwhile queue:\n    node = queue.popleft()\n    order.append(node)\n    for nxt in graph[node]:\n        if nxt not in visited:\n            visited.add(nxt)\n            queue.append(nxt)\nprint(''.join(order))\nprint(len(order))",
+      "expected": ["SABCDG", "6"],
+      "normalize": "trim"
+    },
+    {
+      "id": "m02-q10",
+      "module": "m02",
+      "topic": "Ordering the BFS procedure",
+      "type": "order",
+      "difficulty": 2,
+      "marks": 4,
+      "prompt": "Put the BFS procedure in the correct order.",
+      "source": "Original practice — BFS mechanics",
+      "explanation": "BFS always takes the oldest queue entry, tests it for the goal and only then adds its unvisited neighbours to the back of the queue.",
+      "items": [
+        "Put the start node into a FIFO queue and mark it visited",
+        "Remove the node at the front of the queue",
+        "If the removed node is the goal, stop and return its path",
+        "Otherwise add each unvisited neighbour to the back of the queue and record the current node as its parent",
+        "Repeat until the queue is empty or the goal is found"
+      ]
+    },
+    {
+      "id": "m02-q11",
+      "module": "m02",
+      "topic": "Integrated: BFS versus DFS",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "Compare BFS and DFS for the campus delivery robot: the frontier data structure, the guarantee each does or does not give about the route, their memory behaviour, and one situation in which each is a reasonable choice.",
+      "source": "Original practice — Paper B §V.1 style (search comparison)",
+      "explanation": "The key contrast is FIFO versus LIFO, fewest edges versus any path, and frontier size. A good answer also notes that neither method minimises total cost when edge costs differ.",
+      "rubric": [
+        "BFS uses a FIFO queue; DFS uses a LIFO stack or recursion",
+        "On unweighted maps BFS returns a fewest-edge path; DFS guarantees no such thing",
+        "Neither guarantees the smallest total cost when edge costs differ",
+        "BFS usually stores roughly a whole level of nodes and needs more memory; DFS keeps one path plus siblings",
+        "Gives a sensible use for each: BFS for fewest-move routing, DFS for memory-limited deep exploration or full enumeration"
+      ],
+      "modelAnswer": "BFS stores the frontier in a first-in-first-out queue and removes the oldest node, so it explores the map level by level. On a finite unweighted map this means the first goal it reaches is a fewest-edge path, and it uses more memory because it keeps many frontier nodes from the same level. DFS stores the frontier as a last-in-first-out stack (or uses recursion), follows one branch as deep as possible, and keeps far fewer nodes, but it can return a long path even when a short one exists. Neither method looks at edge weights, so on a weighted map neither is guaranteed to return the cheapest route; UCS is needed for that. For the delivery robot, BFS is a reasonable choice for a fewest-move route on an unweighted campus map, while DFS is reasonable for memory-limited deep exploration, such as enumerating rooms on one corridor before backtracking."
+    }
+  ]
+}

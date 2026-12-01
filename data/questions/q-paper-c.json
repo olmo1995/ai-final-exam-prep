@@ -1,0 +1,509 @@
+{
+  "file": "q-paper-c",
+  "items": [
+    {
+      "id": "pc-mcq-01",
+      "module": "m06",
+      "topic": "Rule-based inference",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A robot observes 'low battery' and 'congestion ahead' and follows a predefined 'if ... then ...' rule to recharge first. Which approach does this best illustrate?",
+      "choices": [
+        { "id": "A", "text": "Rule-based inference" },
+        { "id": "B", "text": "Regression prediction" },
+        { "id": "C", "text": "Reinforcement learning" },
+        { "id": "D", "text": "Clustering" }
+      ],
+      "answer": "A",
+      "explanation": "The decision comes from matching observed facts to predefined IF-THEN rules, which is rule-based inference. Regression, reinforcement learning and clustering learn from data instead of applying explicit rules.",
+      "source": "Paper C §I.1"
+    },
+    {
+      "id": "pc-mcq-02",
+      "module": "m02",
+      "topic": "BFS on unweighted maps",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Each movement on a finite, unweighted map costs 1, and the goal is reachable. Which method is guaranteed to find a path using the fewest moves?",
+      "choices": [
+        { "id": "A", "text": "DFS" },
+        { "id": "B", "text": "BFS" },
+        { "id": "C", "text": "Minimax" },
+        { "id": "D", "text": "Logistic regression" }
+      ],
+      "answer": "B",
+      "explanation": "With unit edge costs BFS expands nodes level by level, so it first reaches the goal at minimum depth, i.e. with the fewest moves. DFS can wander down long branches, and Minimax and logistic regression are not search methods.",
+      "source": "Paper C §I.2"
+    },
+    {
+      "id": "pc-mcq-03",
+      "module": "m03",
+      "topic": "UCS expansion priority",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "When roads have different travel costs, what determines the expansion priority in UCS?",
+      "choices": [
+        { "id": "A", "text": "Most steps already taken" },
+        { "id": "B", "text": "Largest heuristic h" },
+        { "id": "C", "text": "Smallest accumulated cost g" },
+        { "id": "D", "text": "Shortest straight-line distance to the goal" }
+      ],
+      "answer": "C",
+      "explanation": "UCS orders the frontier by accumulated cost g(n), so the smallest g is expanded first. Heuristics belong to A*, and UCS ignores step count and straight-line distance.",
+      "source": "Paper C §I.3"
+    },
+    {
+      "id": "pc-mcq-04",
+      "module": "m04",
+      "topic": "Meaning of g(n) in A*",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In A*, f(n) = g(n) + h(n). What does g(n) mean?",
+      "choices": [
+        { "id": "A", "text": "Estimated cost from n to the goal" },
+        { "id": "B", "text": "Accumulated cost from the start to n" },
+        { "id": "C", "text": "Reward obtained at the goal" },
+        { "id": "D", "text": "Next sensor reading" }
+      ],
+      "answer": "B",
+      "explanation": "g(n) is the actual accumulated path cost from the start to n, while h(n) estimates the remaining cost from n to the goal. Confusing the two changes which node A* expands first.",
+      "source": "Paper C §I.4"
+    },
+    {
+      "id": "pc-mcq-05",
+      "module": "m05",
+      "topic": "Why MAX accounts for MIN",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In Minimax, the root is MAX and the next layer is MIN. Why does MAX account for MIN's response?",
+      "choices": [
+        { "id": "A", "text": "The opponent or environment may produce an unfavorable outcome" },
+        { "id": "B", "text": "All actions are equally good" },
+        { "id": "C", "text": "The algorithm compares path length only" },
+        { "id": "D", "text": "MIN always helps MAX" }
+      ],
+      "answer": "A",
+      "explanation": "The MIN layer models an opponent or unfavourable environment that minimises the robot's utility, so MAX must account for that response to guarantee the best worst-case outcome. MIN is not assumed to help MAX.",
+      "source": "Paper C §I.5"
+    },
+    {
+      "id": "pc-mcq-06",
+      "module": "m06",
+      "topic": "Planning preconditions",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "'The robot can deliver the textbook only after collecting it' expresses which property of a planning action?",
+      "choices": [
+        { "id": "A", "text": "Image-classification label" },
+        { "id": "B", "text": "Learning rate" },
+        { "id": "C", "text": "Precondition" },
+        { "id": "D", "text": "Random noise" }
+      ],
+      "answer": "C",
+      "explanation": "'Only after collecting it' states a condition that must hold before the delivery action can be executed, i.e. a precondition. Effects describe what changes after the action.",
+      "source": "Paper C §I.6"
+    },
+    {
+      "id": "pc-mcq-07",
+      "module": "m06",
+      "topic": "Forward chaining",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Given the fact 'a person is ahead' and the rule 'if a person is ahead, the robot must slow down,' inferring 'the robot must slow down' is an example of:",
+      "choices": [
+        { "id": "A", "text": "Forward chaining" },
+        { "id": "B", "text": "Gradient descent" },
+        { "id": "C", "text": "Bayesian sampling" },
+        { "id": "D", "text": "Time regression" }
+      ],
+      "answer": "A",
+      "explanation": "Forward chaining starts from known facts and fires IF-THEN rules to derive new conclusions, here that the robot must slow down. Gradient descent, sampling and regression are unrelated processes.",
+      "source": "Paper C §I.7"
+    },
+    {
+      "id": "pc-mcq-08",
+      "module": "m07",
+      "topic": "Bayesian update of blocked-road probability",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A robot receives a sensor reading suggesting that a road may be blocked. Which quantity is directly updated by Bayesian inference?",
+      "choices": [
+        { "id": "A", "text": "Set the learning rate" },
+        { "id": "B", "text": "Update the probability that the road is blocked" },
+        { "id": "C", "text": "Change the map coordinate system" },
+        { "id": "D", "text": "Directly output the shortest path" }
+      ],
+      "answer": "B",
+      "explanation": "Bayes' rule turns the prior and the sensor likelihood into a posterior probability that the road is blocked. It updates beliefs; it does not set learning rates, change coordinates or directly output a path.",
+      "source": "Paper C §I.8"
+    },
+    {
+      "id": "pc-mcq-09",
+      "module": "m09",
+      "topic": "Regression vs classification",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Training on historical route length, congestion index, and delivery time to predict minutes is:",
+      "choices": [
+        { "id": "A", "text": "Regression" },
+        { "id": "B", "text": "Classification" },
+        { "id": "C", "text": "Adversarial game search" },
+        { "id": "D", "text": "Unsupervised clustering" }
+      ],
+      "answer": "A",
+      "explanation": "The target is a continuous number of minutes, so the task is regression. Classification would predict a class label, and game search and clustering are different tasks.",
+      "source": "Paper C §I.9"
+    },
+    {
+      "id": "pc-mcq-10",
+      "module": "m11",
+      "topic": "Role of the discount factor",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In Q-learning, the discount factor γ mainly controls:",
+      "choices": [
+        { "id": "A", "text": "String length" },
+        { "id": "B", "text": "The contribution of future rewards to current action value" },
+        { "id": "C", "text": "Grid-cell color" },
+        { "id": "D", "text": "Sensor alarm frequency" }
+      ],
+      "answer": "B",
+      "explanation": "γ (between 0 and 1) scales the discounted value of future rewards added to the current action value; γ near 0 is short-sighted and γ near 1 is far-sighted. It has nothing to do with strings, colors or alarms.",
+      "source": "Paper C §I.10"
+    },
+    {
+      "id": "pc-tf-01",
+      "module": "m02",
+      "topic": "DFS cost guarantee",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "DFS guarantees a minimum-total-cost route on every weighted map.",
+      "answer": false,
+      "explanation": "DFS explores depth first and ignores edge costs, so it can return a very expensive route on a weighted map. Cheapest-path guarantees require cost-ordered search such as UCS, or A* with an admissible heuristic.",
+      "source": "Paper C §II.1"
+    },
+    {
+      "id": "pc-tf-02",
+      "module": "m04",
+      "topic": "A* with zero heuristic",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "If h(n) is set to 0 for every A* node, the evaluation criterion becomes accumulated cost g(n).",
+      "answer": true,
+      "explanation": "Setting h(n) = 0 makes f(n) = g(n) + 0 = g(n), so A* orders the frontier by accumulated cost, which is exactly the UCS criterion.",
+      "source": "Paper C §II.2"
+    },
+    {
+      "id": "pc-tf-03",
+      "module": "m05",
+      "topic": "Purpose of alpha-beta pruning",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Alpha-Beta pruning aims to skip branches that cannot affect the Minimax decision.",
+      "answer": true,
+      "explanation": "Alpha-Beta pruning skips subtrees once it proves they cannot change a MIN or MAX decision, without changing the final minimax value. It prunes only when alpha ≥ beta.",
+      "source": "Paper C §II.3"
+    },
+    {
+      "id": "pc-tf-04",
+      "module": "m09",
+      "topic": "Classification probability output",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A supervised classification model may output the probability that a route is 'safe.'",
+      "answer": true,
+      "explanation": "A binary classifier's sigmoid output can be read as P(class 1 | x), for example the probability that a route is safe, and a threshold turns it into a label.",
+      "source": "Paper C §II.4"
+    },
+    {
+      "id": "pc-tf-05",
+      "module": "m11",
+      "topic": "What a Q-value reflects",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A Q-value in reinforcement learning reflects only the immediate reward and not future rewards.",
+      "answer": false,
+      "explanation": "A Q-value estimates the expected discounted return from taking an action, so it includes future rewards after the current action. Ignoring future rewards would reduce it to the immediate reward only.",
+      "source": "Paper C §II.5"
+    },
+    {
+      "id": "pc-calc-01",
+      "module": "m03",
+      "topic": "UCS route evaluation",
+      "type": "numeric",
+      "difficulty": 1,
+      "marks": 7,
+      "prompt": "These are the only feasible complete candidate routes from S to G and all edge costs are nonnegative: P1: S–A–D–G with consecutive edge costs 4, 1, 3; P2: S–B–E–G with costs 2, 5, 2; P3: S–C–F–G with costs 3, 2, 2. Calculate each total cost and select the route with the lowest cost, as sought by UCS. Explain.",
+      "fields": [
+        { "id": "f1", "label": "Total cost of P1 (S–A–D–G)", "answer": 8, "tolerance": 0.01 },
+        { "id": "f2", "label": "Total cost of P2 (S–B–E–G)", "answer": 9, "tolerance": 0.01 },
+        { "id": "f3", "label": "Total cost of P3 (S–C–F–G)", "answer": 7, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "Which complete route does UCS choose?",
+        "choices": [
+          { "id": "A", "text": "P1: S–A–D–G" },
+          { "id": "B", "text": "P2: S–B–E–G" },
+          { "id": "C", "text": "P3: S–C–F–G" }
+        ],
+        "answer": "C"
+      },
+      "solution": [
+        "P1: 4 + 1 + 3 = 8",
+        "P2: 2 + 5 + 2 = 9",
+        "P3: 3 + 2 + 2 = 7",
+        "P3 has the lowest accumulated cost, so UCS selects it."
+      ],
+      "explanation": "The route totals are P1 = 8, P2 = 9 and P3 = 7. UCS keeps expanding the frontier node with the smallest accumulated cost, so it selects P3; a cheap first edge (P2) does not make a route cheapest overall.",
+      "source": "Paper C §III.1"
+    },
+    {
+      "id": "pc-calc-02",
+      "module": "m04",
+      "topic": "A* node evaluation",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "The A* frontier contains exactly these nodes: A (g = 2, h = 7), B (g = 5, h = 2), and C (g = 4, h = 4). Assume g is the accumulated path cost, h is the estimated cost to the goal, and A* prioritizes the smallest f = g + h. Compute each f, identify the first node to expand, and explain what g and h mean.",
+      "fields": [
+        { "id": "f1", "label": "f(A) = g + h", "answer": 9, "tolerance": 0.01 },
+        { "id": "f2", "label": "f(B) = g + h", "answer": 7, "tolerance": 0.01 },
+        { "id": "f3", "label": "f(C) = g + h", "answer": 8, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "Which node is expanded first (highest A* priority)?",
+        "choices": [
+          { "id": "A", "text": "Node A" },
+          { "id": "B", "text": "Node B" },
+          { "id": "C", "text": "Node C" }
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "f(A) = g + h = 2 + 7 = 9",
+        "f(B) = g + h = 5 + 2 = 7",
+        "f(C) = g + h = 4 + 4 = 8",
+        "B has the smallest f, so B is expanded first."
+      ],
+      "explanation": "f(A) = 9, f(B) = 7 and f(C) = 8, so B has the highest priority. g is the real cost already paid from the start to a node and h is the estimated remaining cost to the goal, so f = g + h balances cost paid against cost still expected.",
+      "source": "Paper C §III.2"
+    },
+    {
+      "id": "pc-calc-03",
+      "module": "m05",
+      "topic": "Minimax decision",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "At the root MAX node, the robot chooses 'through the square' or 'around the teaching building.' At each following MIN node, an unfavorable environment outcome is selected. The leaf numbers are utilities for the robot (larger is better). Square leaves: 9 and 3; building-detour leaves: 7 and 6. Compute the two MIN values and the MAX root value; identify the chosen route.",
+      "fields": [
+        { "id": "f1", "label": "Square-side MIN value", "answer": 3, "tolerance": 0.01 },
+        { "id": "f2", "label": "Building-detour MIN value", "answer": 6, "tolerance": 0.01 },
+        { "id": "f3", "label": "Root MAX value", "answer": 6, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "Which route does the MAX root choose?",
+        "choices": [
+          { "id": "A", "text": "Through the square" },
+          { "id": "B", "text": "Around the teaching building" }
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "Square-side MIN = min(9, 3) = 3",
+        "Building-detour MIN = min(7, 6) = 6",
+        "Root MAX = max(3, 6) = 6",
+        "The building detour is chosen because its backed-up value 6 is larger than 3."
+      ],
+      "explanation": "Square MIN = 3 and building MIN = 6, so the root MAX value is 6 and the building detour is chosen. The root value is 6, not 7, because the environment answers with the least favourable leaf.",
+      "source": "Paper C §III.3"
+    },
+    {
+      "id": "pc-calc-04",
+      "module": "m07",
+      "topic": "Bayes' rule and expected utility",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "Given P(rain) = 0.40, P(wet road | rain) = 0.75, and P(wet road | no rain) = 0.25, the robot observes a wet road. (a) Find P(rain | wet road), showing how P(wet road) is obtained. (b) The outdoor route has utilities 3 (rain) and 9 (no rain); the covered corridor has utilities 7 (rain) and 6 (no rain). Use your posterior probability from (a) to calculate both expected utilities and select the better route.",
+      "fields": [
+        { "id": "f1", "label": "P(wet road)", "answer": 0.45, "tolerance": 0.005 },
+        { "id": "f2", "label": "P(rain | wet road)", "answer": 0.667, "tolerance": 0.005 },
+        { "id": "f3", "label": "EU(outdoor) with the posterior probability", "answer": 5, "tolerance": 0.05 },
+        { "id": "f4", "label": "EU(corridor) with the posterior probability", "answer": 6.667, "tolerance": 0.05 }
+      ],
+      "conclusion": {
+        "prompt": "Which route has the higher expected utility?",
+        "choices": [
+          { "id": "A", "text": "Outdoor route" },
+          { "id": "B", "text": "Covered corridor" }
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "P(wet road) = 0.75 × 0.40 + 0.25 × 0.60 = 0.30 + 0.15 = 0.45",
+        "P(rain | wet road) = (0.75 × 0.40) / 0.45 = 0.30 / 0.45 = 2/3 ≈ 0.667",
+        "EU(outdoor) = (2/3) × 3 + (1/3) × 9 = 2 + 3 = 5",
+        "EU(corridor) = (2/3) × 7 + (1/3) × 6 = 14/3 + 2 = 20/3 ≈ 6.667",
+        "6.667 > 5, so choose the covered corridor."
+      ],
+      "explanation": "P(wet road) = 0.30 + 0.15 = 0.45, so the posterior is 0.30 / 0.45 = 2/3. Expected utilities are 5 for the outdoor route and about 6.667 for the corridor, so the corridor wins. The trap is using the prior P(rain) = 0.40 instead of the posterior 2/3.",
+      "source": "Paper C §III.4"
+    },
+    {
+      "id": "pc-calc-05",
+      "module": "m10",
+      "topic": "Logistic regression parameter update",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "For ONE training example, logistic regression uses z = wx + b, p = sigmoid(z), and binary cross-entropy loss, where p denotes the probability of class 1. Initially w = 0.3, b = 0, η = 0.1; the example is x = 2, y = 1. Use p = sigmoid(0.6) ≈ 0.646. For one gradient-descent step, compute dz = p − y, dw = dz × x, db = dz, w_new = w − η × dw, and b_new = b − η × db. Does p for the same input x = 2 increase or decrease?",
+      "fields": [
+        { "id": "f1", "label": "dz = p − y", "answer": -0.354, "tolerance": 0.01 },
+        { "id": "f2", "label": "dw = dz × x", "answer": -0.708, "tolerance": 0.01 },
+        { "id": "f3", "label": "db = dz", "answer": -0.354, "tolerance": 0.01 },
+        { "id": "f4", "label": "w_new", "answer": 0.3708, "tolerance": 0.01 },
+        { "id": "f5", "label": "b_new", "answer": 0.0354, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "After this update, does the predicted probability p for the same input x = 2 increase or decrease?",
+        "choices": [
+          { "id": "A", "text": "Increase" },
+          { "id": "B", "text": "Decrease" }
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "dz = p − y = 0.646 − 1 = −0.354",
+        "dw = dz × x = −0.354 × 2 = −0.708",
+        "db = dz = −0.354",
+        "w_new = w − η × dw = 0.3 − 0.1 × (−0.708) = 0.3708",
+        "b_new = b − η × db = 0 − 0.1 × (−0.354) = 0.0354",
+        "With y = 1 and p < 1 the gradient is negative, so gradient descent raises w and b and the predicted probability of class 1 for x = 2 increases."
+      ],
+      "explanation": "dz = 0.646 − 1 = −0.354, so dw = −0.708 and db = −0.354, giving w_new = 0.3708 and b_new = 0.0354. Since the label is 1 but the model predicts only 0.646, the update raises the score, so p increases for x = 2.",
+      "source": "Paper C §III.5"
+    },
+    {
+      "id": "pc-code-01",
+      "module": "m06",
+      "topic": "Rule priority output",
+      "type": "code-output",
+      "difficulty": 1,
+      "marks": 5,
+      "prompt": "Read the code, provide both print outputs, and explain why the second output differs.",
+      "code": "state = {\"battery_low\": 1, \"person_ahead\": 1}\n\ndef choose(s):\n    if s[\"person_ahead\"] == 1:\n        return \"stop\"\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    return \"move\"\n\nprint(choose(state))\nstate[\"person_ahead\"] = 0\nprint(choose(state))",
+      "expected": ["stop", "charge"],
+      "explanation": "The first if tests person_ahead first, and both flags are 1, so the function returns 'stop' before reaching the battery branch. After state['person_ahead'] = 0, only the battery_low = 1 branch fires, so the second print is 'charge'; this shows how rule order changes the result.",
+      "source": "Paper C §IV.1"
+    },
+    {
+      "id": "pc-code-02",
+      "module": "m04",
+      "topic": "A* candidate ranking in Python",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "The code below ranks A* candidate nodes. Compute the dictionary printed as scores, then the string printed as best. Explain why the chosen node has the highest priority.",
+      "code": "nodes = {\"A\": (2, 5), \"B\": (4, 2), \"C\": (3, 4)}\nscores = {name: g + h for name, (g, h) in nodes.items()}\nbest = min(scores, key=scores.get)\nprint(scores)\nprint(best)",
+      "fields": [
+        { "id": "f1", "label": "scores['A'] = g + h", "answer": 7, "tolerance": 0.01 },
+        { "id": "f2", "label": "scores['B'] = g + h", "answer": 6, "tolerance": 0.01 },
+        { "id": "f3", "label": "scores['C'] = g + h", "answer": 7, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "Which node is printed as best (highest A* priority)?",
+        "choices": [
+          { "id": "A", "text": "Node A" },
+          { "id": "B", "text": "Node B" },
+          { "id": "C", "text": "Node C" }
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "A: g + h = 2 + 5 = 7",
+        "B: g + h = 4 + 2 = 6",
+        "C: g + h = 3 + 4 = 7",
+        "scores = {'A': 7, 'B': 6, 'C': 7}",
+        "min(scores, key=scores.get) returns 'B' because 6 is the smallest f = g + h."
+      ],
+      "explanation": "The scores dictionary is {'A': 7, 'B': 6, 'C': 7} and min with key=scores.get returns 'B'. B has the smallest f = g + h, so it is expanded first; A and C tie at 7 and are worse.",
+      "source": "Paper C §IV.2"
+    },
+    {
+      "id": "pc-code-03",
+      "module": "m11",
+      "topic": "One Q-learning update",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "The code below performs one Q-learning update. Give target and the updated Q value printed by the last line.",
+      "code": "Q = 3.0\nr = 0.0\ngamma = 0.8\nnext_best = 5.0\nalpha = 0.5\n\ntarget = r + gamma * next_best\nQ = Q + alpha * (target - Q)\nprint(target, Q)",
+      "fields": [
+        { "id": "f1", "label": "target = r + gamma × next_best", "answer": 4.0, "tolerance": 0.01 },
+        { "id": "f2", "label": "Updated Q value", "answer": 3.5, "tolerance": 0.01 }
+      ],
+      "solution": [
+        "target = r + gamma × next_best = 0.0 + 0.8 × 5.0 = 4.0",
+        "Temporal-difference error = target − Q = 4.0 − 3.0 = 1.0",
+        "Q = Q + alpha × (target − Q) = 3.0 + 0.5 × 1.0 = 3.5"
+      ],
+      "explanation": "target = 0.0 + 0.8 × 5.0 = 4.0 and the TD error is 4.0 − 3.0 = 1.0, so Q becomes 3.0 + 0.5 × 1.0 = 3.5. The positive TD error means Q increases toward the target.",
+      "source": "Paper C §IV.3"
+    },
+    {
+      "id": "pc-int-01",
+      "module": "m01",
+      "topic": "Different methods in the same delivery problem",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "For the campus delivery example, explain in one short sentence EACH how these approaches evaluate candidate actions or routes: (i) rules/forward chaining; (ii) UCS or A*; (iii) Minimax; (iv) Bayesian inference and expected utility; (v) supervised learning; (vi) Q-learning. State the key information used by each. Also explain briefly why Bayesian inference alone does not find a collision-free route.",
+      "rubric": [
+        "Rules/forward chaining: matches known facts with IF-THEN rules to infer which actions are valid.",
+        "UCS/A*: orders routes by accumulated cost g or by estimated total f = g + h.",
+        "Minimax: backs up least-favourable MIN replies and MAX choices to maximise the robot's worst-case utility.",
+        "Bayes + expected utility: updates state probabilities with evidence, compares probability-weighted utilities; Bayes alone cannot find a collision-free route.",
+        "Supervised learning: uses labelled data to predict a safety probability or delivery time for a route.",
+        "Q-learning: estimates Q(s, a) from immediate and future discounted rewards and favours the largest Q-value."
+      ],
+      "modelAnswer": "(i) Rules/forward chaining uses known facts and IF-THEN rules to infer which actions are allowed. (ii) UCS/A* uses accumulated path cost g, or f = g + h, to decide which route or node to pursue next. (iii) Minimax backs up leaf utilities through MIN and MAX layers so the robot maximises its least favourable outcome. (iv) Bayesian inference updates the probabilities of states such as 'road blocked' from evidence, and expected utility compares probability-weighted utilities of the actions. (v) Supervised learning trains on labelled examples to predict delivery time or a safety probability that supports route evaluation. (vi) Q-learning estimates Q(s, a) from immediate and discounted future rewards and prefers the action with the largest Q-value. Bayesian inference alone only updates probabilities; it does not generate a plan or enforce obstacle and collision constraints, so search or planning is still needed to find a collision-free route.",
+      "explanation": "Each approach contributes different information: rules use facts and IF-THEN conditions, search uses route cost g or f = g + h, Minimax uses utility backup, Bayesian decision-making uses posterior probabilities plus expected utility, supervised learning uses labelled data, and Q-learning uses reward experience. Bayes' rule only changes beliefs about the world, so planning and constraint checks are still required for a safe route.",
+      "source": "Paper C §V.1"
+    },
+    {
+      "id": "pc-int-02",
+      "module": "m09",
+      "topic": "How machine learning supports route decisions",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "Historical records include route distance, weather, congestion level, actual delivery time, and whether a route was safe. (a) What type of learning task is predicting 'safe or unsafe'? How can its output screen candidate routes? (b) What type of task is predicting delivery time? Assuming both candidate routes meet the same safety requirements, how can predicted times be compared? (c) Outline 'model prediction → loss calculation → gradient calculation → parameter update,' and explain why the shortest predicted time does not necessarily mean a route can be executed.",
+      "rubric": [
+        "(a) Predicting 'safe or unsafe' is binary classification; the output is a class label or a safety probability.",
+        "(a) A threshold or safety score screens candidate routes, keeping only routes classified as safe.",
+        "(b) Delivery time is a continuous target, so regression is used; among routes meeting the same safety requirements, prefer the smaller predicted time.",
+        "(c) The training loop is model prediction → loss calculation → gradient calculation → parameter update.",
+        "(c) A short predicted time does not prove reachability, obstacle clearance or collision-freedom; planning and safety checks are still required."
+      ],
+      "modelAnswer": "(a) Predicting 'safe or unsafe' is binary classification: the output is a class or a safety probability that can be thresholded or used as a safety score to screen candidate routes. (b) Predicting delivery time is regression because the target is a number of minutes; assuming both routes meet the same safety requirements, the smaller predicted time is preferred. (c) Training proceeds as model prediction → loss calculation → gradient calculation → parameter update. The shortest predicted time does not mean a route can be executed: the prediction does not prove reachability, obstacle clearance or the absence of collisions with other robots, and a time estimate cannot replace planning and safety checks.",
+      "explanation": "Classification handles the categorical safety label, regression handles the numeric delivery time, and the model improves through prediction, loss, gradient and update. A time prediction is only an estimate, so planning and safety checks still decide whether the route is executable.",
+      "source": "Paper C §V.2"
+    }
+  ]
+}

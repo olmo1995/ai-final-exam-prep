@@ -1,0 +1,250 @@
+{
+  "file": "q-m03",
+  "items": [
+    {
+      "id": "m03-q01",
+      "module": "m03",
+      "topic": "UCS expansion rule",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "In UCS, which node is removed from the frontier and expanded next?",
+      "source": "Paper C §I.3 (variant)",
+      "explanation": "UCS always expands the frontier node with the smallest accumulated cost g. The heuristic h belongs to A*, and 'newest node' is DFS's stack rule.",
+      "choices": [
+        {"id": "A", "text": "The node with the largest estimated remaining cost h"},
+        {"id": "B", "text": "The node with the smallest accumulated cost g"},
+        {"id": "C", "text": "The most recently generated node"},
+        {"id": "D", "text": "The node that has taken the most steps"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m03-q02",
+      "module": "m03",
+      "topic": "Ordering two frontier paths",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Two partial paths wait in the UCS frontier with accumulated costs 12 and 5. Which path is normally expanded first?",
+      "source": "Paper B §I.3 (variant)",
+      "explanation": "Larger g is expanded later in UCS. The path with cost 5 is closer to the front of the cost-ordered frontier and is expanded before the path with cost 12.",
+      "choices": [
+        {"id": "A", "text": "The path costing 12"},
+        {"id": "B", "text": "The more recently generated path"},
+        {"id": "C", "text": "The path costing 5"},
+        {"id": "D", "text": "Either one, chosen at random"}
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "m03-q03",
+      "module": "m03",
+      "topic": "UCS optimality condition",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Which condition on edge costs does UCS need in order to guarantee the cheapest complete route?",
+      "source": "Original practice — UCS guarantees",
+      "explanation": "UCS is optimal when every edge cost is non-negative, so total cost never decreases as a path grows. Equal costs are not required, and an admissible heuristic is an A* requirement.",
+      "choices": [
+        {"id": "A", "text": "Every edge cost must be exactly 1"},
+        {"id": "B", "text": "Every edge cost must be non-negative"},
+        {"id": "C", "text": "The heuristic h must never overestimate"},
+        {"id": "D", "text": "The map must be a tree"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m03-q04",
+      "module": "m03",
+      "topic": "UCS with unit costs",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "When every edge cost on the map is 1, UCS explores nodes in the same order as which method?",
+      "source": "Original practice — UCS special case",
+      "explanation": "With unit costs g counts edges exactly, so ordering by g means ordering by edge count, which is BFS. The two differ only once edge costs differ.",
+      "choices": [
+        {"id": "A", "text": "DFS"},
+        {"id": "B", "text": "BFS"},
+        {"id": "C", "text": "Minimax"},
+        {"id": "D", "text": "Random search"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m03-q05",
+      "module": "m03",
+      "topic": "When to stop UCS",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "UCS may stop as soon as the goal node is first added to the frontier, because the first goal generated is always on the cheapest route.",
+      "source": "Original practice — UCS stopping rule",
+      "explanation": "False. The first generated goal can still be beaten by a cheaper route already waiting in the frontier; UCS only knows the route is cheapest when the goal is expanded with the smallest g.",
+      "answer": false
+    },
+    {
+      "id": "m03-q06",
+      "module": "m03",
+      "topic": "UCS goal expansion",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "With non-negative edge costs, the first time UCS expands the goal node, its accumulated cost g is the cost of a cheapest complete route.",
+      "source": "Original practice — UCS guarantees",
+      "explanation": "True. Nodes leave the frontier in nondecreasing g order, so when the goal is expanded no cheaper complete route can remain undiscovered.",
+      "answer": true
+    },
+    {
+      "id": "m03-q07",
+      "module": "m03",
+      "topic": "UCS full route-cost comparison",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 7,
+      "prompt": "Only the following three complete routes from start S to goal G are feasible, and every edge cost is non-negative:\nP1: S–A–D–G with consecutive edge costs 2, 6 and 2.\nP2: S–B–E–G with consecutive edge costs 4, 2 and 2.\nP3: S–C–F–G with consecutive edge costs 5, 3 and 1.\n(a) Total cost of P1.\n(b) Total cost of P2.\n(c) Total cost of P3.\nThen select the complete route that UCS returns and justify it.",
+      "source": "Original practice — Paper B §III.1 style (new route data)",
+      "explanation": "UCS compares complete route costs: 10, 8 and 9, so P2 is cheapest. Evaluate only the listed complete routes; no expansion trace is needed for this question.",
+      "fields": [
+        {"id": "f1", "label": "Total cost of P1", "answer": 10, "tolerance": 0.1},
+        {"id": "f2", "label": "Total cost of P2", "answer": 8, "tolerance": 0.1},
+        {"id": "f3", "label": "Total cost of P3", "answer": 9, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which complete route does UCS return?",
+        "choices": [
+          {"id": "A", "text": "P1"},
+          {"id": "B", "text": "P2"},
+          {"id": "C", "text": "P3"},
+          {"id": "D", "text": "All three routes have equal total cost"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "P1 = 2 + 6 + 2 = 10.",
+        "P2 = 4 + 2 + 2 = 8.",
+        "P3 = 5 + 3 + 1 = 9.",
+        "The smallest total cost is 8, so UCS returns P2."
+      ]
+    },
+    {
+      "id": "m03-q08",
+      "module": "m03",
+      "topic": "Harder UCS frontier trace with g updates",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "A directed campus graph has these edges and costs:\nS → A (2), S → B (6), A → C (3), A → D (6), B → C (2), B → D (1), C → G (5), D → G (2).\nUCS starts at S, always expands the frontier node with the smallest accumulated g, and updates the recorded g of a frontier node whenever a cheaper route to it is found. It stops when G is expanded.\n(a) g(B) when B is expanded.\n(b) g(C) when C is expanded.\n(c) g(D) when D is expanded.\n(d) Total cost of the route UCS returns to G.\n(e) How many nodes are expanded before G? Do not count G itself.\nThen state the route UCS returns.",
+      "source": "Original practice — harder UCS frontier trace (new graph)",
+      "explanation": "The trap is D: it first enters the frontier with g = 8 via A, but the route through B lowers g(D) to 7 before D is expanded. G is then improved from 10 to 9, so the optimal route is S–B–D–G.",
+      "fields": [
+        {"id": "f1", "label": "g(B) when B is expanded", "answer": 6, "tolerance": 0.1},
+        {"id": "f2", "label": "g(C) when C is expanded", "answer": 5, "tolerance": 0.1},
+        {"id": "f3", "label": "g(D) when D is expanded", "answer": 7, "tolerance": 0.1},
+        {"id": "f4", "label": "Total cost of the returned route to G", "answer": 9, "tolerance": 0.1},
+        {"id": "f5", "label": "Nodes expanded before G", "answer": 5, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which route does UCS return?",
+        "choices": [
+          {"id": "A", "text": "S–A–C–G"},
+          {"id": "B", "text": "S–B–D–G"},
+          {"id": "C", "text": "S–A–D–G"},
+          {"id": "D", "text": "S–B–C–G"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "Expand S; frontier: A(2), B(6).",
+        "Expand A; frontier: C(5), B(6), D(8).",
+        "Expand C; G gets g = 5 + 5 = 10.",
+        "Expand B; C is not improved (8 > 5), but D is improved from 8 to 6 + 1 = 7.",
+        "Expand D; G is improved from 10 to 7 + 2 = 9.",
+        "Expand G with g = 9: route S–B–D–G; five nodes (S, A, C, B, D) were expanded before it."
+      ]
+    },
+    {
+      "id": "m03-q09",
+      "module": "m03",
+      "topic": "UCS after a congestion change",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "Two complete delivery routes are the only feasible options:\nR1: S–A–D–G with edge costs 4, 2 and 3 minutes.\nR2: S–B–E–G with edge costs 3, 3 and 2 minutes.\nA morning congestion charge adds 2 minutes to the first edge of R2 (S–B) only; all edge costs stay non-negative.\n(a) Total cost of R1.\n(b) Total cost of R2 after the congestion charge.\n(c) By how many minutes the two totals differ after the charge.\nThen decide which route UCS returns after the charge.",
+      "source": "Original practice — UCS cost sensitivity (new data)",
+      "explanation": "Before the charge R2 costs 8 and R1 costs 9. After the charge R2 rises to 10, so R1 becomes the cheapest and UCS switches to R1.",
+      "fields": [
+        {"id": "f1", "label": "Total cost of R1", "answer": 9, "tolerance": 0.1},
+        {"id": "f2", "label": "Total cost of R2 after the charge", "answer": 10, "tolerance": 0.1},
+        {"id": "f3", "label": "Difference between the two totals (minutes)", "answer": 1, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which route does UCS return after the congestion charge?",
+        "choices": [
+          {"id": "A", "text": "R1"},
+          {"id": "B", "text": "R2"}
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "R1 = 4 + 2 + 3 = 9.",
+        "R2 after the charge = (3 + 2) + 3 + 2 = 10.",
+        "Difference = 10 − 9 = 1 minute.",
+        "The cheapest route after the charge is R1, so UCS returns R1."
+      ]
+    },
+    {
+      "id": "m03-q10",
+      "module": "m03",
+      "topic": "UCS code output",
+      "type": "code-output",
+      "difficulty": 3,
+      "marks": 5,
+      "prompt": "Trace the UCS code and write the two printed lines.",
+      "source": "Original practice — Paper C §IV.2 style (new code)",
+      "explanation": "The heap gives S, then A (g = 2), then B (g = 4), and G is first removed with g = 7 from the route S–B–G. The already-recorded duplicate G entry is skipped, so the final dict has keys A, B, G, S.",
+      "code": "import heapq\n\ngraph = {'S': [('A', 2), ('B', 4)], 'A': [('G', 6)], 'B': [('G', 3)], 'G': []}\nfrontier = [(0, 'S')]\nrecorded = {}\nwhile frontier:\n    g, node = heapq.heappop(frontier)\n    if node in recorded:\n        continue\n    recorded[node] = g\n    for nxt, w in graph[node]:\n        heapq.heappush(frontier, (g + w, nxt))\nprint(recorded['G'])\nprint('-'.join(sorted(recorded)))",
+      "expected": ["7", "A-B-G-S"],
+      "normalize": "trim"
+    },
+    {
+      "id": "m03-q11",
+      "module": "m03",
+      "topic": "Ordering the UCS procedure",
+      "type": "order",
+      "difficulty": 2,
+      "marks": 4,
+      "prompt": "Put the UCS procedure in the correct order.",
+      "source": "Original practice — UCS mechanics",
+      "explanation": "UCS expands the cheapest frontier node and stops only when the goal itself comes off the frontier; neighbours are inserted or decreased before the loop repeats.",
+      "items": [
+        "Create the frontier with the start node and g = 0",
+        "Remove the frontier node with the smallest accumulated cost g",
+        "If the removed node is the goal, stop: its g is the cheapest route cost",
+        "Otherwise, for every neighbour compute g(neighbour) = g(current) + edge cost and insert or update it in the frontier",
+        "Repeat until the goal is expanded or the frontier is empty"
+      ]
+    },
+    {
+      "id": "m03-q12",
+      "module": "m03",
+      "topic": "Integrated: why UCS is optimal",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "Explain why UCS returns a cheapest complete route when all edge costs are non-negative, what can go wrong if an edge has a negative cost, and why UCS with all edge costs equal to 1 explores in the same order as BFS.",
+      "source": "Original practice — Paper B §V.1 style (UCS reasoning)",
+      "explanation": "The argument is about nondecreasing expansion cost: with non-negative costs a node's recorded g can never be improved after expansion. The negative-cost case breaks that monotonicity, and the unit-cost case makes g equal to the edge count.",
+      "rubric": [
+        "UCS always expands the frontier node with the smallest accumulated g",
+        "With non-negative costs, when a node is expanded its g cannot later be improved, so expansion order never decreases in cost",
+        "The first goal expanded therefore has the smallest possible total cost",
+        "A negative edge could make a later route cheaper, so the first goal expanded is not guaranteed optimal",
+        "With unit costs, g equals the number of edges, so smallest g means fewest edges, exactly the BFS order"
+      ],
+      "modelAnswer": "UCS keeps the frontier ordered by accumulated cost g and always expands the cheapest partial path. If every edge cost is non-negative, growing a path can never reduce its total cost, so once a node is expanded with the smallest frontier g, no later route can reach it more cheaply. That means nodes leave the frontier in nondecreasing cost order, and the first time the goal is expanded its g is the cheapest complete route cost. If one edge had a negative cost, a longer path could suddenly become cheaper than a path already expanded, so the first goal expanded might not be optimal and the simple UCS stopping rule fails. When every edge cost is 1, g is just the number of edges travelled, so ordering by smallest g is identical to ordering by fewest edges, which is exactly the level-by-level order of BFS."
+    }
+  ]
+}

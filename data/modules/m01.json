@@ -1,0 +1,270 @@
+{
+  "id": "m01",
+  "number": 1,
+  "title": "Foundations: States, Environments & the AI Pipeline",
+  "shortTitle": "Foundations",
+  "summary": "Defines the agent–environment loop, what a robot state must contain, how environment properties select a method, and how the six exam methods differ in the information they use and the criterion they optimise.",
+  "examCoverage": [
+    "Paper B §I.1",
+    "Paper B §I.9",
+    "Paper B §V.1",
+    "Paper B §V.2",
+    "Paper C §I.1",
+    "Paper C §I.9",
+    "Paper C §V.1",
+    "Paper C §V.2"
+  ],
+  "learningGoals": [
+    "Define agent, state, environment, percept and action with the delivery-robot example.",
+    "Explain which information a state records and why the exam distractors are wrong.",
+    "Match each of the six exam methods to its information source and decision criterion.",
+    "Classify a prediction task as classification or regression from the dataset description.",
+    "Trace the supervised-learning pipeline and explain why a prediction is not yet a safe plan."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "The agent–environment loop",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An **AI agent** perceives its environment through sensors and acts on it through actuators. Every method in this course is a way to choose the next action inside this loop."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Perceive: read the sensors (battery level, distance to a person, GPS position).",
+            "Build or update the current state from those percepts.",
+            "Evaluate the candidate actions or routes with ONE decision method.",
+            "Execute the chosen action in the environment.",
+            "Observe the result (new percept or reward) and repeat."
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "percept", "v": "one raw sensor reading, e.g. battery = 0.18"},
+            {"k": "state", "v": "the compact description the agent reasons over, e.g. {battery_low: 1, person_ahead: 0}"},
+            {"k": "action", "v": "what the robot does next: move, wait, stop, charge, pick_up, deliver"},
+            {"k": "environment", "v": "everything outside the agent: map, roads, weather, people, other robots"},
+            {"k": "policy", "v": "the rule or computed mapping from state to action"}
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The case-study robot carries textbooks between campus buildings. It must watch its battery, avoid people, respect road costs, update beliefs from noisy sensors, and finish on time."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: what is a state?",
+          "text": "Paper B §I.1 and Paper C §I.1 both ask what a robot state describes: **information about the current environment and robot**. Program-file size, font choice and algorithm names are distractors."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "What a state contains",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A state is a snapshot of everything the chosen decision method needs — not a transcript of the whole world. For this course's robot it is usually a small Python dict of flags, positions and counts."
+        },
+        {
+          "type": "table",
+          "head": ["State variable", "Example value", "Which method needs it"],
+          "rows": [
+            ["battery_low", "0 or 1", "Rules test it; if 1 the robot must charge (Paper B §IV.1)."],
+            ["person_ahead", "0 or 1", "Safety rule: a person ahead forces wait or stop (Paper C §IV.1)."],
+            ["position / node", "S, A, B, … or (x, y)", "Graph search expands edges from the current node."],
+            ["carrying_package", "True or False", "Planning preconditions and effects depend on it."],
+            ["road_wet / rain", "True or False", "Bayesian inference updates P(rain | wet road)."],
+            ["battery / time left", "0.18 or 12.5 minutes", "Feasibility constraint on the chosen plan."]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Three distractor patterns appear in state questions: a property of the **program** (file size, font), a property of the **algorithm** (its name or depth limit), and a property of the **output** (a printed string). None of them describes the world."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: state vs algorithm",
+          "text": "An option naming A*, BFS or 'the rule list' sounds sophisticated, so students pick it. A state describes the **world and robot right now** (battery, people, position, load) — never the method that reasons over it."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A state can be a dict, a coordinate pair or a graph node; the representation is not the point.",
+            "Two methods may summarise the same real world into different states.",
+            "The state variables named in a question are a hint to the expected method."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Environment properties select the method",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Environment properties decide which method family can work. The exam usually reveals the property indirectly through the data it gives you."
+        },
+        {
+          "type": "table",
+          "head": ["Property", "Question to ask", "Method it points to"],
+          "rows": [
+            ["Deterministic / stochastic", "Does an action always give the same result?", "Stochastic → Bayes and expected utility (m07, m08)."],
+            ["Fully / partially observable", "Can the robot see the whole map and every obstacle?", "Partially observable → keep probabilities, update with sensors."],
+            ["Static / dynamic", "Can the world change while the robot is deliberating?", "Dynamic → re-plan and wait for people."],
+            ["Discrete / continuous", "Are states countable nodes or real-valued positions?", "Discrete graph → BFS/DFS/UCS/A*; continuous time → regression."],
+            ["Single-agent / adversarial", "Does another decision-maker choose against the robot?", "Adversarial → Minimax and alpha-beta (m05)."]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Read the data, name the method",
+          "text": "If the question supplies probabilities, the intended method is Bayesian inference or expected utility. If it supplies edge costs, it is search. If it supplies leaf utilities and an opponent, it is Minimax."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Weighted roads with different travel costs → UCS (m03) or A* (m04).",
+            "Unweighted map and 'fewest moves' → BFS (m02).",
+            "Known facts and IF-THEN rules → forward chaining (m06).",
+            "Labelled examples (features and a target) → supervised learning (m09, m10)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The same robot therefore needs several methods at once: a rule layer for safety, a search or planning layer for the route, probability for uncertainty, and learning to tune predictions from data."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Six methods, six decision criteria",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Paper B §V.1 and Paper C §V.1 ask the same thing: for each method, name the **information used** and the **decision criterion**. Learn this table as one answer."
+        },
+        {
+          "type": "table",
+          "head": ["Method", "Information used", "Decision criterion"],
+          "rows": [
+            ["Rules / forward chaining", "Known facts and IF-THEN rules", "Fire the rule whose condition matches; first matching rule wins."],
+            ["UCS / A*", "Edge costs g and heuristic h", "Expand or choose the smallest g (UCS) or smallest f = g + h (A*)."],
+            ["Minimax", "Leaf utilities and the MIN replies", "MAX picks the action with the best worst-case backed-up value."],
+            ["Bayesian inference + EU", "Prior probabilities, sensor likelihoods, utilities", "Update P(state | evidence), then pick the largest expected utility."],
+            ["Supervised learning", "Labelled examples (features → label or number)", "Predict a label or value, then threshold it or compare routes."],
+            ["Q-learning", "Observed rewards and the next state's value", "Pick the action with the largest Q(s, a)."]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "How to write the six-method answer",
+          "text": "One sentence per method in the form: '*Method* uses *information* and chooses the action that *criterion*.' Name the criterion explicitly (smallest cost, best worst case, largest EU, highest Q) — the criterion is where the marks are."
+        },
+        {
+          "type": "keyval",
+          "title": "Decision-rule quick sheet",
+          "items": [
+            {"k": "Rules", "v": "match facts to rule conditions → fire → new fact or action"},
+            {"k": "UCS / A*", "v": "argmin g or argmin (g + h)"},
+            {"k": "Minimax", "v": "max over my moves of the min over the replies"},
+            {"k": "Bayes + EU", "v": "posterior probabilities, then argmax EU = Σ P × U"},
+            {"k": "Supervised learning", "v": "predict label or time from features, then threshold or compare"},
+            {"k": "Q-learning", "v": "argmax Q(s, a), updated with reward and discounted future return"}
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two clarifications that earn marks: Bayesian inference **updates a probability**, it does not plan a route; and machine learning **predicts**, it does not by itself guarantee safety."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Prediction tasks and the learning pipeline",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Papers B §V.2 and C §V.2 describe the same dataset: route length, weather, congestion index, actual delivery time and a safety label. The questions ask what kind of task each prediction is and how the output helps choose an action."
+        },
+        {
+          "type": "table",
+          "head": ["Target column", "Task type", "How the output is used"],
+          "rows": [
+            ["safe / unsafe label", "Binary classification", "Output P(safe); compare with a threshold or rank routes by safety."],
+            ["delivery time in minutes", "Regression", "Output predicted minutes; prefer the smaller value among safe routes."],
+            ["no label, group similar routes", "Clustering (unsupervised)", "Not requested in Papers B or C; mentioned only as a distractor."]
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Supervised-learning pipeline (B §V.2c, C §V.2c)",
+          "items": [
+            "Forward prediction: run the features through the model to get p = P(class 1) or a predicted number.",
+            "Loss calculation: compare the prediction with the true label or time (binary cross-entropy or squared error).",
+            "Gradient calculation: differentiate the loss to get the direction of the update.",
+            "Parameter update: w_new = w − η × gradient, b_new = b − η × gradient."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: screen routes with two models",
+          "body": "Dataset columns: distance, weather, congestion, actual_time, safe. Model 1 (classifier) gives P(safe) = 0.82 for R1 and 0.55 for R2, threshold τ = 0.80. Model 2 (regression) predicts R1 = 12 min, R2 = 9 min. Step 1: classification filter — 0.82 ≥ 0.80 so R1 passes; 0.55 is below 0.80 so R2 is rejected. Step 2: time comparison among surviving routes — only R1 survives. Step 3: answer R1, the safe route. The models rank candidates; a rule or planner must still verify obstacles, reachability and collisions."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: a prediction is not a plan",
+          "text": "A predicted safety score or delivery time does not guarantee a collision-free route. Rules or a planner must still check obstacles, collisions and reachability — Paper C §V.2c and Paper B §V.2c both want this limitation stated."
+        },
+        {
+          "type": "p",
+          "text": "In the integrated answer state four things: the task type (classification or regression), the model output, the decision rule (threshold or compare), and the remaining role of rules or planning."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "agent", "definition": "An entity that perceives its environment through sensors and acts on it through actuators to achieve a goal."},
+    {"term": "state", "definition": "A compact description of the robot and relevant environment at one moment (battery, people, position, load); it is the input to the decision method."},
+    {"term": "environment", "definition": "Everything outside the agent that it interacts with: map, roads, weather, obstacles, people and other agents."},
+    {"term": "percept", "definition": "A single sensor reading from which the state is built or updated."},
+    {"term": "supervised learning", "definition": "Learning a mapping from input features to a target value from labelled examples."},
+    {"term": "classification", "definition": "A supervised task whose target is a discrete class or label (e.g. safe vs unsafe); the output is often a class probability."},
+    {"term": "regression", "definition": "A supervised task whose target is a continuous number, e.g. predicted delivery time in minutes."},
+    {"term": "decision criterion", "definition": "The rule that ranks candidate actions, e.g. smallest g, smallest f = g + h, largest expected utility or largest Q-value."}
+  ],
+  "formulas": [
+    {"name": "Classification decision rule", "text": "predict class 1 (safe) when p = P(class 1 | features) ≥ τ", "when": "Use a threshold τ (e.g. 0.80) to screen candidate routes."},
+    {"name": "Regression choice rule", "text": "score(route) = − predicted time, so argmax score = argmin predicted time", "when": "Compare only routes that already satisfy the same safety constraints."},
+    {"name": "Expected utility (preview for m08)", "text": "EU(a) = Σ_o P(o | a) × U(o)", "when": "When outcomes are uncertain: weight each utility by its probability and take the largest EU."}
+  ],
+  "examTips": [
+    "Scan the target column: words like 'label', 'class', 'safe/unsafe' mean classification; 'minutes', 'cost', 'amount' mean regression.",
+    "In the six-method integrated question always state the criterion: smallest g, smallest f, best worst case, largest EU, highest Q.",
+    "For state questions, delete every option about the program, the font, the algorithm name or the number of rules.",
+    "For the prediction-to-action question, write the pipeline in order: forward prediction → loss → gradient → parameter update, then the safety caveat.",
+    "Never say a model 'finds the route'; say it predicts a score or time that supports route selection."
+  ],
+  "commonTraps": [
+    "Calling the state 'the algorithm' or 'the search tree'; a state is the world and robot description.",
+    "Calling time prediction classification because the data is stored in a table; a numeric target is regression.",
+    "Claiming a trained model's output can drive the robot directly; predictions are inputs to planning and safety rules, not replacements for them."
+  ],
+  "checklist": [
+    "I can define agent, state, environment, percept and action in one line each.",
+    "I can list the state variables of the delivery robot and the method that uses each one.",
+    "I can name all six exam methods with their information and decision criterion.",
+    "I can classify a prediction as classification or regression from the target column.",
+    "I can write the four supervised-learning pipeline steps in order.",
+    "I can explain why a prediction alone does not guarantee a safe route."
+  ]
+}

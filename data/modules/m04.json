@@ -1,0 +1,263 @@
+{
+  "id": "m04",
+  "number": 4,
+  "title": "A* Search & Heuristics",
+  "shortTitle": "A* & Heuristics",
+  "summary": "A* expands the frontier node with the smallest f(n) = g(n) + h(n), combining actual cost so far with an estimated cost to the goal; h = 0 makes it exactly UCS.",
+  "examCoverage": [
+    "Paper B §I.4",
+    "Paper B §II.2",
+    "Paper B §III.2",
+    "Paper C §I.4",
+    "Paper C §II.2",
+    "Paper C §III.2"
+  ],
+  "learningGoals": [
+    "State the meaning of g(n), h(n) and f(n) without mixing them up.",
+    "Compute f for each frontier node and identify the highest-priority node.",
+    "Explain why h(n) = 0 turns A* into UCS and why admissible h preserves optimality.",
+    "Write a full-mark A* node-evaluation answer for the paper-style questions."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "A* = UCS plus a goal estimate",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A* orders the frontier by f(n) = g(n) + h(n): the cost already paid plus an estimate of what remains. It expands the nodes that look best overall, not just the cheapest so far."
+        },
+        {
+          "type": "formula",
+          "text": "f(n) = g(n) + h(n)",
+          "note": "Expand the frontier node with the smallest f; that node has the highest expansion priority."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "g(n)", "v": "actual accumulated cost from the start to n"},
+            {"k": "h(n)", "v": "estimated cost from n to the goal (heuristic)"},
+            {"k": "f(n)", "v": "estimated total cost of a solution through n"},
+            {"k": "expansion priority", "v": "smallest f first; ties broken as stated"},
+            {"k": "goal test", "v": "when the goal is popped, valid when h is admissible"}
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Symbol", "Meaning", "Wrong answer to avoid"],
+          "rows": [
+            ["g(n)", "actual cost from the start to n", "estimated cost from n to the goal"],
+            ["h(n)", "estimated cost from n to the goal", "actual accumulated cost so far"],
+            ["f(n)", "g + h, estimated total cost", "immediate reward of an action"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: the symbol questions",
+          "text": "Paper B §I.4 asks what h(n) represents → estimated cost from n to the goal. Paper C §I.4 asks what g(n) means → accumulated cost from the start to n. Learn both directions; the distractors swap them."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "Heuristics: what makes h usable",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A heuristic is a guess of the remaining cost, usually straight-line distance or distance on a relaxed map. The guess may be wrong, but it must not overestimate if optimality is claimed."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "admissible heuristic", "v": "h(n) ≤ true cheapest cost from n to the goal for every node n"},
+            {"k": "consistent heuristic", "v": "h(n) ≤ c(n, n′) + h(n′), so f never decreases along a path"},
+            {"k": "trivial heuristic", "v": "h(n) = 0 everywhere — admissible, consistent, and A* becomes UCS"},
+            {"k": "inadmissible heuristic", "v": "some h(n) exceeds the true remaining cost; A* can lose optimality"}
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Heuristic on a campus map", "Admissible?", "Comment"],
+          "rows": [
+            ["h(n) = 0", "yes", "Makes A* identical to UCS."],
+            ["straight-line distance to the goal", "yes if it never exceeds road distance", "Standard heuristic for road or corridor maps."],
+            ["h(n) = the true remaining cost", "yes but unrealistic", "Requires already knowing the answer; thought experiment only."],
+            ["arbitrary large number", "no", "Can expand bad nodes and return a non-optimal route."]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: an A* expansion trace",
+          "body": "Map: S→A = 1, S→B = 2, A→G = 5, B→G = 2. Heuristic: h(S) = 4, h(A) = 5, h(B) = 2, h(G) = 0. Step 1: f(S) = g(S) + h(S) = 0 + 4 = 4, so expand S. Step 2: child A has g = 1, f = 1 + 5 = 6; child B has g = 2, f = 2 + 2 = 4. Frontier: A(6), B(4). Step 3: expand B (f = 4) and generate G: g = 4, f = 4 + 0 = 4. Frontier: A(6), G(4). Step 4: expand G (f = 4), which is the goal. Answer: S→B→G with cost 4. A* never expanded A because its f = 6 looked worse."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: a bigger h is not better priority",
+          "text": "Priority is the **smallest** f, so a large h makes a node less attractive, not more. Options like 'largest heuristic h' or 'smallest g alone' are distractors in A* questions."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Node-evaluation questions (B §III.2, C §III.2)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "These six-mark questions give a small A* frontier and ask for each f, the first node expanded, and what g and h mean. The whole calculation is one addition per node."
+        },
+        {
+          "type": "steps",
+          "title": "Template for the node evaluation",
+          "items": [
+            "List each node with its g and h values.",
+            "Compute f = g + h row by row and show the addition.",
+            "Compare the f values.",
+            "Name the node with the smallest f: 'A* expands it next'.",
+            "Define g and h in one line each for the explanation marks."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper B §III.2",
+          "body": "Frontier: A (g = 3, h = 5), B (g = 4, h = 3), C (g = 2, h = 6). f(A) = 3 + 5 = 8; f(B) = 4 + 3 = 7; f(C) = 2 + 6 = 8. Smallest f is 7, so A* expands **B** first. Note that C has the smallest g (2) but its f = 8 is worse than B's 7, so A* does not simply expand the cheapest-so-far node."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper C §III.2",
+          "body": "Frontier: A (g = 2, h = 7), B (g = 5, h = 2), C (g = 4, h = 4). f(A) = 2 + 7 = 9; f(B) = 5 + 2 = 7; f(C) = 4 + 4 = 8. Smallest f is 7, so expand **B** first. Interpretation for the explanation marks: g = actual accumulated cost from S to the node, h = estimated remaining cost from the node to G, f = estimated total cost through the node."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "f(A)", "f(B)", "f(C)", "First expanded"],
+          "rows": [
+            ["Paper B §III.2", "3 + 5 = 8", "4 + 3 = 7", "2 + 6 = 8", "B (f = 7)"],
+            ["Paper C §III.2", "2 + 7 = 9", "5 + 2 = 7", "4 + 4 = 8", "B (f = 7)"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Mark allocation to target",
+          "text": "The 6 marks are typically three f values (3), the chosen node (1) and the definitions of g and h (2). Write all three additions even when the winner is obvious."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Why h = 0 makes A* equal to UCS",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Set h(n) = 0 everywhere. Then f(n) = g(n) + 0 = g(n), so A* expands exactly like UCS. This is a favourite True/False: Paper B §II.2 and Paper C §II.2 are both **True**."
+        },
+        {
+          "type": "formula",
+          "text": "if h(n) = 0 for all n, then f(n) = g(n) + 0 = g(n) → A* priority = UCS priority",
+          "note": "The evaluation criterion becomes the accumulated cost."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: h = 0 changes the choice",
+          "body": "Take frontier A (g = 3, h = 5), B (g = 4, h = 3), C (g = 2, h = 6) from Paper B. With the real heuristic: f(A) = 8, f(B) = 7, f(C) = 8, so B is expanded first. Now set every h to 0: f(A) = g(A) = 3, f(B) = 4, f(C) = 2, so C is expanded first — exactly what UCS would do with the same g values. Answer: h = 0 makes the priority g alone."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "A* with h = 0", "v": "UCS"},
+            {"k": "UCS with all edge costs 1", "v": "BFS"},
+            {"k": "A* with a perfect h", "v": "expands only nodes on an optimal route"},
+            {"k": "A* with an inadmissible h", "v": "may return a non-optimal route"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: 'h = 0 removes optimality'",
+          "text": "Some students think h = 0 turns the heuristic off and loses optimality. The opposite is true: h = 0 is admissible and consistent, so A* stays optimal and simply becomes UCS."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Decision rules and classic traps",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A* answers reduce to four moves: identify the meaning of the symbols, add g + h, choose the smallest f, then explain why. Watch the three classic traps."
+        },
+        {
+          "type": "table",
+          "head": ["Trap", "Wrong move", "Correct move"],
+          "rows": [
+            ["Choosing the smallest g", "expand C in the Paper B frontier", "compare f = g + h first"],
+            ["Treating the largest h as priority", "pick the node with h = 6", "the smallest f wins, whatever h is"],
+            ["Stopping when the goal is generated", "return the path immediately", "pop the goal (valid with admissible h)"]
+          ]
+        },
+        {
+          "type": "keyval",
+          "title": "Decision rule",
+          "items": [
+            {"k": "Next node to expand", "v": "the frontier node with the smallest f = g + h"},
+            {"k": "Better route found to an expanded node", "v": "skip the worse entry / keep the better f"},
+            {"k": "h = 0", "v": "f = g, so A* behaves like UCS"},
+            {"k": "Optimality", "v": "guaranteed if h is admissible; consistent h makes graph search safe"}
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "expand argmin_n f(n) = argmin_n (g(n) + h(n))",
+          "note": "Not argmin g alone and not argmax h."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "How to write the A* answer",
+          "text": "Line 1: write each f = g + h. Line 2: state the minimum. Line 3: 'so the node with the highest expansion priority is X'. Line 4: define g and h. That is the marking scheme for Paper B §III.2 and Paper C §III.2."
+        },
+        {
+          "type": "p",
+          "text": "If the question gives h values that can overestimate the true remaining cost, say that admissibility is violated and optimality is not guaranteed — a small sentence that often earns a mark."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "heuristic h(n)", "definition": "An estimate of the cheapest cost from node n to the goal; it must not overestimate if A* is to stay optimal."},
+    {"term": "accumulated cost g(n)", "definition": "The actual sum of edge costs from the start node to n along the current path."},
+    {"term": "evaluation function f(n)", "definition": "The A* priority f(n) = g(n) + h(n): estimated total cost of a solution that passes through n."},
+    {"term": "admissible heuristic", "definition": "A heuristic that never overestimates the true cheapest remaining cost: h(n) ≤ true cost from n to the goal for all n."},
+    {"term": "consistent heuristic", "definition": "A heuristic satisfying h(n) ≤ c(n, n′) + h(n′), which guarantees f never decreases along a path."},
+    {"term": "expansion", "definition": "Removing the frontier node with the smallest f and generating its children."},
+    {"term": "frontier", "definition": "The priority queue of generated but not yet expanded nodes, ordered by f in A*."},
+    {"term": "optimality", "definition": "Guarantee that the returned solution has the lowest possible total cost; A* has it when h is admissible."}
+  ],
+  "formulas": [
+    {"name": "A* evaluation", "text": "f(n) = g(n) + h(n)", "when": "Compute f for every frontier node and expand the smallest f."},
+    {"name": "Best child update", "text": "g(child) = g(parent) + c(parent → child);  f(child) = g(child) + h(child)", "when": "During a trace, after generating a child."},
+    {"name": "h = 0 equivalence", "text": "h(n) = 0 for all n  →  f(n) = g(n)  →  A* priority = UCS priority", "when": "True/False questions about turning A* into UCS."},
+    {"name": "Admissibility", "text": "h(n) ≤ h*(n), where h*(n) is the true cheapest cost from n to the goal", "when": "Justify that A* is optimal."},
+    {"name": "Consistency", "text": "h(n) ≤ c(n, n′) + h(n′) for every edge n → n′", "when": "Justify that a graph-search A* never needs to re-expand a node."}
+  ],
+  "examTips": [
+    "Write the f calculation for every node: one visible addition per node is the cheapest mark in the paper.",
+    "For symbol questions, remember g = from the start, h = to the goal, f = total; the wrong options swap the directions.",
+    "State the winner in the required form, e.g. 'B has the smallest f = 7, so it is expanded first'.",
+    "Whenever a question sets h = 0, answer 'A* becomes UCS, priority g' rather than 'the heuristic is removed'."
+  ],
+  "commonTraps": [
+    "Choosing the smallest g instead of the smallest f — A* is not UCS.",
+    "Thinking a larger heuristic gives higher priority: f = g + h is minimised, so large h lowers priority.",
+    "Forgetting that admissibility is the condition for optimality; A* with an overestimating h can be wrong."
+  ],
+  "checklist": [
+    "I can define g, h and f precisely and not swap them.",
+    "I can compute f for a frontier and name the next node to expand.",
+    "I can reproduce the Paper B and Paper C node-evaluation answers.",
+    "I can explain why h = 0 makes A* equal to UCS.",
+    "I can state the admissibility condition and why it matters.",
+    "I can name the traps: smallest g, largest h, stopping at generation."
+  ]
+}

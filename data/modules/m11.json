@@ -1,0 +1,271 @@
+{
+  "id": "m11",
+  "number": 11,
+  "title": "Reinforcement Learning & Q-Learning",
+  "shortTitle": "Q-Learning",
+  "summary": "Estimate how good each action is with Q(s, a): combine the immediate reward with the discounted best future value, then move Q a fraction α of the way toward that target.",
+  "examCoverage": ["Paper B §I.10", "Paper B §II.5", "Paper C §I.10", "Paper C §II.5", "Paper B §IV.3", "Paper C §IV.3", "Paper B §V.1 (vi)"],
+  "learningGoals": [
+    "Explain how reinforcement learning differs from supervised learning and from search.",
+    "Compute a discounted return and explain the role of γ.",
+    "Write and apply the temporal-difference update for Q(s, a).",
+    "Compute the TD target, TD error and updated Q for both papers' numbers.",
+    "State why Q-learning needs no transition-probability model."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Learning from interaction, not labels",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In reinforcement learning (RL) the robot is not told the correct action. It acts, observes a reward and the next state, and improves its action values from that experience. Feedback is delayed and partial, unlike a labelled dataset."
+        },
+        {
+          "type": "table",
+          "head": ["Setting", "What is given", "What is learned", "Used for"],
+          "rows": [
+            ["Supervised learning", "features plus correct labels", "a mapping to labels or numbers", "predicting safety or time"],
+            ["Reinforcement learning", "states, actions, rewards, next states", "action values Q(s, a) or a policy", "choosing actions over time"],
+            ["Search (UCS / A*)", "a map with costs", "a cheapest route for the current goal", "route planning"]
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "state s", "v": "the robot's situation, e.g. corridor junction with a low battery"},
+            {"k": "action a", "v": "a choice in that state, e.g. charge, wait, move"},
+            {"k": "reward r", "v": "the immediate numeric feedback after the action"},
+            {"k": "policy π", "v": "the rule that chooses an action in each state"},
+            {"k": "Q(s, a)", "v": "estimated expected discounted return of taking a in s, then following the policy"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Model-free",
+          "text": "Q-learning is model-free: it updates from experienced (s, a, r, s') samples and does not need the state-transition probabilities. Paper B §II.5 says Q-learning must know all transition probabilities — that statement is false."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "Return and the discount factor",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A Q-value is not just the next reward; it is the whole future stream, discounted so that sooner rewards count more. The discount factor γ (0 ≤ γ < 1) controls how much future rewards contribute."
+        },
+        {
+          "type": "formula",
+          "text": "G_t = r_t + γ·r_(t+1) + γ²·r_(t+2) + γ³·r_(t+3) + …",
+          "note": "The return from time t: all future rewards, each weighted by γ to the power of its delay."
+        },
+        {
+          "type": "formula",
+          "text": "Q(s, a) ≈ expected value of G_t after taking a in s and then following the policy",
+          "note": "The Q-value summarises the future, so it is a stronger learning signal than the immediate reward alone."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: discounting a reward stream",
+          "body": "Suppose the robot gets rewards 2 now, 3 one step later and 1 two steps later, with γ = 0.8. G = 2 + 0.8 × 3 + 0.8² × 1 = 2 + 2.4 + 0.64 = 5.04. With γ = 0 the return would be just 2; with γ = 0.8 the future adds 3.04 more. That extra future term is exactly what the TD target below estimates."
+        },
+        {
+          "type": "list",
+          "items": [
+            "γ = 0: the agent is myopic and values only the immediate reward.",
+            "Small γ (e.g. 0.5): near rewards dominate, the agent is short-sighted.",
+            "γ close to 1 (e.g. 0.95): far rewards matter almost as much, the agent is far-sighted.",
+            "Paper C §I.10: γ mainly controls the contribution of future rewards to the current action value."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "The commonly tested sentence",
+          "text": "Q(s, a) reflects the immediate reward AND the discounted future rewards, not only the immediate reward. Paper C §II.5 claims Q reflects only the immediate reward — false."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "The temporal-difference update",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Q-learning improves one entry after each experience by comparing what it expected with a better estimate built from the reward and the next state. That better estimate is the TD target; their difference is the TD error."
+        },
+        {
+          "type": "formula",
+          "text": "target = r + γ · max over a' of Q(s', a')",
+          "note": "This is the one-step bootstrap: reward plus the best value available in the next state."
+        },
+        {
+          "type": "formula",
+          "text": "Q_new = Q(s, a) + α · (target − Q(s, a))",
+          "note": "α is the learning rate; the bracket is the TD error."
+        },
+        {
+          "type": "steps",
+          "title": "One Q-learning update in five steps",
+          "items": [
+            "Write the current value Q(s, a).",
+            "Compute the target: r + γ × next_best, where next_best = max over a' of Q(s', a').",
+            "Compute the TD error: target − Q(s, a); its sign tells you whether Q should rise or fall.",
+            "Multiply the TD error by α and add it to the old Q.",
+            "State the result and interpret it: Q moved a fraction α of the way toward the target."
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "Q", "v": "old action value, to be updated"},
+            {"k": "r", "v": "immediate reward just received"},
+            {"k": "γ", "v": "discount factor on the next state's value"},
+            {"k": "next_best", "v": "max Q in the next state, standing in for all future rewards"},
+            {"k": "α", "v": "learning rate in (0, 1]; how far to move toward the target"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: the wrong Q",
+          "text": "The target uses the NEXT state's best Q, not the value being updated. If Q should rise when the TD error is positive, then subtracting the old Q (not the next_best) is the correct comparison, and the γ factor must be included in the target."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Worked example: Paper B §IV.3",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Worked example: Paper B update",
+          "body": "Given Q = 1.5, r = 2.0, γ = 0.8, next_best = 5.0, α = 0.25. Step 1 target: r + γ × next_best = 2.0 + 0.8 × 5.0 = 2.0 + 4.0 = 6.0. Step 2 TD error: 6.0 − 1.5 = 4.5. Step 3 update: Q_new = 1.5 + 0.25 × 4.5 = 1.5 + 1.125 = 2.625. The TD error is positive, so Q increases toward the target 6.0; α = 0.25 moves it one quarter of the way."
+        },
+        {
+          "type": "steps",
+          "title": "How to lay out the answer",
+          "items": [
+            "target = 2.0 + 0.8 × 5.0 = 6.0.",
+            "TD error = target − Q = 6.0 − 1.5 = 4.5.",
+            "Q_new = 1.5 + 0.25 × 4.5 = 2.625.",
+            "Printed output of the paper code: 6.0 2.625 (the mean line, one space)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The arithmetic is always the same three substitutions: multiply next_best by γ, add r, then move Q by α times the gap. Practise until you can produce the target line first; the mark scheme gives most of the credit for that line."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Three lines, three marks",
+          "text": "The paper's calculation question gives marks for target, TD error and final Q. Write all three lines even when 1.5 + 1.125 can be done mentally."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Worked example: Paper C §IV.3 and repeated updates",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Worked example: Paper C update",
+          "body": "Given Q = 3.0, r = 0.0, γ = 0.8, next_best = 5.0, α = 0.5. target = 0.0 + 0.8 × 5.0 = 4.0. TD error = 4.0 − 3.0 = 1.0. Q_new = 3.0 + 0.5 × 1.0 = 3.5. Positive TD error, so Q increases; α = 0.5 moves it halfway from 3.0 to 4.0. The paper's printed output is 4.0 3.5."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: two consecutive updates",
+          "body": "Suppose the same transition is experienced again with the updated value: Q = 3.5, r = 0.0, γ = 0.8, next_best = 5.0, α = 0.5. target = 4.0 again, TD error = 0.5, Q_new = 3.5 + 0.5 × 0.5 = 3.75. The same target pulls Q closer each time: 3.0, then 3.5, then 3.75, approaching 4.0. This is why repetition of experience is enough to learn values."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "Q", "r", "γ", "next_best", "α", "target", "TD error", "Q_new"],
+          "rows": [
+            ["B", "1.5", "2.0", "0.8", "5.0", "0.25", "6.0", "4.5", "2.625"],
+            ["C", "3.0", "0.0", "0.8", "5.0", "0.5", "4.0", "1.0", "3.5"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Direction rule",
+          "text": "If target > Q, the TD error is positive and Q increases; if target < Q, Q decreases. The size of the step is α times the TD error, so α = 1 jumps straight to the target and small α learns slowly."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "Exam wording and traps",
+      "blocks": [
+        {
+          "type": "table",
+          "head": ["Symbol", "Name", "What it controls in the update"],
+          "rows": [
+            ["α", "learning rate", "how far Q moves toward the target"],
+            ["γ", "discount factor", "how much the next state's value counts in the target"],
+            ["r", "immediate reward", "the direct part of the target"],
+            ["next_best", "max Q of next state", "the bootstrap estimate of future return"]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Answer format: 'target = ...; TD error = ...; Q_new = ...; Q increases because the TD error is positive.'",
+            "For the code-reading question, write the exact printed line including the trailing .0: 6.0 2.625 and 4.0 3.5.",
+            "If asked what γ controls, say 'the weight on future rewards in the current action value', not 'the reward size'.",
+            "If asked whether Q-learning needs transition probabilities, say no: it learns from experienced samples (model-free)."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: forgetting the future",
+          "text": "The most common error is computing Q_new = Q + α·(r − Q), which ignores γ·next_best and treats Q as only immediate reward. The whole point of Q-learning is that the target includes discounted future value."
+        },
+        {
+          "type": "p",
+          "text": "In the integrated question (Paper B §V.1 (vi), Paper C §V.1 (vi)): reinforcement learning estimates Q(s, a) from observed rewards and future return, then the robot picks the action with the largest Q. It differs from search because values are learned from experience rather than computed from a known map."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "reinforcement learning", "definition": "Learning how to act from interaction with an environment, using rewards and next states instead of labelled correct actions."},
+    {"term": "reward r", "definition": "The immediate numeric feedback the agent receives after taking an action in a state."},
+    {"term": "return", "definition": "The discounted sum of future rewards starting from a time step, G = r + γr' + γ²r'' + …"},
+    {"term": "discount factor γ", "definition": "A value in [0, 1) that weights future rewards relative to immediate ones; it controls how far-sighted the agent is."},
+    {"term": "Q-value Q(s, a)", "definition": "The estimated expected discounted return of taking action a in state s and then following the agent's policy."},
+    {"term": "TD target", "definition": "The one-step estimate r + γ·max Q(s', a') that the current Q-value is moved toward."},
+    {"term": "TD error", "definition": "target − Q(s, a): the difference between the new estimate and the old value."},
+    {"term": "learning rate α", "definition": "A value in (0, 1] that sets how far Q(s, a) moves toward the TD target in one update."}
+  ],
+  "formulas": [
+    {"name": "Discounted return", "text": "G = r_t + γ·r_(t+1) + γ²·r_(t+2) + …", "when": "To define what a Q-value is estimating."},
+    {"name": "Q-value definition", "text": "Q(s, a) = expected discounted return after taking a in s", "when": "To explain why Q contains future rewards."},
+    {"name": "TD target", "text": "target = r + γ · max over a' of Q(s', a')", "when": "The bootstrap estimate used in every update; next_best plays the role of the max."},
+    {"name": "Q-learning update", "text": "Q(s, a) ← Q(s, a) + α·(target − Q(s, a))", "when": "One update after one experienced transition; the exam gives Q, r, γ, next_best and α."}
+  ],
+  "examTips": [
+    "Write the target line first: r + γ × next_best. Most marks sit there.",
+    "Compute the TD error explicitly, then multiply by α; do not short-circuit the arithmetic.",
+    "State whether Q rises or falls and why: positive TD error means the value was too low.",
+    "For output questions keep one decimal in target and exact decimals in Q: 6.0 2.625 and 4.0 3.5."
+  ],
+  "commonTraps": [
+    "Using the current Q instead of the next state's best Q in the target.",
+    "Omitting γ or treating Q as only the immediate reward.",
+    "Adding α·(Q − target) instead of α·(target − Q), which moves Q the wrong way."
+  ],
+  "checklist": [
+    "I can explain how RL differs from supervised learning and from route search.",
+    "I can compute a discounted return for a short reward stream.",
+    "I can write the TD target and the update rule from memory.",
+    "I can compute the Paper B update: target 6.0, Q 2.625.",
+    "I can compute the Paper C update: target 4.0, Q 3.5.",
+    "I can explain why Q-learning does not need transition probabilities.",
+    "I can state what γ and α each control."
+  ]
+}

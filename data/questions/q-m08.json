@@ -1,0 +1,243 @@
+{
+  "file": "q-m08",
+  "items": [
+    {
+      "id": "m08-q01",
+      "module": "m08",
+      "topic": "Expected-utility formula",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "An action a has possible outcomes o with utilities U(o) and probabilities P(o | a). Which expression is the expected utility EU(a)?",
+      "choices": [
+        { "id": "A", "text": "Σ P(o | a) × U(o), summed over the outcomes" },
+        { "id": "B", "text": "The largest U(o) among the outcomes" },
+        { "id": "C", "text": "The smallest U(o) among the outcomes" },
+        { "id": "D", "text": "The average of the U(o) values, ignoring probabilities" }
+      ],
+      "answer": "A",
+      "source": "Paper B §III.4 (definition variant)",
+      "explanation": "Expected utility weights each outcome's utility by the probability of that outcome, then sums. It is neither the best nor the worst case, and it is not a plain average unless the outcomes are equally likely."
+    },
+    {
+      "id": "m08-q02",
+      "module": "m08",
+      "topic": "Choosing the highest EU",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "Three routes have expected utilities EU(north) = 6.2, EU(south) = 7.1 and EU(east) = 6.9. Which route should an expected-utility agent choose?",
+      "choices": [
+        { "id": "A", "text": "North" },
+        { "id": "B", "text": "South" },
+        { "id": "C", "text": "East" },
+        { "id": "D", "text": "Any of them, because the values are close" }
+      ],
+      "answer": "B",
+      "source": "Paper C §III.4 (decision variant)",
+      "explanation": "The expected-utility rule is to pick the action with the largest EU, so south wins at 7.1. Close values do not justify ignoring the comparison in a written answer; state the criterion and the winner."
+    },
+    {
+      "id": "m08-q03",
+      "module": "m08",
+      "topic": "Using a posterior in expected utility",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "The outdoor route gives utility 3 in rain and 10 in sunshine. After sensing, the robot has the posterior P(rain | wet road) = 0.35. Which expression is EU(outdoor)?",
+      "choices": [
+        { "id": "A", "text": "0.35 × 3 + 0.65 × 10" },
+        { "id": "B", "text": "0.5 × 3 + 0.5 × 10" },
+        { "id": "C", "text": "3 + 10" },
+        { "id": "D", "text": "0.35 × 10 + 0.65 × 3" }
+      ],
+      "answer": "A",
+      "source": "Paper B §III.4 (posterior variant)",
+      "explanation": "The posterior replaces the prior: the utility of 3 belongs to the rain outcome with probability 0.35, and the utility of 10 belongs to the no-rain outcome with probability 0.65. Option D swaps the utilities between outcomes."
+    },
+    {
+      "id": "m08-q04",
+      "module": "m08",
+      "topic": "Ties in expected utility",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Two candidate routes have exactly the same expected utility but different worst-case outcomes. What does expected-utility reasoning say?",
+      "choices": [
+        { "id": "A", "text": "The EU values tie, so a tie-breaker such as safety or the worst case is needed" },
+        { "id": "B", "text": "The robot must always take the route listed first" },
+        { "id": "C", "text": "The route with the higher best case is automatically correct" },
+        { "id": "D", "text": "EU cannot compare risky decisions at all" }
+      ],
+      "answer": "A",
+      "source": "Paper C §III.4 (concept variant)",
+      "explanation": "EU ranks actions but does not invent a preference when the values are equal. An exam answer should say the routes are tied under EU and then propose a secondary criterion, such as the more conservative worst case."
+    },
+    {
+      "id": "m08-q05",
+      "module": "m08",
+      "topic": "EU is not the most likely outcome",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "The expected utility of an action always equals the utility of its single most likely outcome.",
+      "answer": false,
+      "source": "Paper B §III.4 (property variant)",
+      "explanation": "EU averages over all outcomes, weighted by probability. A rare but very bad outcome can pull the EU well below the utility of the most likely outcome, so the two numbers differ in general."
+    },
+    {
+      "id": "m08-q06",
+      "module": "m08",
+      "topic": "Worst case versus expected utility",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "An action whose worst-case outcome is worse than another action's can still be chosen when its expected utility is higher.",
+      "answer": true,
+      "source": "Paper C §III.4 (concept variant)",
+      "explanation": "Expected utility compares probability-weighted outcomes, not worst cases, so a riskier action can win on average. This is exactly why the exam asks students to state the decision criterion clearly."
+    },
+    {
+      "id": "m08-q07",
+      "module": "m08",
+      "topic": "Weather expected-utility comparison",
+      "type": "numeric",
+      "difficulty": 1,
+      "marks": 6,
+      "prompt": "The robot estimates P(rain) = 0.20. The outdoor route earns utility 2 in rain and 12 in dry weather. The covered corridor earns utility 6 in rain and 7 in dry weather. Compute the expected utility of each route and decide.",
+      "fields": [
+        { "id": "f1", "label": "EU(outdoor route)", "answer": 10.0, "tolerance": 0.05 },
+        { "id": "f2", "label": "EU(covered corridor)", "answer": 6.8, "tolerance": 0.05 }
+      ],
+      "conclusion": {
+        "prompt": "Which route should the robot take?",
+        "choices": [
+          { "id": "A", "text": "Outdoor route" },
+          { "id": "B", "text": "Covered corridor" },
+          { "id": "C", "text": "Either route, because the EUs tie" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper B §III.4 (adapted with new numbers)",
+      "solution": [
+        "EU(outdoor) = 0.20 × 2 + 0.80 × 12 = 0.4 + 9.6 = 10.0",
+        "EU(corridor) = 0.20 × 6 + 0.80 × 7 = 1.2 + 5.6 = 6.8",
+        "10.0 > 6.8, so expected utility prefers the outdoor route."
+      ],
+      "explanation": "The outdoor route is much better in the likely dry case, and the low rain probability does not punish it much. Swap the probabilities or make rain more likely and the corridor can win, which is why the numbers must be applied exactly."
+    },
+    {
+      "id": "m08-q08",
+      "module": "m08",
+      "topic": "Three-action expected utility",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 7,
+      "prompt": "The robot expects congestion with probability 0.40. Its utilities are: stairs crossing, 2 if crowded and 9 if empty; service elevator, 6 if crowded and 8 if empty; wait for a later slot, 5 if crowded and 5 if empty. Compute the three expected utilities.",
+      "fields": [
+        { "id": "f1", "label": "EU(stairs crossing)", "answer": 6.2, "tolerance": 0.05 },
+        { "id": "f2", "label": "EU(service elevator)", "answer": 7.2, "tolerance": 0.05 },
+        { "id": "f3", "label": "EU(wait for a later slot)", "answer": 5.0, "tolerance": 0.05 }
+      ],
+      "conclusion": {
+        "prompt": "Which option has the highest expected utility?",
+        "choices": [
+          { "id": "A", "text": "Stairs crossing" },
+          { "id": "B", "text": "Service elevator" },
+          { "id": "C", "text": "Wait for a later slot" }
+        ],
+        "answer": "B"
+      },
+      "source": "Paper C §III.4 (three-action variant)",
+      "solution": [
+        "Stairs: 0.40 × 2 + 0.60 × 9 = 0.8 + 5.4 = 6.2",
+        "Elevator: 0.40 × 6 + 0.60 × 8 = 2.4 + 4.8 = 7.2",
+        "Wait: 0.40 × 5 + 0.60 × 5 = 5.0",
+        "The elevator has the largest EU, so it is chosen."
+      ],
+      "explanation": "Waiting is a sure 5.0, which is the worst of the three here. The elevator is robust in both cases, while the stairs gamble on an empty campus, so the elevator wins on the weighted total."
+    },
+    {
+      "id": "m08-q09",
+      "module": "m08",
+      "topic": "Posterior then expected utility",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "Before sensing, P(rain) = 0.40. A wet-road sensor gives P(wet | rain) = 0.50 and P(wet | no rain) = 0.25, and the robot observes a wet road. (a) Compute P(wet). (b) Compute P(rain | wet) to 3 decimals. (c) Using that posterior, compute EU(outdoor) for utilities 2 (rain) and 9 (no rain) and EU(corridor) for utilities 7 (rain) and 6 (no rain).",
+      "fields": [
+        { "id": "f1", "label": "P(wet), total probability of a wet-road reading", "answer": 0.35, "tolerance": 0.005 },
+        { "id": "f2", "label": "P(rain | wet road)", "answer": 0.571, "tolerance": 0.005 },
+        { "id": "f3", "label": "EU(outdoor route)", "answer": 5.0, "tolerance": 0.05 },
+        { "id": "f4", "label": "EU(covered corridor)", "answer": 6.571, "tolerance": 0.05 }
+      ],
+      "conclusion": {
+        "prompt": "Which route does expected utility recommend?",
+        "choices": [
+          { "id": "A", "text": "Outdoor route" },
+          { "id": "B", "text": "Covered corridor" }
+        ],
+        "answer": "B"
+      },
+      "source": "Paper C §III.4 (adapted with new numbers)",
+      "solution": [
+        "P(wet) = 0.50 × 0.40 + 0.25 × 0.60 = 0.20 + 0.15 = 0.35",
+        "P(rain | wet) = 0.20 / 0.35 = 4/7 ≈ 0.571",
+        "EU(outdoor) = (4/7) × 2 + (3/7) × 9 = 8/7 + 27/7 = 35/7 = 5.0",
+        "EU(corridor) = (4/7) × 7 + (3/7) × 6 = 4 + 18/7 ≈ 6.571; the corridor wins."
+      ],
+      "explanation": "The posterior 4/7 makes rain likely, and the outdoor route earns only 2 then, so its EU collapses to 5.0. The corridor is steadier in rain, so it wins. Keeping the posterior as 4/7 makes the arithmetic exact."
+    },
+    {
+      "id": "m08-q10",
+      "module": "m08",
+      "topic": "Expected utility in Python",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Read the code and write exactly what it prints, one line per print statement.",
+      "code": "p_rain = 0.3\nutility = {\"outdoor\": {\"rain\": 4, \"sunny\": 9}, \"corridor\": {\"rain\": 7, \"sunny\": 6}}\n\ndef eu(a):\n    return p_rain * utility[a][\"rain\"] + (1 - p_rain) * utility[a][\"sunny\"]\n\nprint(round(eu(\"outdoor\"), 2))\nprint(round(eu(\"corridor\"), 2))\nbest = max(utility, key=eu)\nprint(best)",
+      "expected": ["7.5", "6.3", "outdoor"],
+      "normalize": "trim",
+      "source": "Paper B §IV.2 (EU code variant)",
+      "explanation": "EU(outdoor) = 0.3 × 4 + 0.7 × 9 = 7.5 and EU(corridor) = 0.3 × 7 + 0.7 × 6 = 6.3. The key is printed as max(utility, key=eu) returns the dictionary key, so the last line is the word outdoor, not a number."
+    },
+    {
+      "id": "m08-q11",
+      "module": "m08",
+      "topic": "Ordering an EU decision",
+      "type": "order",
+      "difficulty": 1,
+      "marks": 5,
+      "prompt": "Put the steps of an expected-utility decision in the order the robot should use them.",
+      "items": [
+        "List the possible outcomes of each candidate action",
+        "Assign a utility to each outcome",
+        "Estimate the probability of each outcome from data or a Bayesian posterior",
+        "Compute the probability-weighted expected utility of each action",
+        "Choose the action with the highest expected utility"
+      ],
+      "source": "Paper C §III.4 (method variant)",
+      "explanation": "Utilities are needed before probabilities can be weighted, and the expected values must be computed for all candidates before the comparison is meaningful. Choosing first and justifying later is a common exam error."
+    },
+    {
+      "id": "m08-q12",
+      "module": "m08",
+      "topic": "Bayes plus expected utility",
+      "type": "short",
+      "difficulty": 2,
+      "marks": 8,
+      "prompt": "Explain how the robot combines Bayesian inference with expected utility when choosing between the outdoor route and the covered corridor. Your answer should mention the prior, the sensor evidence, the posterior, the utilities, and the decision rule.",
+      "source": "Paper B §III.4 and §V.1 (integrated variant)",
+      "explanation": "The full skill is a two-stage chain: evidence updates belief with Bayes' rule, then the posterior weights utilities so the two routes become comparable numbers. Omitting either stage loses marks.",
+      "rubric": [
+        "Mentions starting from a prior probability of rain",
+        "Mentions using sensor likelihoods and Bayes' rule to obtain the posterior",
+        "Mentions assigning utilities to each route in each weather case",
+        "Mentions computing probability-weighted expected utilities using the posterior",
+        "States the decision rule: choose the route with the higher expected utility"
+      ],
+      "modelAnswer": "The robot starts from a prior P(rain), for example from the weather forecast. When a sensor reports a wet road, it uses Bayes' rule with the likelihoods P(wet | rain) and P(wet | no rain) to compute the posterior P(rain | wet); this posterior replaces the prior as the current belief. Next it assigns a utility to each route under each weather case, for example an outdoor route that is pleasant when dry but poor in rain. It multiplies each utility by the posterior probability of its weather case and adds: EU(route) = P(rain | wet) × U(route, rain) + P(no rain | wet) × U(route, dry). Finally it compares the expected utilities and chooses the larger one; if the values are equal it may apply a safety tie-breaker."
+    }
+  ]
+}

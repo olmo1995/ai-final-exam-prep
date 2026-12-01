@@ -1,0 +1,255 @@
+{
+  "id": "m09",
+  "number": 9,
+  "title": "Supervised Learning: Classification vs Regression",
+  "shortTitle": "Supervised Learning",
+  "summary": "Decide whether a task predicts a label (classification) or a number (regression), describe the training pipeline in order, and explain how predictions support yet never replace robot planning.",
+  "examCoverage": ["Paper B §I.9", "Paper C §I.9", "Paper B §V.2", "Paper C §V.2", "Paper C §II.4"],
+  "learningGoals": [
+    "Distinguish classification from regression by the type of label in the dataset.",
+    "Explain how a safety probability can screen candidate routes.",
+    "Explain how predicted delivery times are compared among safe routes.",
+    "List the training steps in order: prediction, loss, gradient, parameter update.",
+    "Explain why a prediction alone does not guarantee a safe executable route."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "The supervised learning setting",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Supervised learning learns from labelled examples. Each row has input features x and a known target label y; training finds parameters w, b so that the model's prediction is close to y on new, unseen rows."
+        },
+        {
+          "type": "table",
+          "head": ["Route", "Length (km)", "Weather", "Congestion", "Time (min)", "Safe label"],
+          "rows": [
+            ["r1", "2.0", "sunny", "low", "12", "yes"],
+            ["r2", "1.5", "rain", "high", "19", "no"],
+            ["r3", "2.4", "sunny", "medium", "14", "yes"],
+            ["r4", "1.2", "rain", "low", "16", "yes"]
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "features x", "v": "the input columns: route length, weather, congestion index"},
+            {"k": "label y", "v": "the target: a safety class (yes / no) or a number (minutes)"},
+            {"k": "training set", "v": "historical labelled rows used to fit the parameters"},
+            {"k": "model", "v": "the function from features to prediction, defined by learned parameters"},
+            {"k": "test set", "v": "unseen rows used to check that the model generalises"}
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The dataset in the integrated question is exactly this table: route length, weather, congestion index, actual delivery time and safety labels. The task type is read off the label column, never off the input columns."
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Exam wording",
+          "text": "Paper B §V.2 and Paper C §V.2 give the same dataset and ask three things: task type for safety, task type for time, and the three steps between training samples and parameter updates. The first two marks are simply correct task names."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "Classification: predicting a label",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A classification task predicts a discrete class. 'Is this route safe?' is binary classification: the two classes are safe and unsafe. The model can output the class directly or a probability that is turned into a class by a threshold."
+        },
+        {
+          "type": "table",
+          "head": ["Aspect", "Classification", "Regression"],
+          "rows": [
+            ["Output", "a class label (or class probability)", "a real number"],
+            ["Example in paper", "safe / unsafe route", "delivery time in minutes"],
+            ["Typical loss", "cross-entropy (binary) or 0-1 error", "squared error"],
+            ["Decision use", "screen routes: pass / reject", "rank remaining routes: smaller time is better"]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "predict safe if P(safe | x) ≥ threshold; otherwise unsafe",
+          "note": "The threshold is a decision rule on top of the model output, not part of the learned model."
+        },
+        {
+          "type": "p",
+          "text": "The probability output is more useful than the bare label: the robot can demand a stricter threshold near pedestrians, or use the probability as a safety score when choosing among already-safe routes."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Paper answer for safety",
+          "text": "Predicting whether a route is safe is binary classification. Its output is a safety probability (or label); compare it with a threshold or use it as a safety score to screen candidate routes. Paper C §II.4 is also true because a classification model may output such a probability."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Regression: predicting a number",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A regression task predicts a continuous number. 'Delivery duration in minutes' is regression (Paper B §I.9, Paper C §I.9). The model outputs estimated minutes, and the robot compares routes on that estimate."
+        },
+        {
+          "type": "p",
+          "text": "The comparison is only valid after safety. The exam says 'assuming both routes satisfy the same safety constraints'; then the smaller predicted time wins. Equivalently, score = −predicted time and choose the larger score."
+        },
+        {
+          "type": "formula",
+          "text": "score(route) = −predicted_time; choose the route with max score = min predicted time",
+          "when": "Only among candidates that pass the same safety screen."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: screen, then rank",
+          "body": "Three candidate routes: R1 predicts 12.5 min with P(safe) = 0.85; R2 predicts 10.0 min with P(safe) = 0.55; R3 predicts 14.0 min with P(safe) = 0.90. Threshold = 0.60. Step 1, screen: R2 is rejected because 0.55 < 0.60. Step 2, rank the survivors: R1 = 12.5 min, R3 = 14.0 min, so choose R1. Final answer: R1, because it is the safe route with the smaller predicted time (12.5 < 14.0)."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: fastest at any cost",
+          "text": "Choosing the smallest predicted time is wrong if the candidates do not both pass the safety constraints. The exam deliberately adds 'assuming both routes satisfy the same safety constraints'; without that condition the comparison is invalid."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "The training pipeline, in order",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Between training samples and updated parameters, supervised learning with gradient descent performs four steps. The exam asks for exactly this chain, so memorise the order and one phrase per step."
+        },
+        {
+          "type": "steps",
+          "title": "Training loop (the 3-mark answer)",
+          "items": [
+            "Forward prediction: compute the model output (class probability or numeric estimate) for the input x.",
+            "Loss calculation: compare the prediction with the true label y using a loss such as cross-entropy or squared error.",
+            "Gradient calculation: differentiate the loss with respect to each parameter.",
+            "Parameter update: move each parameter a small step against the gradient, scaled by the learning rate η."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "y_hat = f(x; w, b)  →  L(y_hat, y)  →  dw = ∂L/∂w, db = ∂L/∂b  →  w ← w − η·dw, b ← b − η·db",
+          "note": "One pass of this chain is one training step; repeat over the dataset for several epochs."
+        },
+        {
+          "type": "p",
+          "text": "Outside the loop, the pipeline also collects and cleans the labelled data and evaluates the trained model on a held-out test set. The exam's three-step question targets only the inner chain."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Order matters",
+          "text": "Acceptable phrasing: forward prediction → loss calculation → gradient calculation → parameter update. You cannot calculate the gradient before the loss, or update before the gradient — the order is the mark."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "From prediction to action",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Classification output screens candidates: probability of safety below the threshold is rejected.",
+            "Regression output ranks the survivors: among routes that pass safety, prefer the shorter predicted time.",
+            "A prediction is evidence for a decision; the decision rule (threshold, comparison) turns it into an action.",
+            "The final route still needs planning and constraint checks: reachability, obstacle clearance, no collision with other robots."
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Task", "Predicts", "Robot decision use", "Cannot guarantee"],
+          "rows": [
+            ["Classification", "P(route safe)", "screen routes with a threshold", "a collision-free path"],
+            ["Regression", "minutes for the route", "rank safe routes by time", "the route is reachable or executable"],
+            ["Both together", "safety score and time", "filter, then compare", "traffic dynamics, faults, delays"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: prediction is not a plan",
+          "text": "The shortest predicted time does not mean the route can be executed: the model learned from historical rows and may be wrong on a new obstacle, a blocked corridor or a moving person. Rules, search and safety checks must still run before motion."
+        },
+        {
+          "type": "p",
+          "text": "Model answer for the last part: the model predicts from historical regularities, but predictions do not enforce hard constraints; obstacle avoidance, reachability and collision checking are separate planning and rule-based steps."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "When the model is wrong",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A model can fit the training rows and still fail on new routes. Test-set performance, not training accuracy, estimates how useful the prediction will be on the exam's unseen route."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Overfitting: memorises the training data, including its noise; training error is low but test error is high.",
+            "Underfitting: model too simple, so it misses real patterns and is poor on both sets.",
+            "Distribution shift: the campus changes (new building, new weather), so yesterday's labelled rows no longer match today.",
+            "Label noise: some historical safety labels are wrong, so the model learns the mistakes."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Keep it in proportion",
+          "text": "The exam needs only one reason why predictions are not guarantees. Use 'learned from limited historical labelled data, so it can be wrong on new situations; hard safety constraints must be checked separately.'"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Safe one-sentence answer",
+          "text": "For the 'why not a guarantee' part: 'The model learns from limited historical labelled routes and can be wrong on a new situation, so hard safety constraints such as obstacle clearance and collision avoidance must still be checked by rules or a planner.'"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "supervised learning", "definition": "Learning a mapping from input features to a target label by fitting parameters to labelled training examples."},
+    {"term": "feature", "definition": "An input variable describing the example, such as route length, weather or congestion index."},
+    {"term": "label", "definition": "The known target value for a training example: a class for classification or a number for regression."},
+    {"term": "classification", "definition": "A supervised task that predicts a discrete class, such as safe or unsafe, optionally with a class probability."},
+    {"term": "regression", "definition": "A supervised task that predicts a continuous numeric value, such as delivery time in minutes."},
+    {"term": "training set and test set", "definition": "Labelled rows used to fit the parameters, and separate unseen rows used to estimate performance on new cases."},
+    {"term": "overfitting", "definition": "Fitting the training data too closely, including noise, so performance on new examples is worse than training performance."}
+  ],
+  "formulas": [
+    {"name": "Threshold decision", "text": "predict safe if P(safe | x) ≥ threshold", "when": "Turning a classification probability into a route screening decision."},
+    {"name": "Regression comparison", "text": "score(route) = −predicted_time", "when": "Comparing routes that already pass the same safety constraints."},
+    {"name": "Training update", "text": "w ← w − η·∂L/∂w", "when": "The parameter-update step at the end of each training iteration."}
+  ],
+  "examTips": [
+    "Name the task from the label type: safe/unsafe is classification, minutes is regression.",
+    "Mention that a classification output can be a probability, then a threshold, then a route screen.",
+    "For regression, state the condition 'among routes satisfying the same safety constraints' before comparing times.",
+    "Give the training pipeline in the exact order prediction, loss, gradient, update."
+  ],
+  "commonTraps": [
+    "Calling time prediction classification because the route decision has a discrete final answer.",
+    "Comparing predicted times without first requiring the routes to be safe.",
+    "Claiming a model prediction guarantees a safe route or replaces planning."
+  ],
+  "checklist": [
+    "I can define classification and regression with one paper example each.",
+    "I can explain how a safety probability screens candidate routes.",
+    "I can screen three routes with a threshold and then pick the smallest predicted time.",
+    "I can list the training pipeline in the correct order.",
+    "I can explain why a prediction alone does not guarantee a safe final route.",
+    "I can name one reason a learned model can fail on a new route."
+  ]
+}

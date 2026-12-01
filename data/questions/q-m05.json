@@ -1,0 +1,245 @@
+{
+  "file": "q-m05",
+  "items": [
+    {
+      "id": "m05-q01",
+      "module": "m05",
+      "topic": "MIN node backup",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "At a MIN node in a minimax tree, which child value is backed up to the parent?",
+      "source": "Paper B §I.5 (variant)",
+      "explanation": "MIN models an adversary or unfavourable environment, so it backs up the smallest child value. MAX backs up the largest; mixing the two up is the classic minimax error.",
+      "choices": [
+        {"id": "A", "text": "The largest child value"},
+        {"id": "B", "text": "The smallest child value"},
+        {"id": "C", "text": "The average of the child values"},
+        {"id": "D", "text": "The value of the deepest child"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m05-q02",
+      "module": "m05",
+      "topic": "Why MAX considers MIN",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In Minimax the root is MAX and the next level is MIN. Why does MAX take MIN's response into account?",
+      "source": "Paper C §I.5 (variant)",
+      "explanation": "MIN represents an opponent or environment that can produce the least favourable outcome, so MAX must judge each action by its worst case rather than by its best case.",
+      "choices": [
+        {"id": "A", "text": "Because the environment or an opponent may produce an unfavourable outcome"},
+        {"id": "B", "text": "Because all actions are equally good"},
+        {"id": "C", "text": "Because MIN always chooses in MAX's favour"},
+        {"id": "D", "text": "Because Minimax only compares path lengths"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m05-q03",
+      "module": "m05",
+      "topic": "Purpose of alpha-beta pruning",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "What does alpha-beta pruning do in a minimax search?",
+      "source": "Paper C §II.3 (variant)",
+      "explanation": "Alpha-beta skips branches that are already dominated and cannot change the root decision, so it saves work while keeping exactly the same minimax value.",
+      "choices": [
+        {"id": "A", "text": "It skips branches that cannot change the final minimax decision"},
+        {"id": "B", "text": "It shortens the game tree by cutting off the deepest levels"},
+        {"id": "C", "text": "It replaces minimax values with random estimates"},
+        {"id": "D", "text": "It turns MIN nodes into MAX nodes"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m05-q04",
+      "module": "m05",
+      "topic": "Meaning of alpha",
+      "type": "mcq",
+      "difficulty": 3,
+      "marks": 2,
+      "prompt": "During alpha-beta pruning, the value alpha at a MAX node is:",
+      "source": "Original practice — pruning bounds",
+      "explanation": "Alpha is the best (largest) value MAX can already guarantee on the current path. Beta is the corresponding best value for MIN; a branch is cut when it cannot improve on those bounds.",
+      "choices": [
+        {"id": "A", "text": "The best value MAX can already guarantee along the current path"},
+        {"id": "B", "text": "The best value MIN can already guarantee along the current path"},
+        {"id": "C", "text": "The utility of the leftmost leaf"},
+        {"id": "D", "text": "The number of leaves pruned so far"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m05-q05",
+      "module": "m05",
+      "topic": "MIN backup definition",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A MIN node backs up the minimum of its children's values.",
+      "source": "Paper B §II.3 (variant)",
+      "explanation": "True. MIN selects the least favourable outcome, so its backed-up value is the minimum of the child values.",
+      "answer": true
+    },
+    {
+      "id": "m05-q06",
+      "module": "m05",
+      "topic": "Alpha-beta correctness",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Correct alpha-beta pruning can change the root value compared with full minimax.",
+      "source": "Original practice — pruning bounds",
+      "explanation": "False. Pruning only removes branches that provably cannot affect the decision, so the root value and chosen action are identical to full minimax.",
+      "answer": false
+    },
+    {
+      "id": "m05-q07",
+      "module": "m05",
+      "topic": "Two-ply minimax decision",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 8,
+      "prompt": "At its root MAX node, the delivery robot chooses one of three detours. Each detour is followed by a MIN node where the environment picks the least favourable outcome for the robot. Leaf numbers are robot utilities, and higher is better.\nNorth detour leaves: 5, 8, 3.\nCovered corridor leaves: 6, 4, 9.\nService tunnel leaves: 2, 7, 7.\n(a) MIN value of the north detour.\n(b) MIN value of the covered corridor.\n(c) MIN value of the service tunnel.\n(d) MAX root value.\nThen name the route the robot chooses.",
+      "source": "Original practice — Paper B §III.3 style (new leaves)",
+      "explanation": "MIN backs up 3, 4 and 2 for the three detours, and MAX then picks the largest of these, 4. The corridor wins because its worst case is better than the alternatives' worst cases.",
+      "fields": [
+        {"id": "f1", "label": "MIN value of the north detour", "answer": 3, "tolerance": 0.1},
+        {"id": "f2", "label": "MIN value of the covered corridor", "answer": 4, "tolerance": 0.1},
+        {"id": "f3", "label": "MIN value of the service tunnel", "answer": 2, "tolerance": 0.1},
+        {"id": "f4", "label": "MAX root value", "answer": 4, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which route does the robot choose?",
+        "choices": [
+          {"id": "A", "text": "North detour"},
+          {"id": "B", "text": "Covered corridor"},
+          {"id": "C", "text": "Service tunnel"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "North MIN = min(5, 8, 3) = 3.",
+        "Corridor MIN = min(6, 4, 9) = 4.",
+        "Tunnel MIN = min(2, 7, 7) = 2.",
+        "Root MAX = max(3, 4, 2) = 4, so the covered corridor is chosen."
+      ]
+    },
+    {
+      "id": "m05-q08",
+      "module": "m05",
+      "topic": "Alpha-beta pruning trace",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "A MAX root has two MIN children X and Y.\nX has MAX children X1 and X2. X1 leaves: 3, 5. X2 leaves: 2, 8, 9.\nY has MAX children Y1 and Y2. Y1 leaves: 4, 6. Y2 leaves: 7, 1, 2.\nChildren are evaluated left to right. Alpha-beta starts with alpha = −∞ and beta = +∞, and pruning happens as soon as a value cannot affect the root.\n(a) Backed-up value of X.\n(b) Backed-up value of Y.\n(c) Root value.\n(d) Total number of leaves that are never evaluated because of pruning.\nThen state which MIN branch the robot chooses.",
+      "source": "Original practice — harder alphabeta variant (new tree)",
+      "explanation": "X2 stops after 8 improves on X's beta of 5, pruning leaf 9; Y2 stops after 7 improves on Y's beta of 6, pruning leaves 1 and 2. The backed-up values are X = 5, Y = 6 and root = 6, exactly what full minimax gives.",
+      "fields": [
+        {"id": "f1", "label": "Backed-up value of X", "answer": 5, "tolerance": 0.1},
+        {"id": "f2", "label": "Backed-up value of Y", "answer": 6, "tolerance": 0.1},
+        {"id": "f3", "label": "Root value", "answer": 6, "tolerance": 0.1},
+        {"id": "f4", "label": "Leaves pruned by alpha-beta", "answer": 3, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which MIN branch does the robot choose?",
+        "choices": [
+          {"id": "A", "text": "Branch X"},
+          {"id": "B", "text": "Branch Y"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "X1 = max(3, 5) = 5, so X's beta becomes 5.",
+        "X2: 2 then 8; 8 ≥ beta = 5, so leaf 9 is pruned and X = min(5, 8) = 5.",
+        "Root alpha becomes 5. Y1 = max(4, 6) = 6, so Y's beta becomes 6.",
+        "Y2: first leaf 7 ≥ beta = 6, so leaves 1 and 2 are pruned; Y = min(6, 7) = 6.",
+        "Root = max(5, 6) = 6: branch Y is chosen, with 3 leaves pruned in total."
+      ]
+    },
+    {
+      "id": "m05-q09",
+      "module": "m05",
+      "topic": "Minimax with negative utilities",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "The robot can take the open-air route or the covered corridor, and the weather is modelled as a MIN node. Because the robot is graded on lateness, every utility is the negative of the number of minutes late: utility = −(minutes late), so −5 is better than −9.\nOpen-air route: 9 minutes late when dry, 22 minutes late when raining.\nCovered corridor: 15 minutes late in both weather conditions.\n(a) MIN value of the open-air route.\n(b) MIN value of the covered corridor.\n(c) MAX root value.\nThen name the route the robot commits to.",
+      "source": "Original practice — minimax with cost-style utilities (new data)",
+      "explanation": "The trap is comparing raw minutes: 9 < 15 looks better, but MIN keeps the worst case −22, which is worse than the corridor's guaranteed −15. MAX therefore chooses the corridor.",
+      "fields": [
+        {"id": "f1", "label": "MIN value of the open-air route", "answer": -22, "tolerance": 0.1},
+        {"id": "f2", "label": "MIN value of the covered corridor", "answer": -15, "tolerance": 0.1},
+        {"id": "f3", "label": "MAX root value", "answer": -15, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which route does the robot commit to?",
+        "choices": [
+          {"id": "A", "text": "Open-air route"},
+          {"id": "B", "text": "Covered corridor"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "Open-air utilities: −9 when dry and −22 when raining, so MIN = −22.",
+        "Corridor utilities: −15 and −15, so MIN = −15.",
+        "MAX root = max(−22, −15) = −15, so the covered corridor is chosen."
+      ]
+    },
+    {
+      "id": "m05-q10",
+      "module": "m05",
+      "topic": "Minimax backup code output",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Trace the code and write the three printed lines.",
+      "source": "Original practice — Paper B §IV.1 style (new code)",
+      "explanation": "backup returns the smallest value, so north gives 2 and south gives 3. Comparing them gives False, and the final MAX of 2 and 3 is 3.",
+      "code": "def backup(values):\n    return min(values)\n\nnorth = [6, 2, 9]\nsouth = [5, 7, 3]\nnorth_min = backup(north)\nsouth_min = backup(south)\nprint(north_min)\nprint(north_min > south_min)\nprint(max(north_min, south_min))",
+      "expected": ["2", "False", "3"],
+      "normalize": "trim"
+    },
+    {
+      "id": "m05-q11",
+      "module": "m05",
+      "topic": "Ordering the minimax evaluation",
+      "type": "order",
+      "difficulty": 2,
+      "marks": 4,
+      "prompt": "Put the minimax evaluation steps in the correct order for a two-ply tree (root MAX, then MIN, then leaves).",
+      "source": "Original practice — minimax mechanics",
+      "explanation": "Values are computed bottom-up: leaves first, then the MIN layer, then the MAX root, and only then is the action chosen. Pruning can skip branches during this pass but does not change the order of the remaining evaluations.",
+      "items": [
+        "Expand the game tree down to the terminal states or the depth limit",
+        "Read the utility value of every leaf",
+        "At each MIN node, back up the minimum of its children's values",
+        "At each MAX node, back up the maximum of its children's values",
+        "At the root, choose the action whose child has the best backed-up value"
+      ]
+    },
+    {
+      "id": "m05-q12",
+      "module": "m05",
+      "topic": "Integrated: worst-case reasoning and pruning",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "Explain the worst-case idea behind minimax, why alpha-beta pruning does not change the final decision, and why minimax is a reasonable model for a delivery robot facing an unpredictable environment.",
+      "source": "Original practice — Paper C §V.1 style (minimax reasoning)",
+      "explanation": "The answer should connect MAX's choice of the best worst case with MIN's least-favourable reply, then explain that pruning only removes provably dominated branches and still requires a model of the environment's possible outcomes.",
+      "rubric": [
+        "MAX picks the action whose worst outcome after MIN's reply is as good as possible",
+        "MIN models an adversary or environment choosing the least favourable outcome",
+        "Alpha-beta keeps alpha and beta bounds and prunes branches that cannot change the root value",
+        "Pruning only removes dominated alternatives, so the root value and action are identical to full minimax",
+        "Notes the conservative guarantee: best worst case, useful for safety, but it needs a model of the environment's possible replies"
+      ],
+      "modelAnswer": "Minimax assumes that after the robot (MAX) chooses an action, an adversary or unpredictable environment (MIN) will produce the least favourable outcome. MAX therefore picks the action whose worst case is as good as possible: leaf utilities are read, MIN nodes back up the minimum, MAX nodes back up the maximum, and the root chooses the best backed-up child. Alpha-beta pruning keeps the best value MAX can already guarantee (alpha) and the best value MIN can already guarantee (beta); when a branch cannot improve on these bounds it is skipped. Because only provably irrelevant branches are removed, the root value and the chosen action are exactly the same as with full minimax, just computed with fewer leaf evaluations. For the delivery robot this worst-case reasoning is reasonable when safety matters: it guarantees a bound on the bad outcomes the robot may face, but it still needs a model that lists the environment's possible responses, and it can be conservative compared with expected-utility reasoning."
+    }
+  ]
+}

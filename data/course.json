@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "AI Final Exam — Study Hub",
+  "subtitle": "Fundamentals of Artificial Intelligence · interactive study guide, practice and mock exams",
+  "exam": {
+    "durationMinutes": 120,
+    "totalMarks": 100,
+    "closedBook": true,
+    "caseStudy": "Campus delivery robot"
+  },
+  "modules": [
+    {
+      "id": "m01",
+      "number": 1,
+      "file": "data/modules/m01.json",
+      "title": "Foundations: States, Environments & the AI Pipeline",
+      "shortTitle": "Foundations",
+      "blurb": "What an AI agent is, what a state contains, and the six decision methods the exam compares."
+    },
+    {
+      "id": "m02",
+      "number": 2,
+      "file": "data/modules/m02.json",
+      "title": "Graph Search Basics: BFS & DFS",
+      "shortTitle": "BFS & DFS",
+      "blurb": "Frontier discipline, guarantees, and the \"fewest edges\" tests used in multiple-choice questions."
+    },
+    {
+      "id": "m03",
+      "number": 3,
+      "file": "data/modules/m03.json",
+      "title": "Uniform-Cost Search (UCS)",
+      "shortTitle": "Uniform-Cost Search",
+      "blurb": "Cost-ordered expansion with accumulated cost g(n); compare complete routes and pick the cheapest."
+    },
+    {
+      "id": "m04",
+      "number": 4,
+      "file": "data/modules/m04.json",
+      "title": "A* Search & Heuristics",
+      "shortTitle": "A* & Heuristics",
+      "blurb": "f = g + h, expansion priority, and why h = 0 turns A* into UCS."
+    },
+    {
+      "id": "m05",
+      "number": 5,
+      "file": "data/modules/m05.json",
+      "title": "Minimax & Alpha-Beta Pruning",
+      "shortTitle": "Minimax",
+      "blurb": "MAX/MIN backup, utilities, the worst-case guarantee, and alpha-beta pruning."
+    },
+    {
+      "id": "m06",
+      "number": 6,
+      "file": "data/modules/m06.json",
+      "title": "Rules, Forward Chaining & Planning",
+      "shortTitle": "Rules & Planning",
+      "blurb": "IF-THEN rules, forward chaining, rule priority, and action preconditions and effects."
+    },
+    {
+      "id": "m07",
+      "number": 7,
+      "file": "data/modules/m07.json",
+      "title": "Bayesian Inference & Bayes' Rule",
+      "shortTitle": "Bayes' Rule",
+      "blurb": "Conditional probability, Bayes' rule, and updating belief from a sensor observation."
+    },
+    {
+      "id": "m08",
+      "number": 8,
+      "file": "data/modules/m08.json",
+      "title": "Expected Utility & Decisions Under Uncertainty",
+      "shortTitle": "Expected Utility",
+      "blurb": "Probability-weighted utilities: how a robot compares risky routes and picks an action."
+    },
+    {
+      "id": "m09",
+      "number": 9,
+      "file": "data/modules/m09.json",
+      "title": "Supervised Learning: Classification vs Regression",
+      "shortTitle": "Supervised Learning",
+      "blurb": "Labels versus numbers, the training pipeline, and why a prediction is not a safe plan."
+    },
+    {
+      "id": "m10",
+      "number": 10,
+      "file": "data/modules/m10.json",
+      "title": "Logistic Regression & Gradient Descent",
+      "shortTitle": "Logistic Regression",
+      "blurb": "sigmoid, binary cross-entropy, dz = p − y, and one exam-style parameter update."
+    },
+    {
+      "id": "m11",
+      "number": 11,
+      "file": "data/modules/m11.json",
+      "title": "Reinforcement Learning & Q-Learning",
+      "shortTitle": "Q-Learning",
+      "blurb": "Q(s, a), immediate reward, future return, discount γ and the temporal-difference update."
+    },
+    {
+      "id": "m12",
+      "number": 12,
+      "file": "data/modules/m12.json",
+      "title": "Python Code Tracing & Exam Strategy",
+      "shortTitle": "Code & Strategy",
+      "blurb": "Trace Python output without a computer, then convert knowledge into marks on the day."
+    }
+  ],
+  "questionFiles": [
+    "data/questions/q-m01.json",
+    "data/questions/q-m02.json",
+    "data/questions/q-m03.json",
+    "data/questions/q-m04.json",
+    "data/questions/q-m05.json",
+    "data/questions/q-m06.json",
+    "data/questions/q-m07.json",
+    "data/questions/q-m08.json",
+    "data/questions/q-m09.json",
+    "data/questions/q-m10.json",
+    "data/questions/q-m11.json",
+    "data/questions/q-m12.json",
+    "data/questions/q-paper-b.json",
+    "data/questions/q-paper-c.json"
+  ],
+  "exams": [
+    { "id": "paper-b", "file": "data/exams/paper-b.json" },
+    { "id": "paper-c", "file": "data/exams/paper-c.json" }
+  ],
+  "cheatsheet": "data/cheatsheet.json"
+}

@@ -1,0 +1,260 @@
+{
+  "id": "m10",
+  "number": 10,
+  "title": "Logistic Regression & Gradient Descent",
+  "shortTitle": "Logistic Regression",
+  "summary": "Turn a weighted sum into a class-1 probability with the sigmoid, then perform one gradient-descent step: dz = p − y, dw = dz·x, db = dz, update w and b — and say whether p rises or falls.",
+  "examCoverage": ["Paper B §II.4", "Paper B §III.5", "Paper C §II.4", "Paper C §III.5"],
+  "learningGoals": [
+    "Compute the logit z = w·x + b and the probability p = sigmoid(z).",
+    "Explain how binary cross-entropy loss rewards correct confident predictions.",
+    "Derive dz = p − y from the chain rule for sigmoid plus cross-entropy.",
+    "Perform one gradient-descent update and state whether p for the same x increases or decreases.",
+    "Avoid the sign, factor-x and ordering errors that cost method marks."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "From weighted sum to probability",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Logistic regression is a binary classifier. It multiplies the input by a weight, adds a bias, and maps the result through the sigmoid so the output is a probability of class 1 (for example, P(route safe))."
+        },
+        {
+          "type": "formula",
+          "text": "z = w·x + b,  p = sigmoid(z) = 1 / (1 + e^(−z))",
+          "note": "z is called the logit; p is always strictly between 0 and 1."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "x", "v": "the input feature for this one example (Paper B: x = 4; Paper C: x = 2)"},
+            {"k": "w", "v": "the weight; learned parameter that scales the input"},
+            {"k": "b", "v": "the bias; shifts the boundary independently of x"},
+            {"k": "z", "v": "the linear score before the sigmoid: z = w·x + b"},
+            {"k": "p", "v": "predicted probability of class 1; the probability of class 0 is 1 − p"}
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["z", "−2", "−1", "0", "1", "2"],
+          "rows": [
+            ["p = sigmoid(z)", "0.119", "0.269", "0.5", "0.731", "0.881"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Threshold",
+          "text": "The decision boundary is z = 0, i.e. p = 0.5. With p ≈ 0.646 the model would predict class 1 at threshold 0.5. The exam gives the sigmoid value you need (p = sigmoid(0.4) ≈ 0.599 in Paper B, sigmoid(0.6) ≈ 0.646 in Paper C)."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "Loss: binary cross-entropy",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Training needs a loss that says how wrong p is compared with the true label y, which is 0 or 1. Binary cross-entropy (BCE) uses only the term that matters: −ln p when y = 1, and −ln(1 − p) when y = 0."
+        },
+        {
+          "type": "formula",
+          "text": "L = −[ y·ln p + (1 − y)·ln(1 − p) ]",
+          "note": "y = 1 keeps −ln p; y = 0 keeps −ln(1 − p)."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: one loss value",
+          "body": "Paper B: y = 0 and p ≈ 0.599. L = −[0·ln 0.599 + 1·ln(1 − 0.599)] = −ln 0.401 ≈ 0.914. Paper C: y = 1 and p ≈ 0.646. L = −[1·ln 0.646 + 0] = −ln 0.646 ≈ 0.437. A confident wrong prediction (p near 0 when y = 1, or p near 1 when y = 0) has a huge loss."
+        },
+        {
+          "type": "p",
+          "text": "The exam does not ask for the loss value, but the loss explains the gradient: its derivative with respect to p produces the clean error term p − y in the next section."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Why sigmoid plus BCE",
+          "text": "The pair is chosen so the p(1 − p) from the sigmoid derivative cancels exactly with the p(1 − p) in the denominator of the loss derivative. That cancellation is what leaves dz = p − y."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Where dz = p − y comes from (chain rule)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "We need the gradient with respect to w and b. The chain is L depends on p, p depends on z, and z depends on w and b. Differentiate one link at a time, then multiply."
+        },
+        {
+          "type": "formula",
+          "text": "dL/dp = −y/p + (1 − y)/(1 − p) = (p − y) / (p(1 − p))",
+          "note": "Combine the two fractions over the common denominator p(1 − p)."
+        },
+        {
+          "type": "formula",
+          "text": "dp/dz = σ(z)(1 − σ(z)) = p(1 − p)",
+          "note": "The standard sigmoid derivative; memorise it."
+        },
+        {
+          "type": "formula",
+          "text": "dz := dL/dz = dL/dp × dp/dz = (p − y)/(p(1 − p)) × p(1 − p) = p − y",
+          "note": "The p(1 − p) factors cancel, leaving the prediction error."
+        },
+        {
+          "type": "steps",
+          "title": "Four lines that earn full method marks",
+          "items": [
+            "Write the loss L = −[y ln p + (1 − y) ln(1 − p)].",
+            "Differentiate with respect to p: dL/dp = (p − y)/(p(1 − p)).",
+            "Multiply by the sigmoid derivative dp/dz = p(1 − p) to get dL/dz = p − y = dz.",
+            "Conclude: dz is the probability-space prediction error, positive when p overestimates y."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Why this is the whole trick",
+          "text": "The exam supplies dz = p − y. You do not need to re-derive it, but you must use it correctly: subtract the label from the probability (p − y, not y − p) and keep the sign for the update."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Why dw = dz·x and db = dz",
+      "blocks": [
+        {
+          "type": "formula",
+          "text": "z = w·x + b  →  dz/dw = x and dz/db = 1",
+          "note": "For one example, x is a number, so the derivative of z with respect to w is that number."
+        },
+        {
+          "type": "formula",
+          "text": "dw = dL/dw = dz × x,  db = dL/db = dz × 1 = dz",
+          "note": "Gradient for the weight is the error scaled by the input; gradient for the bias is the error itself."
+        },
+        {
+          "type": "p",
+          "text": "Interpretation: if x = 4, a unit change in w changes z four times as much as a unit change in b, so the weight's gradient is four times larger for the same error. With x = 2 (Paper C) dw is twice dz."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: forgetting the input",
+          "text": "Writing dw = dz drops the factor x and loses marks. dw = dz × x always. Also use the current example's x, not a previous one, and do not multiply db by x."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "The update rule and the direction of p",
+      "blocks": [
+        {
+          "type": "formula",
+          "text": "w_new = w − η·dw,  b_new = b − η·db",
+          "note": "η is the learning rate; the minus sign moves parameters downhill on the loss."
+        },
+        {
+          "type": "steps",
+          "title": "One exam step in five lines",
+          "items": [
+            "Compute z = w·x + b, then use the given p = sigmoid(z) approximation.",
+            "Compute dz = p − y.",
+            "Compute dw = dz × x and db = dz.",
+            "Compute w_new = w − η·dw and b_new = b − η·db, keeping the signs.",
+            "Answer the direction question with a reason: compare dz with 0, or recompute z with the new parameters."
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "dz = p − y", "v": "positive means p is too high, so z should decrease"},
+            {"k": "dw = dz·x", "v": "weight gradient; carries both the error and the input size"},
+            {"k": "db = dz", "v": "bias gradient; equals the raw error"},
+            {"k": "η", "v": "step size: small moves are slow, large moves may overshoot"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "The direction sentence",
+          "text": "If y = 1, then p < 1, so dz < 0; subtracting η·dz adds to w and b, z rises and p for the same x increases. If y = 0, then p > 0, dz > 0, the update lowers z, so p decreases. Write this reason, not just 'p changes'."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "Worked updates for both papers",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Worked example: Paper B §III.5 (y = 0)",
+          "body": "Given w = 0.1, b = 0, η = 0.1, x = 4, y = 0 and p = sigmoid(0.4) ≈ 0.599. dz = 0.599 − 0 = 0.599. dw = 0.599 × 4 = 2.396. db = 0.599. w_new = 0.1 − 0.1 × 2.396 = 0.1 − 0.2396 = −0.1396. b_new = 0 − 0.1 × 0.599 = −0.0599. Check: new z = 4 × (−0.1396) + (−0.0599) = −0.6183, and sigmoid(−0.6183) ≈ 0.350 < 0.599, so p for x = 4 decreases. The label is 0, so the update was meant to push p down."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper C §III.5 (y = 1)",
+          "body": "Given w = 0.3, b = 0, η = 0.1, x = 2, y = 1 and p = sigmoid(0.6) ≈ 0.646. dz = 0.646 − 1 = −0.354. dw = −0.354 × 2 = −0.708. db = −0.354. w_new = 0.3 − 0.1 × (−0.708) = 0.3 + 0.0708 = 0.3708. b_new = 0 + 0.0354 = 0.0354. Check: new z = 2 × 0.3708 + 0.0354 = 0.777, and sigmoid(0.777) ≈ 0.685 > 0.646, so p for x = 2 increases because the label is 1."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "p", "dz = p − y", "dw = dz·x", "db", "w_new", "b_new", "p direction"],
+          "rows": [
+            ["B", "0.599", "0.599", "2.396", "0.599", "−0.1396", "−0.0599", "decreases"],
+            ["C", "0.646", "−0.354", "−0.708", "−0.354", "0.3708", "0.0354", "increases"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: sign slips",
+          "text": "The update is w_new = w − η·dw, so a negative dw increases w. If your p direction contradicts the sign of y (y = 1 but p falls), you made a sign error somewhere: check dz first, then the minus sign."
+        },
+        {
+          "type": "p",
+          "text": "Finally, read the exam wording: it asks to 'calculate dz, dw, db, w_new, b_new and say whether p increases or decreases'. Give five labelled lines plus the direction sentence; that matches the mark scheme one for one."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "logistic regression", "definition": "A binary classification model that computes z = w·x + b and maps it through the sigmoid to a class-1 probability."},
+    {"term": "logit z", "definition": "The linear score w·x + b before the sigmoid; the decision boundary is z = 0."},
+    {"term": "sigmoid function", "definition": "σ(z) = 1/(1 + e^(−z)), a smooth increasing function with range (0, 1) and derivative σ(z)(1 − σ(z))."},
+    {"term": "binary cross-entropy", "definition": "The loss L = −[y·ln p + (1 − y)·ln(1 − p)] that penalises low probability on the true class."},
+    {"term": "gradient descent", "definition": "An iterative optimisation method that changes each parameter a small step opposite to its gradient: w ← w − η·dw."},
+    {"term": "learning rate η", "definition": "The positive step size that scales each parameter update."},
+    {"term": "error term dz", "definition": "The derivative dL/dz of binary cross-entropy through the sigmoid; it simplifies to dz = p − y."}
+  ],
+  "formulas": [
+    {"name": "Logistic model", "text": "z = w·x + b,  p = sigmoid(z) = 1/(1 + e^(−z))", "when": "Forward pass for one example."},
+    {"name": "Sigmoid derivative", "text": "σ'(z) = σ(z)(1 − σ(z)) = p(1 − p)", "when": "Needed for the chain-rule derivation."},
+    {"name": "Binary cross-entropy", "text": "L = −[ y·ln p + (1 − y)·ln(1 − p) ]", "when": "The loss whose gradient gives dz = p − y."},
+    {"name": "Error term", "text": "dz = dL/dz = p − y", "when": "After both forward pass and loss; predicts p up when y = 1, down when y = 0."},
+    {"name": "One gradient-descent step", "text": "dw = dz·x,  db = dz,  w ← w − η·dw,  b ← b − η·db", "when": "The exact calculation printed in both papers' §III.5."}
+  ],
+  "examTips": [
+    "Use p − y, not y − p; the sign is worth a mark.",
+    "Multiply dz by x for dw and by 1 for db — never use the same formula for both.",
+    "Keep four decimal places; both answer keys do (2.396, −0.1396, 0.3708, 0.0354).",
+    "Answer the direction question with a comparison of new z or the sign of dz, not only 'it changes'."
+  ],
+  "commonTraps": [
+    "Computing dw = dz and forgetting the input factor x.",
+    "Using a plus sign in the update so gradient ascent makes the loss worse.",
+    "Confusing p (predicted class-1 probability) with the true label y.",
+    "Saying p increases when y = 0; the label says the true class is 0, so the update pushes p down."
+  ],
+  "checklist": [
+    "I can compute z and p for a given w, b, x.",
+    "I can write the BCE loss and dL/dp = (p − y)/(p(1 − p)).",
+    "I can explain why dz = p − y after multiplying by p(1 − p).",
+    "I can compute dw = dz·x and db = dz.",
+    "I can perform the Paper B update and conclude that p decreases.",
+    "I can perform the Paper C update and conclude that p increases.",
+    "I can explain the role of the learning rate η in the update."
+  ]
+}

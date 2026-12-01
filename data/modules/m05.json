@@ -1,0 +1,283 @@
+{
+  "id": "m05",
+  "number": 5,
+  "title": "Minimax & Alpha-Beta Pruning",
+  "shortTitle": "Minimax",
+  "summary": "Back up leaf utilities through alternating MAX and MIN levels so the robot picks the move with the best worst case, then use alpha-beta to prune branches that cannot change that decision.",
+  "examCoverage": [
+    "Paper B §I.5",
+    "Paper B §II.3",
+    "Paper B §III.3",
+    "Paper C §I.5",
+    "Paper C §II.3",
+    "Paper C §III.3"
+  ],
+  "learningGoals": [
+    "Identify MAX and MIN nodes and evaluate a small game tree bottom-up.",
+    "Compute MIN values, the MAX root value and the chosen route for the paper-style trees.",
+    "Explain why MAX must consider MIN's unfavourable response.",
+    "Apply the alpha-beta prune test and explain why pruning does not change the answer."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Game trees: MAX, MIN and utilities",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Minimax models a decision in which something else responds. MAX nodes are the robot choosing; MIN nodes are an opponent or an unfavourable environment choosing the outcome that hurts the robot most."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "game tree", "v": "nodes are positions or states, edges are moves, leaves are final outcomes"},
+            {"k": "MAX node", "v": "the robot's turn; it picks the child with the largest backed-up value"},
+            {"k": "MIN node", "v": "opponent/environment turn; it picks the child with the smallest value"},
+            {"k": "utility", "v": "numeric payoff of a leaf outcome; larger is better for the robot"},
+            {"k": "backed-up value", "v": "the value a node receives after its children are evaluated"},
+            {"k": "ply / depth", "v": "one layer of moves; MAX and MIN alternate every ply"}
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In the exam the 'opponent' is often the environment taking an unfavourable turn, e.g. rain arriving on the outdoor route. Read the question to see whose turn each level is."
+        },
+        {
+          "type": "table",
+          "head": ["Level", "Player", "Choice rule", "Example"],
+          "rows": [
+            ["Root", "MAX (robot)", "maximum of child values", "northern vs southern detour"],
+            ["Next level", "MIN (environment)", "minimum of child values", "the worst outcome for that detour"],
+            ["Leaves", "no choice", "utility number is given", "7, 4, 3, 6"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Why the robot needs MIN levels",
+          "text": "A plan that ignores the other side's response can look good only under the most favourable outcome. Minimax chooses the move whose worst case is as good as possible — the maximin choice."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The backup rule and the paper trees",
+      "blocks": [
+        {
+          "type": "formula",
+          "text": "value(MAX node) = max over children;  value(MIN node) = min over children",
+          "note": "Evaluate bottom-up: leaves first, then one layer at a time."
+        },
+        {
+          "type": "steps",
+          "title": "How to solve a minimax tree",
+          "items": [
+            "Label each level MAX, MIN, MAX, … starting from the root.",
+            "Write the leaf utilities underneath the tree.",
+            "At each MIN node, take the minimum of its children.",
+            "At each MAX node, take the maximum of its children.",
+            "The root value is the game value; the chosen move is the root child that achieved it."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper B §III.3",
+          "body": "Root MAX chooses the northern or southern detour; each choice leads to a MIN node. Northern leaves 7 and 4: MIN = min(7, 4) = 4. Southern leaves 3 and 6: MIN = min(3, 6) = 3. Root MAX = max(4, 3) = 4. Answer: choose the northern detour, because its worst case (4) beats the southern worst case (3)."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper C §III.3",
+          "body": "Root MAX chooses through the square or around the teaching building. Square leaves 9 and 3: MIN = min(9, 3) = 3. Building leaves 7 and 6: MIN = min(7, 6) = 6. Root MAX = max(3, 6) = 6. Answer: choose the route around the teaching building, value 6."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "First MIN", "Second MIN", "Root MAX", "Chosen"],
+          "rows": [
+            ["Paper B §III.3", "min(7, 4) = 4", "min(3, 6) = 3", "max(4, 3) = 4", "northern detour"],
+            ["Paper C §III.3", "min(9, 3) = 3", "min(7, 6) = 6", "max(3, 6) = 6", "building detour"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Marks for the 6-mark tree",
+          "text": "Two MIN values, the root MAX value, the chosen route, and the reason 'MAX picks the highest worst-case value'. Show min() and max() explicitly — the method marks are for the arithmetic."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Reading deeper trees",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Deeper trees add alternating levels. The backup rule never changes — only the level labels and the number of steps do."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Depth 0: MAX (the robot chooses).",
+            "Depth 1: MIN (the opponent or environment responds).",
+            "Depth 2: MAX again.",
+            "Continue alternating until the leaves are reached."
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "Even depth", "v": "MAX node when the root is MAX at depth 0 (depths 0, 2, 4, …)"},
+            {"k": "Odd depth", "v": "MIN node when the root is MAX"},
+            {"k": "Leaf value", "v": "given utility; larger is better for the robot"},
+            {"k": "Root value", "v": "the final backed-up value = the game value"}
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: a three-level tree",
+          "body": "Root MAX has two moves L and R. L leads to a MIN node whose children are MAX nodes X and Y: X has leaves 2 and 8 so MAX(X) = 8; Y has leaves 5 and 1 so MAX(Y) = 5; therefore MIN(L) = min(8, 5) = 5. R leads to a MIN node with one MAX child Z: leaves 3 and 4 so MAX(Z) = 4; therefore MIN(R) = min(4) = 4. Root MAX = max(5, 4) = 5, so the robot chooses L. Rule used at every step: MIN takes the minimum, MAX takes the maximum."
+        },
+        {
+          "type": "table",
+          "head": ["Node type", "Chooses", "Rationale"],
+          "rows": [
+            ["MAX", "largest child value", "robot wants the best outcome"],
+            ["MIN", "smallest child value", "opponent/environment wants the worst outcome for the robot"],
+            ["Leaf", "no choice", "utility is given directly"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: swapping min and max",
+          "text": "Paper B §II.3 claims 'a MIN node takes the maximum value of its children' — **False**. The point of MIN is to choose the smallest value. Do not reverse the root either: MAX maximises its backed-up child values."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Alpha-beta pruning",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Alpha-beta is minimax with bookkeeping. It skips branches that provably cannot change the final decision, so it returns the same root value with fewer leaf evaluations."
+        },
+        {
+          "type": "keyval",
+          "title": "α and β",
+          "items": [
+            {"k": "α", "v": "best value MAX can already guarantee on its path (lower bound); starts at −∞"},
+            {"k": "β", "v": "best value MIN can already guarantee on its path (upper bound); starts at +∞"},
+            {"k": "prune rule", "v": "stop exploring a node when α ≥ β"},
+            {"k": "result", "v": "identical chosen move and root value as plain minimax"}
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "How pruning appears in an exam trace",
+          "items": [
+            "Walk the tree depth-first, left to right.",
+            "Pass α down from MAX nodes and β down from MIN nodes.",
+            "At a MIN node, after each child update β = min(β, child value); if β ≤ α, prune the remaining children.",
+            "At a MAX node, after each child update α = max(α, child value); if α ≥ β, prune the remaining children.",
+            "Report the pruned branches, the final root value and the chosen move."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: prune the second MIN branch",
+          "body": "Root MAX has two MIN children A and B. A's leaves are 3, 5 and 6, so MIN(A) = 3. The root then has α = 3. B's first leaf is 2, so at B we set β = 2; now α = 3 ≥ β = 2, so B's remaining leaves are pruned. Root value = max(3, at most 2) = 3, and the chosen move is A. The pruned leaves are never evaluated, yet the final decision is exactly the full-minimax decision."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: does pruning change the answer?",
+          "text": "No. Alpha-beta only skips branches that cannot influence the root value, so the chosen move and value are exactly those of minimax. Paper C §II.3 is therefore **True**."
+        },
+        {
+          "type": "table",
+          "head": ["Feature", "Minimax", "Alpha-beta"],
+          "rows": [
+            ["Leaf evaluations", "all leaves", "only leaves that can matter"],
+            ["Root value", "exact", "same exact value"],
+            ["Best case saving", "—", "good move ordering roughly doubles the searchable depth in the same time"],
+            ["Bookkeeping", "none", "α (MAX lower bound), β (MIN upper bound)"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Decision rules and paper statements",
+      "blocks": [
+        {
+          "type": "keyval",
+          "title": "Decision rule",
+          "items": [
+            {"k": "MIN node value", "v": "minimum of its children"},
+            {"k": "MAX node value", "v": "maximum of its children"},
+            {"k": "Root choice", "v": "the child whose value equals the root value"},
+            {"k": "Pruning condition", "v": "α ≥ β at a node"},
+            {"k": "Worst-case guarantee", "v": "MAX is guaranteed at least the root value against optimal play"}
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Paper statement", "Answer", "Reason"],
+          "rows": [
+            ["B §II.3: a MIN node takes the maximum value of its children", "False", "MIN minimises; that models the opponent's move."],
+            ["C §II.3: alpha-beta skips branches that cannot affect the minimax decision", "True", "That is exactly what the α ≥ β test proves."]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Minimax assumes an optimal opponent or environment. If a question says the responses are random or probabilistic instead, use expected utility (m08) — the two ideas are different."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Writing a 6-mark minimax answer",
+          "text": "Show four visible lines: 'MIN(north) = min(7,4) = 4', 'MIN(south) = min(3,6) = 3', 'MAX(root) = max(4,3) = 4', then 'choose north'. That matches the official marking scheme and leaves no room for method-mark deductions."
+        },
+        {
+          "type": "p",
+          "text": "The MCQ patterns are equally fixed: MAX selects the child with the **higher** backed-up value (Paper B §I.5), because the opponent or environment may produce an unfavourable outcome (Paper C §I.5)."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "minimax", "definition": "A decision rule for two-player or robot-versus-environment trees: MAX maximises and MIN minimises the backed-up utility."},
+    {"term": "MAX node", "definition": "A node where the robot chooses; its value is the maximum of its children's values."},
+    {"term": "MIN node", "definition": "A node where the opponent or environment chooses; its value is the minimum of its children's values."},
+    {"term": "utility", "definition": "A numeric payoff for a leaf outcome; higher is better for the robot."},
+    {"term": "backed-up value", "definition": "The value a node receives after applying min or max to its children's values, computed bottom-up."},
+    {"term": "ply", "definition": "One move layer in the game tree; MAX and MIN levels alternate ply by ply."},
+    {"term": "alpha (α)", "definition": "In alpha-beta, the best value MAX can already guarantee on the current path (a lower bound), starting at −∞."},
+    {"term": "beta (β)", "definition": "In alpha-beta, the best value MIN can already guarantee on the current path (an upper bound), starting at +∞."}
+  ],
+  "formulas": [
+    {"name": "Minimax backup", "text": "value(MAX) = max over children;  value(MIN) = min over children", "when": "Evaluate every internal node from the leaves upward."},
+    {"name": "Alpha-beta update", "text": "MAX: α = max(α, child value);  MIN: β = min(β, child value);  prune when α ≥ β", "when": "Use when a question mentions alpha-beta, pruning or skipped branches."},
+    {"name": "Worst-case guarantee", "text": "MAX can guarantee at least value(root) no matter how well MIN plays", "when": "Explains why minimax is the safe decision rule against an optimal opponent."}
+  ],
+  "examTips": [
+    "Draw the alternating MAX/MIN levels before computing anything; most errors are level mislabels.",
+    "Write min(7,4) = 4 rather than just 4 — the visible function call is a method mark.",
+    "State the chosen route AND the root value; the question usually asks for both.",
+    "For alpha-beta, name the pruned branch and say the final answer equals minimax; pruning never changes the value."
+  ],
+  "commonTraps": [
+    "Swapping the roles: MIN takes the minimum, not the maximum; MAX takes the maximum.",
+    "Choosing the route with the largest leaf value instead of the best MIN-backup value.",
+    "Believing alpha-beta changes the root value; it only skips evaluations that cannot affect it."
+  ],
+  "checklist": [
+    "I can label MAX and MIN levels in a small tree.",
+    "I can back up utilities bottom-up and compute the root value.",
+    "I can reproduce the Paper B and Paper C minimax answers with the chosen route.",
+    "I can explain why MAX accounts for MIN's unfavourable response.",
+    "I can state the α ≥ β prune condition and find a pruned branch.",
+    "I can answer the Paper B §II.3 and Paper C §II.3 statements with reasons."
+  ]
+}

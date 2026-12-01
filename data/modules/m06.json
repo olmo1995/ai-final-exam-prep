@@ -1,0 +1,303 @@
+{
+  "id": "m06",
+  "number": 6,
+  "title": "Rules, Forward Chaining & Planning",
+  "shortTitle": "Rules & Planning",
+  "summary": "Represent robot knowledge as IF-THEN rules, fire the first matching rule in priority order, chain facts forward to conclusions, and describe planning actions by their preconditions and effects.",
+  "examCoverage": [
+    "Paper B §I.6",
+    "Paper B §I.7",
+    "Paper B §IV.1",
+    "Paper C §I.1",
+    "Paper C §I.6",
+    "Paper C §I.7",
+    "Paper C §IV.1"
+  ],
+  "learningGoals": [
+    "Identify the condition, action and effect in an IF-THEN rule.",
+    "Trace a rule-priority program and predict both printed outputs.",
+    "Apply forward chaining from known facts to a conclusion, step by step.",
+    "Test whether a planning action or a whole plan is valid from preconditions and effects."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "The anatomy of an IF-THEN rule",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A rule-based agent stores knowledge as IF-THEN rules and acts by matching the current facts. The IF part is the **condition (precondition)**; the THEN part is the **action, conclusion or effect**."
+        },
+        {
+          "type": "formula",
+          "text": "IF condition_1 AND condition_2 … THEN action / conclusion",
+          "note": "Conditions are matched against known facts; the action is executed or the conclusion is added as a new fact."
+        },
+        {
+          "type": "table",
+          "head": ["Rule", "IF (condition)", "THEN (action or conclusion)"],
+          "rows": [
+            ["Battery rule", "battery_low == 1", "charge"],
+            ["Safety rule", "a person is ahead", "slow down / wait / stop"],
+            ["Inference rule", "a person is ahead", "the robot must slow down (forward-chaining conclusion)"],
+            ["Delivery rule", "the robot has collected the textbook", "the textbook can be delivered"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: name the part",
+          "text": "Paper B §I.6: 'a person is ahead' is the condition/precondition. Paper C §I.6: 'can deliver only after collecting it' expresses a precondition. Paper B §I.7: changing from 'not carrying' to 'carrying' is the action's effect."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "condition / precondition", "v": "what must be true for the rule or action to apply"},
+            {"k": "action", "v": "what the robot does when the condition matches"},
+            {"k": "effect", "v": "the state change after the action executes"},
+            {"k": "fact", "v": "a statement currently known to be true, e.g. battery_low = 1"}
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Rules are transparent — each line can be read aloud as one sentence — but every situation needs a hand-written rule, and the rule set does not learn from data."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "Rule priority: the first matching branch wins",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sequential rules are checked in order. The first rule whose condition matches fires, so reordering the branches can change the robot's action — that is exactly what the code-reading questions test."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Paper B §IV.1: the battery branch is first",
+          "code": "state = {\"battery_low\": 0, \"person_ahead\": 0}\n\ndef action(s):\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    if s[\"person_ahead\"] == 1:\n        return \"wait\"\n    return \"move\"\n\nprint(action(state))\nstate[\"battery_low\"] = 1\nprint(action(state))"
+        },
+        {
+          "type": "example",
+          "title": "Worked example: trace Paper B §IV.1",
+          "body": "Initial state: battery_low = 0, person_ahead = 0. First call: battery_low == 1? No. person_ahead == 1? No. Fall through to return 'move', so the first print is **move**. Then the program sets state['battery_low'] = 1. Second call: battery_low == 1? Yes, return 'charge', so the second print is **charge**. Output lines in order: move, charge."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Paper C §IV.1: the person branch is first",
+          "code": "state = {\"battery_low\": 1, \"person_ahead\": 1}\n\ndef choose(s):\n    if s[\"person_ahead\"] == 1:\n        return \"stop\"\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    return \"move\"\n\nprint(choose(state))\nstate[\"person_ahead\"] = 0\nprint(choose(state))"
+        },
+        {
+          "type": "example",
+          "title": "Worked example: trace Paper C §IV.1",
+          "body": "Initial state: battery_low = 1 and person_ahead = 1. First call: person_ahead == 1? Yes, return 'stop', so the first print is **stop**. Even though battery_low is also 1, its branch is below and is never reached. Then the program sets state['person_ahead'] = 0. Second call: person_ahead == 1? No. battery_low == 1? Yes, return 'charge'. Output lines in order: stop, charge. The output changed because the higher-priority condition stopped matching."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: merging the matching rules",
+          "text": "A sequential if-chain returns at the first match. Do not combine actions (e.g. 'stop and charge') and do not silently reorder the branches. Rule order is part of the program and decides priority."
+        },
+        {
+          "type": "steps",
+          "title": "How to trace a rule-priority program",
+          "items": [
+            "Read the state dict values before the first call.",
+            "Scan the if conditions top-to-bottom and stop at the first True one.",
+            "Write the returned string as one output line.",
+            "Apply any state modification that happens between the calls.",
+            "Repeat for the second call and write the outputs in order."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Forward chaining: facts to conclusions",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Forward chaining starts from known facts and repeatedly applies rules whose conditions match, adding new conclusions (or firing actions) until the goal is derived or no rule can fire."
+        },
+        {
+          "type": "steps",
+          "title": "The forward-chaining loop",
+          "items": [
+            "Initialise the fact base with the given facts.",
+            "Match every rule's IF part against the facts; collect all matches (the conflict set).",
+            "Resolve conflicts using rule order or stated priority; fire one rule.",
+            "Add the rule's conclusion to the facts (or execute its action).",
+            "Repeat from step 2 until the goal is derived or nothing new can fire."
+          ]
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "fact base", "v": "the statements currently known to be true"},
+            {"k": "match", "v": "a rule whose IF conditions are all satisfied by the facts"},
+            {"k": "conflict set", "v": "all rules that match at the same moment"},
+            {"k": "conflict resolution", "v": "choosing which matching rule fires first, often by rule order/priority"},
+            {"k": "conclusion", "v": "the new fact added when a rule fires"}
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: chaining to a delivery",
+          "body": "Facts: package_at(mailroom), robot_at(mailroom), not_carrying. Rules: R1: IF package_at(mailroom) AND robot_at(mailroom) THEN pick_up. R2: IF pick_up THEN carrying. R3: IF carrying AND robot_at(room_204) THEN deliver. Step 1: R1 matches, fire it, so pick_up is true. Step 2: R2 matches pick_up, so add carrying. Step 3: assume the robot moves, giving fact robot_at(room_204). R3 now matches carrying + robot_at(room_204), so add deliver. The conclusion deliver is derived by three forward-chaining steps."
+        },
+        {
+          "type": "table",
+          "head": ["Feature", "Forward chaining", "Backward chaining"],
+          "rows": [
+            ["Starts from", "known facts", "the goal to prove"],
+            ["Direction", "data-driven: facts → conclusions", "goal-driven: conclusion → subgoals"],
+            ["Typical use", "monitoring and rule-based robot actions", "diagnosis or proving one specific query"],
+            ["Exam mention", "Paper C §I.7: infer the conclusion from a fact", "rarely asked in these papers"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: name the inference",
+          "text": "Given 'a person is ahead' and 'if a person is ahead, the robot must slow down', inferring 'the robot must slow down' is **forward chaining** (data → conclusion). Paper C §I.7 answer A; distractors are gradient descent, Bayesian sampling and time regression."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Planning actions: preconditions and effects",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Planning describes actions explicitly: what must be true before (precondition) and what changes after (effect). A plan is an ordered sequence of actions whose preconditions are met as it executes."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "precondition", "v": "a condition that must hold before the action can run"},
+            {"k": "effect", "v": "the state change after the action runs"},
+            {"k": "add list", "v": "facts made true by the action"},
+            {"k": "delete list", "v": "facts made false by the action"},
+            {"k": "plan", "v": "an ordered action sequence from the initial state to the goal state"}
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Action", "Precondition", "Effect"],
+          "rows": [
+            ["pick_up(package)", "at(package) AND not carrying", "carrying = True; not carrying removed"],
+            ["move(to)", "connected(current, to)", "at(to); at(previous) removed"],
+            ["deliver(package, room)", "carrying AND at(room)", "delivered(package); carrying = False"],
+            ["charge", "battery_low AND at(charger)", "battery_low = False; battery_full = True"]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: is the plan valid?",
+          "body": "Initial state: at(mailroom), package_at(mailroom), not carrying. Goal: delivered(textbook, room_204). Step 1: pick_up(textbook) — precondition at(mailroom) AND package_at(mailroom) AND not carrying holds, effect carrying. Step 2: move(room_204) — precondition connected(mailroom, room_204) must hold; assume it does, effect at(room_204). Step 3: deliver(textbook, room_204) — precondition carrying AND at(room_204) holds, effect delivered. Answer: the plan [pick_up, move, deliver] is valid only if connected(mailroom, room_204) is true when step 2 runs; a missing precondition invalidates the whole plan."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: precondition vs effect",
+          "text": "Paper C §I.6's 'can deliver only after collecting it' states a **precondition**. Paper B §I.7's change from 'not carrying' to 'carrying' is an **effect**. Wording signals: 'only after' and 'requires' mean precondition; 'changes from … to …' means effect."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A precondition is checked before the action; an effect is applied after it.",
+            "If a precondition is false, the action cannot execute and the plan fails.",
+            "Plan validity = every precondition true at execution time, and the final effects achieve the goal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Rule agents: limits and decision rules",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Rule-based systems are transparent and fast when the rules are known, but they do not learn from data, do not handle uncertainty, and depend on a human writing every rule."
+        },
+        {
+          "type": "table",
+          "head": ["Strength", "Limitation"],
+          "rows": [
+            ["Easy to read and debug: each rule is one sentence", "Every situation needs a hand-written rule"],
+            ["Deterministic, explainable action choice", "No probabilities: cannot weigh uncertain outcomes (use m07, m08)"],
+            ["Fast and cheap for routine safety checks", "No learning from delivery data (use m09, m10)"],
+            ["Order makes priority explicit", "A missing rule or a wrong order produces the wrong action"]
+          ]
+        },
+        {
+          "type": "keyval",
+          "title": "Decision rule",
+          "items": [
+            {"k": "Facts plus IF-THEN rules", "v": "fire the first matching rule and take its action/conclusion"},
+            {"k": "Several rules match", "v": "priority or program order decides; the first match wins"},
+            {"k": "Action applicability", "v": "all preconditions must be true"},
+            {"k": "What changed after the action", "v": "the effect, stored as add and delete lists"}
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "plan valid ⟺ every action's preconditions hold when it is executed, and the goal facts are true at the end",
+          "note": "Check actions in order; one violated precondition makes the rest of the plan unreliable."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "5-mark code-reading answer",
+          "text": "Write both outputs on separate lines, then one sentence of reason mentioning the top-to-bottom test order and which state value changed. Paper B answer: move, charge. Paper C answer: stop, charge."
+        },
+        {
+          "type": "steps",
+          "title": "How to answer integrated part (i), rules/forward chaining",
+          "items": [
+            "Name the facts the robot knows.",
+            "Say that IF-THEN rules are matched against those facts.",
+            "State that the conclusion or action of the first matching rule is executed.",
+            "Mention that rule order gives priority and that the result is an allowable action."
+          ]
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "rule", "definition": "An IF-THEN statement: when the condition is satisfied, the action is executed or the conclusion is added."},
+    {"term": "condition (precondition)", "definition": "A requirement that must be true for a rule to fire or a planning action to execute."},
+    {"term": "action", "definition": "The operation the robot executes when the rule condition matches, e.g. charge, wait or pick_up."},
+    {"term": "effect", "definition": "The change in state caused by executing an action, usually written as facts added and facts deleted."},
+    {"term": "fact", "definition": "A statement currently known to be true, e.g. battery_low = 1 or package_at(mailroom)."},
+    {"term": "forward chaining", "definition": "Data-driven inference: repeatedly apply rules whose conditions match known facts until the goal is derived or no rule fires."},
+    {"term": "conflict set", "definition": "The set of all rules that match at the same moment; rule priority or order resolves which fires."},
+    {"term": "plan", "definition": "An ordered sequence of actions whose preconditions are satisfied during execution and whose effects achieve the goal."}
+  ],
+  "formulas": [
+    {"name": "Rule firing", "text": "IF condition_1 AND condition_2 … THEN action", "when": "First satisfied rule in order fires; later matching rules are not reached."},
+    {"name": "Forward-chaining step", "text": "facts_{k+1} = facts_k ∪ conclusion(fired rule)", "when": "Apply repeatedly until the goal fact appears or no rule matches."},
+    {"name": "Plan validity", "text": "valid plan ⟺ preconditions true at each step and goal facts true at the end", "when": "Checking whether an action sequence can actually deliver the package."}
+  ],
+  "examTips": [
+    "For code-reading, scan the ifs top-to-bottom and stop at the first True condition; never run all branches.",
+    "For 'name the part' MCQs, use the wording: 'only after/requires' = precondition, 'changes from … to …' = effect.",
+    "For forward chaining, number the steps and show which rule fired at each step.",
+    "In integrated answers, say rules are data-driven and explainable, but need hand-written rules and handle no uncertainty."
+  ],
+  "commonTraps": [
+    "Executing every matching rule instead of only the first matching branch.",
+    "Confusing an action's effect with its precondition, especially in Paper B §I.7 and Paper C §I.6.",
+    "Assuming a plan is valid from its last step alone; every action's precondition must hold when it executes."
+  ],
+  "checklist": [
+    "I can label the condition, action and effect of a rule.",
+    "I can trace the Paper B and Paper C rule-priority programs and give both outputs.",
+    "I can explain why rule order changes the action.",
+    "I can run a forward-chaining chain from facts to a conclusion.",
+    "I can check an action and a plan against preconditions and effects.",
+    "I can state the strengths and limits of rule-based systems."
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "id": "m03",
+  "number": 3,
+  "title": "Uniform-Cost Search (UCS)",
+  "shortTitle": "Uniform-Cost Search",
+  "summary": "UCS expands the frontier node with the smallest accumulated cost g(n), which makes it cost-optimal for non-negative edges; the exam uses it to total complete routes and pick the cheapest one.",
+  "examCoverage": [
+    "Paper B §I.3",
+    "Paper B §III.1",
+    "Paper C §I.3",
+    "Paper C §III.1"
+  ],
+  "learningGoals": [
+    "Compute the total cost of a listed complete route by summing its edge costs.",
+    "Explain why UCS expands the path with the smaller accumulated cost.",
+    "Trace a UCS expansion on a weighted campus map and decide when to stop.",
+    "Compare UCS with BFS and A* and justify which method a question expects."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Why UCS exists",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "BFS minimises the number of edges, not the cost. When roads have different travel costs, the route with fewer edges can be the more expensive one."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: fewest edges is not cheapest",
+          "body": "Two routes to the same goal. R1 = S→A→G has 2 edges with costs 6 + 4 = 10. R2 = S→B→C→G has 3 edges with costs 1 + 2 + 3 = 6. BFS expands by depth and reaches G in 2 edges, so it could return R1 (cost 10). UCS compares accumulated cost and returns R2 (cost 6). Answer: UCS, because 6 is less than 10 even though R2 uses one more edge."
+        },
+        {
+          "type": "table",
+          "head": ["Method", "Priority key", "Optimal when"],
+          "rows": [
+            ["BFS", "depth / number of edges", "every edge has the same cost"],
+            ["DFS", "most recently generated (LIFO)", "never guaranteed"],
+            ["UCS", "g(n), accumulated cost", "all edge costs are non-negative"],
+            ["A*", "f(n) = g(n) + h(n)", "h is admissible (m04)"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Exam pattern: which path is expanded first?",
+          "text": "Paper B §I.3 gives accumulated costs 6 and 9 and asks which is expanded first: the path costing **6**. The distractor 'the more recently generated path' describes DFS, not UCS."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The UCS machinery",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "UCS keeps the frontier as a priority queue ordered by g(n). Here g(n) is the **sum of edge costs on the current best known path from the start to n** — an actual cost, not a heuristic."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "g(n)", "v": "accumulated cost from the start to n along the current best path"},
+            {"k": "frontier", "v": "priority queue; the node with the smallest g is popped first"},
+            {"k": "expansion", "v": "removing a node from the frontier and generating its children"},
+            {"k": "relaxation", "v": "if a child is reached with a smaller g, update its g and its parent"},
+            {"k": "goal test time", "v": "when the goal is POPPED from the frontier, not when it is first generated"}
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "How to trace a UCS question",
+          "items": [
+            "Insert the start with g(S) = 0.",
+            "Pop the frontier node with the smallest g (break ties alphabetically unless the question says otherwise).",
+            "If it is the goal, stop: the path is now guaranteed optimal.",
+            "For each neighbour, compute g(child) = g(node) + edge cost.",
+            "Push the child, or replace its entry if the new g is smaller.",
+            "Repeat until the goal is popped or the frontier is empty."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "g(n) = Σ edge costs on the start→n path;  UCS expands argmin_n g(n)",
+          "note": "If every edge costs 1, g(n) equals depth and UCS behaves exactly like BFS."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: stopping at the first generated goal",
+          "text": "In a weighted graph the first time you generate the goal is not necessarily optimal — a cheaper route may still be in the frontier. Stop only when the goal is **popped** from the priority queue."
+        },
+        {
+          "type": "p",
+          "text": "Negative edge costs break the proof of UCS, which is why the papers promise non-negative costs. Zero-cost edges are allowed."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Worked trace: the three paper routes",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The next trace builds exactly the Paper B three routes, so you can watch UCS prove that P3 (cost 7) beats P1 (cost 8) and P2 (cost 9)."
+        },
+        {
+          "type": "example",
+          "title": "Worked example: full UCS trace on the paper map",
+          "body": "Map: S→A = 2, A→D = 3, D→G = 3 (P1); S→B = 1, B→E = 4, E→G = 4 (P2); S→C = 3, C→F = 2, F→G = 2 (P3). Ties broken alphabetically. Frontier written as node(g). Step 1: [S(0)], pop S(0) → add A(2), B(1), C(3). Step 2: pop B(1) → add E(5). Step 3: pop A(2) → add D(5). Step 4: pop C(3) → add F(5). Step 5: frontier [D(5), E(5), F(5)], pop D(5) → add G(8). Step 6: pop E(5) → G via E would be 9, which is worse than 8, so discard. Step 7: pop F(5) → G via F is 5 + 2 = 7, better than 8, so replace G with G(7). Step 8: pop G(7) → goal. Answer: S→C→F→G with total cost 3 + 2 + 2 = 7."
+        },
+        {
+          "type": "table",
+          "head": ["Route", "Edge costs", "Total", "UCS verdict"],
+          "rows": [
+            ["P1: S–A–D–G", "2, 3, 3", "2 + 3 + 3 = 8", "Not cheapest"],
+            ["P2: S–B–E–G", "1, 4, 4", "1 + 4 + 4 = 9", "Not cheapest"],
+            ["P3: S–C–F–G", "3, 2, 2", "3 + 2 + 2 = 7", "Cheapest — UCS seeks this route"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "What earns the 6–7 marks",
+          "text": "One mark per correct total, one for the chosen route, one for the reason. Write 'P3 = 3 + 2 + 2 = 7 is the cheapest complete route among the candidates, so UCS would find it.'"
+        },
+        {
+          "type": "p",
+          "text": "Two lessons from the trace: a generated goal of cost 8 was later replaced by a popped goal of cost 7, and the most expensive direct-looking branch (S→B = 1) still produced the worst complete route."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Route-total questions (B §III.1, C §III.1)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Both papers give three complete candidate routes and ask for each total, the cheapest, and a reason. The marking scheme says no expansion trace is needed — show the arithmetic."
+        },
+        {
+          "type": "steps",
+          "title": "How to answer a route-total question",
+          "items": [
+            "Write each route's edge costs in the given order.",
+            "Add them: P1 = …, P2 = …, P3 = ….",
+            "Compare the three totals.",
+            "Name the route with the smallest total.",
+            "Justify: 'cheapest complete route among the three listed candidates'."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper C §III.1",
+          "body": "P1 = S→A→D→G: 4 + 1 + 3 = 8. P2 = S→B→E→G: 2 + 5 + 2 = 9. P3 = S→C→F→G: 3 + 2 + 2 = 7. Compare 8, 9 and 7. Smallest is 7, which belongs to P3. Answer: P3 is the lowest-cost complete route, so it is the route UCS seeks. Paper B has the same structure with P1 = 2 + 3 + 3 = 8, P2 = 1 + 4 + 4 = 9, P3 = 3 + 2 + 2 = 7, giving the same winner P3."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "P1 costs", "P2 costs", "P3 costs", "Answer"],
+          "rows": [
+            ["Paper B §III.1", "2, 3, 3 → 8", "1, 4, 4 → 9", "3, 2, 2 → 7", "P3 (cost 7)"],
+            ["Paper C §III.1", "4, 1, 3 → 8", "2, 5, 2 → 9", "3, 2, 2 → 7", "P3 (cost 7)"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: partial routes and edge counts",
+          "text": "The question asks for **complete** routes S→G: do not stop halfway or compare only the first edge. Also do not reject a route because it has more edges — UCS minimises cost, not the number of edges."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Exam traps and the decision rule",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Most UCS marks are lost on three habits: calling the first goal generated optimal, sorting by number of edges, and confusing g with h."
+        },
+        {
+          "type": "table",
+          "head": ["Feature", "UCS", "BFS", "A*"],
+          "rows": [
+            ["Priority", "smallest g", "FIFO / level", "smallest g + h"],
+            ["Uses edge costs", "yes", "no", "yes (inside g)"],
+            ["Goal test", "when the goal is popped", "when the goal is found", "when the goal is popped (with admissible h)"],
+            ["Optimality", "non-negative costs", "equal costs only", "admissible h (consistent h for graph search)"]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "cost(P) = c(e1) + c(e2) + … + c(ek) for the k edges of a complete route;  UCS chooses argmin cost(P)",
+          "note": "Use this for P1/P2/P3 questions — it is the entire calculation."
+        },
+        {
+          "type": "keyval",
+          "title": "Decision rule",
+          "items": [
+            {"k": "Question gives edge costs and asks the cheapest route", "v": "UCS: compare complete-route totals"},
+            {"k": "Question gives frontier g values and asks the next expansion", "v": "smallest g"},
+            {"k": "Question says costs are non-negative", "v": "UCS optimality holds"},
+            {"k": "Zero-cost edges", "v": "allowed; negative edge costs break UCS"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: 'first discovered goal is cheapest'",
+          "text": "UCS guarantees optimality when the goal is **expanded**. In the paper trace a goal of cost 8 appeared first and was replaced by a cheaper 7, so stopping early would give the wrong answer."
+        },
+        {
+          "type": "p",
+          "text": "UCS is Dijkstra's algorithm restricted to one start node: keep the best known g for each node, expand the smallest, and never reopen a settled node when costs are non-negative."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "accumulated cost g(n)", "definition": "The sum of edge costs on the current best path from the start node to n; it is an actual cost, not an estimate."},
+    {"term": "priority queue", "definition": "A frontier that always returns its smallest-key element — for UCS, the node with the smallest g(n)."},
+    {"term": "expansion", "definition": "Removing the frontier node with the smallest g and generating its children as new candidates."},
+    {"term": "complete route", "definition": "A route that starts at S and ends at G; route-total questions compare only complete routes."},
+    {"term": "edge cost", "definition": "The non-negative number attached to one move, e.g. travel time or distance in metres between two map nodes."},
+    {"term": "optimality", "definition": "Guarantee that the algorithm returns a solution with the smallest possible total cost."},
+    {"term": "relaxation", "definition": "Replacing a node's stored g with a smaller value when a cheaper path to that node is found."},
+    {"term": "goal test", "definition": "The check that returns a solution; in UCS it is applied when a node is popped, which is what preserves optimality."}
+  ],
+  "formulas": [
+    {"name": "UCS priority", "text": "expand argmin_n g(n)", "when": "Use when edge costs differ and every cost is non-negative."},
+    {"name": "Accumulated cost", "text": "g(child) = g(parent) + cost(parent → child)", "when": "Compute this for every generated child during a trace."},
+    {"name": "Route total", "text": "cost(P) = c(e1) + c(e2) + … + c(ek)", "when": "Sum the consecutive edge costs of each complete route, then compare."},
+    {"name": "UCS equals BFS", "text": "if every edge cost is 1, g(n) = depth, so UCS expansion order = BFS expansion order", "when": "Use to connect the two modules in a comparison question."}
+  ],
+  "examTips": [
+    "For route-total questions write the addition explicitly — method marks survive a small arithmetic slip.",
+    "Ties in g are broken by the stated order (usually alphabetical); state your tie-break assumption in one line.",
+    "If the question asks which frontier node is expanded first, compare g values only — h belongs to A*.",
+    "Justify the winner with 'smallest total cost among the listed complete routes', not merely 'shortest route'.",
+    "When in doubt whether the map is weighted, check the question: differing edge costs mean UCS/A*, equal costs mean BFS."
+  ],
+  "commonTraps": [
+    "Stopping when the goal is first generated instead of when it is popped, which can return an expensive route.",
+    "Expanding by fewest edges, which is BFS behaviour, not UCS.",
+    "Treating g(n) as an estimate: g is the actual accumulated cost; h is the estimate."
+  ],
+  "checklist": [
+    "I can sum the edge costs of a complete route and compare three routes.",
+    "I can state which frontier node UCS expands next from its g values.",
+    "I can trace UCS with a priority queue and update a child when a cheaper path appears.",
+    "I can explain why the goal test happens on expansion, not on generation.",
+    "I can name the condition (non-negative costs) under which UCS is optimal.",
+    "I can say why UCS approaches BFS when all edge costs are equal."
+  ]
+}

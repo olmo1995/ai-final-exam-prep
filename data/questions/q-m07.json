@@ -1,0 +1,238 @@
+{
+  "file": "q-m07",
+  "items": [
+    {
+      "id": "m07-q01",
+      "module": "m07",
+      "topic": "Prior vs likelihood vs posterior",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A delivery robot's belief that the service lift is broken is 0.10 before any sensor reading. A sensor then reports a fault. In a Bayesian update, what is the 0.10 called?",
+      "choices": [
+        { "id": "A", "text": "The prior probability P(hypothesis)" },
+        { "id": "B", "text": "The likelihood P(evidence | hypothesis)" },
+        { "id": "C", "text": "The posterior probability P(hypothesis | evidence)" },
+        { "id": "D", "text": "The marginal probability P(evidence)" }
+      ],
+      "answer": "A",
+      "source": "Paper B §I.8 (concept variant)",
+      "explanation": "The prior is the probability held before the evidence arrives. Bayes' rule turns it into the posterior P(hypothesis | evidence); the likelihood describes the sensor, not the initial belief."
+    },
+    {
+      "id": "m07-q02",
+      "module": "m07",
+      "topic": "Bayes' rule formula",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "For a hypothesis H with two possible cases and observed evidence E, which expression is Bayes' rule?",
+      "choices": [
+        { "id": "A", "text": "P(H | E) = P(E | H) × P(H) / P(E)" },
+        { "id": "B", "text": "P(H | E) = P(E | H) + P(H) − P(E)" },
+        { "id": "C", "text": "P(H | E) = P(H) / P(E)" },
+        { "id": "D", "text": "P(H | E) = P(H | E) × P(E)" }
+      ],
+      "answer": "A",
+      "source": "Paper B §III.4 (formula variant)",
+      "explanation": "Bayes' rule multiplies the prior by the likelihood and divides by the marginal probability of the evidence, which normalises the result so the cases sum to 1."
+    },
+    {
+      "id": "m07-q03",
+      "module": "m07",
+      "topic": "Base-rate trap in Bayes' rule",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Only 2% of deliveries are late, but the dispatch alarm sounds for 90% of late deliveries and for 10% of on-time deliveries. About 12% of all deliveries trigger the alarm. Which calculation gives P(late | alarm)?",
+      "choices": [
+        { "id": "A", "text": "0.90 × 0.02 / 0.12" },
+        { "id": "B", "text": "0.90 × 0.02" },
+        { "id": "C", "text": "0.90" },
+        { "id": "D", "text": "0.12 × 0.02 / 0.90" }
+      ],
+      "answer": "A",
+      "source": "Paper C §III.4 (base-rate variant)",
+      "explanation": "The numerator is the joint mass P(alarm and late) = 0.90 × 0.02; dividing by P(alarm) ≈ 0.12 gives about 0.15. Using the sensitivity 0.90 alone ignores the 98% of deliveries that are on time."
+    },
+    {
+      "id": "m07-q04",
+      "module": "m07",
+      "topic": "Law of total probability",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A route may be blocked with probability 0.3 or clear with probability 0.7. The sensor beeps with probability 0.8 when the route is blocked and 0.25 when it is clear. What is P(beep) by the law of total probability?",
+      "choices": [
+        { "id": "A", "text": "0.3 × 0.8 + 0.7 × 0.25" },
+        { "id": "B", "text": "0.8 × 0.25" },
+        { "id": "C", "text": "0.3 + 0.8" },
+        { "id": "D", "text": "(0.3 + 0.7) / 2" }
+      ],
+      "answer": "A",
+      "source": "Paper B §III.4 (adapted)",
+      "explanation": "P(beep) = P(beep | blocked) × P(blocked) + P(beep | clear) × P(clear) = 0.24 + 0.175 = 0.415. The two cases must both contribute, weighted by their prior probabilities."
+    },
+    {
+      "id": "m07-q05",
+      "module": "m07",
+      "topic": "Likelihood ratio and odds",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "If the prior probability of rain is 0.50 and a wet-road reading is exactly twice as likely under rain as under no rain, the updated probability of rain is greater than 0.50.",
+      "answer": true,
+      "source": "Paper B §III.4 (concept variant)",
+      "explanation": "Likelihood ratio 2 applied to prior odds 1:1 gives posterior odds 2:1, so P(rain | wet) = 2/3 ≈ 0.667. The evidence supports rain because it is more likely under rain."
+    },
+    {
+      "id": "m07-q06",
+      "module": "m07",
+      "topic": "Marginal probability in Bayes' rule",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "When a hypothesis has two possible cases, the denominator P(evidence) in Bayes' rule is simply the likelihood P(evidence | hypothesis).",
+      "answer": false,
+      "source": "Paper C §III.4 (formula variant)",
+      "explanation": "The denominator is the marginal probability of the evidence, found by summing likelihood × prior over both cases. Using the likelihood alone leaves the posterior unnormalised and ignores the prior."
+    },
+    {
+      "id": "m07-q07",
+      "module": "m07",
+      "topic": "Bayes posterior for a blocked road",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A package robot's sensor flags a possible road blockage. Let B = 'road blocked' with prior P(B) = 0.20. The sensor has P(alarm | B) = 0.75 and false-positive rate P(alarm | not B) = 0.15. The sensor has just alarmed. Compute the total alarm probability P(alarm), then the posterior beliefs P(B | alarm) and P(not B | alarm). Round to 3 decimal places.",
+      "fields": [
+        { "id": "f1", "label": "P(alarm), the total probability of an alarm", "answer": 0.27, "tolerance": 0.005 },
+        { "id": "f2", "label": "P(road blocked | alarm)", "answer": 0.556, "tolerance": 0.005 },
+        { "id": "f3", "label": "P(road clear | alarm)", "answer": 0.444, "tolerance": 0.005 }
+      ],
+      "conclusion": {
+        "prompt": "What should the robot conclude from this single alarm?",
+        "choices": [
+          { "id": "A", "text": "A blockage is now more likely than not" },
+          { "id": "B", "text": "A blockage is still less likely than not" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper B §III.4 (adapted with new numbers)",
+      "solution": [
+        "P(alarm) = 0.75 × 0.20 + 0.15 × 0.80 = 0.15 + 0.12 = 0.27",
+        "P(B | alarm) = 0.15 / 0.27 ≈ 0.556",
+        "P(not B | alarm) = 1 − 0.556 ≈ 0.444, so a blockage is now slightly more likely than not."
+      ],
+      "explanation": "The posterior numerator comes only from the true-positive mass 0.15; the false-positive mass 0.12 is needed in the denominator. Because the posterior 0.556 is above 0.5, the alarm flips the belief: a blockage becomes more likely than not, even though the evidence is far from conclusive."
+    },
+    {
+      "id": "m07-q08",
+      "module": "m07",
+      "topic": "Sequential Bayesian update",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 7,
+      "prompt": "Before any reading, the robot has P(rain) = 0.50. On a wet-road reading, P(wet | rain) = 0.80 and P(wet | no rain) = 0.20. The sensor gives one wet reading, then a second independent wet reading. Compute P(wet) for one reading, the posterior after the first wet reading, and the posterior after both wet readings. Round to 3 decimal places.",
+      "fields": [
+        { "id": "f1", "label": "P(wet), marginal probability of one wet reading", "answer": 0.5, "tolerance": 0.005 },
+        { "id": "f2", "label": "P(rain | first wet reading)", "answer": 0.8, "tolerance": 0.005 },
+        { "id": "f3", "label": "P(rain | two independent wet readings)", "answer": 0.941, "tolerance": 0.005 }
+      ],
+      "conclusion": {
+        "prompt": "What does the second wet reading show?",
+        "choices": [
+          { "id": "A", "text": "The posterior rises again because the evidence repeats" },
+          { "id": "B", "text": "The posterior stays fixed at 0.80 because the sensor is unchanged" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper C §III.4 (sequential variant)",
+      "solution": [
+        "P(wet) = 0.80 × 0.50 + 0.20 × 0.50 = 0.40 + 0.10 = 0.50",
+        "P(rain | wet) = 0.40 / 0.50 = 0.80",
+        "Two independent readings: P(rain | wet, wet) = (0.8 × 0.8 × 0.5) / (0.8 × 0.8 × 0.5 + 0.2 × 0.2 × 0.5) = 0.32 / 0.34 ≈ 0.941"
+      ],
+      "explanation": "After the first reading the posterior 0.80 becomes the prior for the second update, which needs the same denominator logic. Two consistent readings pile up evidence, so the posterior climbs toward 1."
+    },
+    {
+      "id": "m07-q09",
+      "module": "m07",
+      "topic": "Posterior probability of a late delivery",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "Let D = 'delivery is delayed' with prior P(D) = 0.10. A dispatch warning is raised with probability P(warning | D) = 0.90 when the delivery will be delayed, and with probability P(warning | on time) = 0.20 when it will be on time. A warning has just been raised. Compute the overall warning rate P(warning), then the posteriors P(D | warning) and P(on time | warning). Round to 3 decimal places.",
+      "fields": [
+        { "id": "f1", "label": "P(warning), total probability of a warning", "answer": 0.27, "tolerance": 0.005 },
+        { "id": "f2", "label": "P(delayed | warning)", "answer": 0.333, "tolerance": 0.005 },
+        { "id": "f3", "label": "P(on time | warning)", "answer": 0.667, "tolerance": 0.005 }
+      ],
+      "conclusion": {
+        "prompt": "Which statement is best supported by the posterior?",
+        "choices": [
+          { "id": "A", "text": "The warning makes a delay more likely than an on-time arrival" },
+          { "id": "B", "text": "Even after the warning, an on-time arrival is about twice as likely as a delay" },
+          { "id": "C", "text": "The warning proves the delivery will be late" }
+        ],
+        "answer": "B"
+      },
+      "source": "Paper B §III.4 (base-rate variant)",
+      "solution": [
+        "P(warning) = 0.90 × 0.10 + 0.20 × 0.90 = 0.09 + 0.18 = 0.27",
+        "P(D | warning) = 0.09 / 0.27 ≈ 0.333",
+        "P(on time | warning) = 0.18 / 0.27 ≈ 0.667, so on-time is still twice as likely."
+      ],
+      "explanation": "The warning rate is high, but the prior delay rate is only 0.10, so most warnings are false alarms. The posterior 1/3 is a big jump from the prior 0.10 yet still below 0.5; exam answers must report this number, not 'delayed is likely'."
+    },
+    {
+      "id": "m07-q10",
+      "module": "m07",
+      "topic": "Bayes update in Python",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Read the code and write exactly what it prints, one line per print statement.",
+      "code": "prior = 0.3\np_alarm_blocked = 0.8\np_alarm_clear = 0.2\np_alarm = p_alarm_blocked * prior + p_alarm_clear * (1 - prior)\nposterior = p_alarm_blocked * prior / p_alarm\nprint(round(p_alarm, 2))\nprint(round(posterior, 2))",
+      "expected": ["0.38", "0.63"],
+      "normalize": "trim",
+      "source": "Paper B §III.4 (code variant)",
+      "explanation": "p_alarm = 0.8 × 0.3 + 0.2 × 0.7 = 0.24 + 0.14 = 0.38. The posterior is 0.24 / 0.38 ≈ 0.6316, so round(posterior, 2) prints 0.63. Printing the joint mass 0.24 is the usual mistake."
+    },
+    {
+      "id": "m07-q11",
+      "module": "m07",
+      "topic": "Ordering a Bayesian update",
+      "type": "order",
+      "difficulty": 1,
+      "marks": 4,
+      "prompt": "Put the steps of a single Bayesian update in the order the robot should perform them.",
+      "items": [
+        "Start with the prior probability of the hypothesis",
+        "Read the likelihood of the evidence under each hypothesis",
+        "Compute the marginal probability of the evidence with the law of total probability",
+        "Divide the joint probability by the marginal probability to obtain the posterior"
+      ],
+      "source": "Paper B §III.4 (method variant)",
+      "explanation": "Bayes' rule needs the prior and likelihood to form the numerator, then the marginal evidence probability as the denominator. Only after multiplying and normalising do we obtain the posterior."
+    },
+    {
+      "id": "m07-q12",
+      "module": "m07",
+      "topic": "Using a posterior and its limits",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 8,
+      "prompt": "A robot's sensor says the road may be blocked, and its Bayesian update returns P(blocked | sensor) = 0.56. Explain what this number means, how the robot should use it next, and why Bayesian inference by itself does not choose a safe route.",
+      "source": "Paper B §III.4 and §V.1 (integrated variant)",
+      "explanation": "The posterior is the updated belief, not the decision: it becomes useful only when combined with utilities or thresholds. Bayes' rule changes probabilities; another component must produce and verify a route, and the result is only as good as the prior and likelihood.",
+      "rubric": [
+        "Interprets 0.56 as the posterior probability of a blocked road given the sensor reading",
+        "Says the robot should combine the posterior with utilities or a risk threshold, e.g. inside expected utility",
+        "Notes that Bayes' rule updates belief but does not search, plan, or check collision constraints",
+        "Mentions that the result depends on the prior and the sensor model, so a wrong model gives a misleading belief"
+      ],
+      "modelAnswer": "P(blocked | sensor) = 0.56 means that, after seeing the sensor reading and using its prior and sensor model, the robot believes a blockage is slightly more likely than not. The robot should not act on the probability alone: it should plug it into expected utility or a safety threshold, comparing e.g. the expected cost of continuing with the expected cost of a detour. Bayesian inference only updates belief from evidence; it does not generate a route, search a graph, or verify that a path is collision-free, so a planner or rule-based safety check must still do that work. The number is also only as good as the prior and likelihood, so a poorly estimated sensor model can mislead the robot."
+    }
+  ]
+}

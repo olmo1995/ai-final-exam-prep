@@ -1,0 +1,200 @@
+{
+  "sections": [
+    {
+      "id": "search",
+      "title": "Search: BFS, DFS, UCS and A*",
+      "cards": [
+        {
+          "title": "BFS — Breadth-First Search",
+          "formula": "frontier = FIFO queue  ·  expand shallowest node",
+          "points": [
+            "Each edge costs the same (unweighted), so the first goal reached has the fewest edges.",
+            "Complete when the goal is reachable and branching is finite; time/memory O(b^d).",
+            "BFS does NOT guarantee the lowest total cost when edge costs differ."
+          ],
+          "trap": "Do not pick BFS on a weighted map. 'Fewest moves' = BFS; 'lowest cost' = UCS/A*."
+        },
+        {
+          "title": "DFS — Depth-First Search",
+          "formula": "frontier = LIFO stack  ·  expand deepest node first",
+          "points": [
+            "Low memory, but no optimality and not complete on infinite/looping graphs without a visited set.",
+            "Never guarantees a minimum-cost route on a weighted map."
+          ],
+          "trap": "A 'deepest' answer is not a 'cheapest' answer."
+        },
+        {
+          "title": "UCS — Uniform-Cost Search",
+          "formula": "expand the frontier node with the smallest accumulated cost g(n)",
+          "points": [
+            "Costs must be non-negative. Then the first time the goal is expanded, g(goal) is the lowest possible cost.",
+            "g(n) = sum of edge costs on the path from the start S to node n.",
+            "Exam shortcut: for listed complete routes, add the edge costs and pick the smallest total."
+          ],
+          "trap": "UCS orders by cost g, not by number of steps, and not by heuristic h."
+        },
+        {
+          "title": "A* — heuristic best-first search",
+          "formula": "f(n) = g(n) + h(n)  ·  expand smallest f first",
+          "points": [
+            "g(n): accumulated cost from start to n (known, actual).",
+            "h(n): estimated cost from n to the goal (heuristic guess, not actual).",
+            "If h(n) = 0 for every node, f(n) = g(n), so A* behaves exactly like UCS.",
+            "With an admissible heuristic (never overestimates) A* is cost-optimal on a tree search."
+          ],
+          "trap": "h is a guess from n to the goal — not the cost already paid, and not a reward."
+        }
+      ]
+    },
+    {
+      "id": "minimax",
+      "title": "Minimax and alpha-beta",
+      "cards": [
+        {
+          "title": "Backing up a game tree",
+          "formula": "MAX chooses max(child values)  ·  MIN chooses min(child values)",
+          "points": [
+            "Leaves are utilities for the robot: higher is better.",
+            "MAX picks the move with the highest guaranteed value; MIN models an unfavourable opponent or environment.",
+            "Root MAX value = max over the robot's choices of the worst-case (MIN) outcome.",
+            "Alpha-beta pruning skips branches that cannot affect the final minimax decision; it returns the same value as plain minimax."
+          ],
+          "trap": "A MIN node takes the MINIMUM, not the maximum. Reversing this is the most common exam error."
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Rules, chaining and planning",
+      "cards": [
+        {
+          "title": "Rule-based inference",
+          "formula": "IF condition THEN action   ·   facts + rules → inferred action",
+          "points": [
+            "Condition/precondition = the trigger that must be true (e.g. 'battery is low').",
+            "Effect = how the world changes after the action (e.g. become 'carrying package').",
+            "Forward chaining: start from known facts and fire rules whose conditions match.",
+            "Rule order matters: the first matching rule in the code wins."
+          ],
+          "trap": "Precondition ≠ effect. Preconditions are checked before; effects happen after."
+        },
+        {
+          "title": "Planning actions",
+          "formula": "action = preconditions + effects   ·   plan = ordered actions from start to goal",
+          "points": [
+            "A precondition is a requirement for the action to be legal (e.g. 'has collected textbook' before 'deliver').",
+            "Effects describe the new state after execution."
+          ],
+          "trap": "'Can deliver only after collecting' is a precondition, not an effect or a reward."
+        }
+      ]
+    },
+    {
+      "id": "prob",
+      "title": "Bayes' rule and expected utility",
+      "cards": [
+        {
+          "title": "Bayes' rule",
+          "formula": "P(A | B) = P(B | A) · P(A) / P(B)",
+          "points": [
+            "P(A) = prior; P(B | A) = likelihood; P(B) = evidence (normaliser); P(A | B) = posterior.",
+            "Compute P(evidence) with the total-probability rule: P(B) = P(B|A)P(A) + P(B|¬A)P(¬A).",
+            "Bayesian inference directly updates the probability of a hypothesis (e.g. obstacle present) — it does not plan a route."
+          ],
+          "trap": "Never divide by the prior. The denominator is the total probability of the evidence."
+        },
+        {
+          "title": "Expected utility (EU)",
+          "formula": "EU(a) = Σ P(outcome | a) · U(outcome)",
+          "points": [
+            "Multiply each utility by its probability, then add.",
+            "Choose the action with the highest expected utility.",
+            "For two outcomes with probabilities p and 1−p: EU = p·U1 + (1−p)·U2."
+          ],
+          "trap": "Use the posterior probability after Bayesian updating, not the original prior."
+        }
+      ]
+    },
+    {
+      "id": "ml",
+      "title": "Supervised learning, logistic regression and Q-learning",
+      "cards": [
+        {
+          "title": "Classification vs regression",
+          "formula": "classification → discrete label  ·  regression → continuous number",
+          "points": [
+            "Safe/unsafe, spam/not-spam, class 0/1 → classification.",
+            "Delivery time in minutes, distance, price → regression.",
+            "Pipeline: forward prediction → loss calculation → gradient calculation → parameter update.",
+            "A prediction is not a guarantee: safety constraints still need rules or a planner."
+          ],
+          "trap": "Predicting whether a route is safe is classification, not regression, even if you output a probability."
+        },
+        {
+          "title": "Logistic regression — one gradient step",
+          "formula": "z = wx + b  ·  p = σ(z)  ·  dz = p − y  ·  dw = dz · x  ·  db = dz  ·  w ← w − η·dw  ·  b ← b − η·db",
+          "points": [
+            "p = probability that the label is class 1; σ(z) = 1 / (1 + e^(−z)).",
+            "Binary cross-entropy loss L = −[y·ln p + (1−y)·ln(1−p)].",
+            "For y = 0 the update pushes p down; for y = 1 it pushes p up."
+          ],
+          "trap": "Use the p printed or supplied in the question (e.g. sigmoid(0.4) ≈ 0.599) instead of re-deriving it."
+        },
+        {
+          "title": "Q-learning — one update",
+          "formula": "target = r + γ · max Q(s′, a′)   ·   Q(s,a) ← Q(s,a) + α · [target − Q(s,a)]",
+          "points": [
+            "Q(s, a) = expected return if the agent takes action a in state s and then acts well.",
+            "r = immediate reward; γ = discount factor (weight of future rewards); α = learning rate.",
+            "Q-learning is model-free: it does not need the transition probabilities.",
+            "target − Q is the temporal-difference error."
+          ],
+          "trap": "The old Q is used inside the update: Q_new = old Q + α(target − old Q)."
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "title": "Python code reading",
+      "cards": [
+        {
+          "title": "Tracing output",
+          "formula": "read top to bottom · track state after each line · execute prints in order",
+          "points": [
+            "Start from the initial state, apply only the lines that are actually executed.",
+            "In an if/elif/else chain the FIRST true branch runs and the rest are skipped.",
+            "Dictionary comprehension: {k: expr for k, v in d.items()} applies expr to every item.",
+            "min(d, key=d.get) returns the KEY whose value is smallest.",
+            "sigmoid / division results are floats: 6.0 prints as 6.0, not as 6."
+          ],
+          "trap": "Do not assume later if statements override earlier ones — with return statements the first match wins."
+        }
+      ]
+    }
+  ],
+  "methodTable": {
+    "title": "Choosing the right method",
+    "head": ["The question asks…", "Method", "Information used", "Decision rule"],
+    "rows": [
+      ["If … then … rule based on sensor facts", "Rules / forward chaining", "Known facts + IF–THEN rules", "Fire the matching rule; first match wins"],
+      ["Fewest moves on an unweighted map", "BFS", "Queue frontier, visited set", "First goal reached has fewest edges"],
+      ["Cheapest route when travel costs differ", "UCS", "Accumulated cost g(n)", "Expand the smallest g; first goal expanded is optimal"],
+      ["Route with a guess of remaining distance", "A*", "g(n) + h(n)", "Expand the smallest f = g + h"],
+      ["Worst-case outcome against an opponent or environment", "Minimax", "Leaf utilities", "MAX of the MIN responses"],
+      ["Update belief that an obstacle exists after a sensor alarm", "Bayesian inference", "Prior, likelihood, evidence", "Posterior P(hypothesis | evidence)"],
+      ["Choose the best risky action", "Expected utility", "Outcome probabilities + utilities", "Largest Σ P·U"],
+      ["Predict safe or unsafe from labelled data", "Classification (supervised)", "Labelled training examples", "Threshold the predicted probability"],
+      ["Predict delivery time in minutes", "Regression (supervised)", "Labelled training examples", "Smallest predicted time among safe routes"],
+      ["Learn action values from rewards, no model", "Q-learning (RL)", "Reward r, next-state value, γ, α", "Highest Q(s, a); update with the TD target"]
+    ]
+  },
+  "examPlan": [
+    { "time": "0–5 min", "action": "Read the whole paper. Note the marks per section (20 / 10 / 35 / 15 / 20) and mark the calculation questions you know best." },
+    { "time": "5–22 min", "action": "Section I — Multiple choice. One answer each; do not leave blanks (no negative marking stated)." },
+    { "time": "22–30 min", "action": "Section II — True/False. Watch for 'always', 'guarantees', 'must' — those usually make the statement false." },
+    { "time": "30–66 min", "action": "Section III — Calculations. Write the formula, then the numbers, then the decision. UCS / A* / Minimax / Bayes + EU / logistic update." },
+    { "time": "66–80 min", "action": "Section IV — Python reading. Track variables line by line, write the exact printed values and explain why." },
+    { "time": "80–108 min", "action": "Section V — Integrated understanding. One sentence per method: what information it uses and how it decides." },
+    { "time": "108–120 min", "action": "Final check: arithmetic signs, units, every box filled, and the chosen route/node stated explicitly." }
+  ]
+}

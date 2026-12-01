@@ -1,0 +1,208 @@
+{
+  "file": "q-m12",
+  "items": [
+    {
+      "id": "m12-q01",
+      "module": "m12",
+      "topic": "If-priority in a rule function",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A rule function checks conditions in this fixed order: (1) if battery_low == 1 return 'charge'; (2) if person_ahead == 1 return 'wait'; (3) if obstacle_ahead == 1 return 'reroute'; otherwise return 'move'. The state is {'battery_low': 0, 'person_ahead': 1, 'obstacle_ahead': 1}. Which string is returned?",
+      "choices": [
+        { "id": "A", "text": "charge" },
+        { "id": "B", "text": "wait" },
+        { "id": "C", "text": "reroute" },
+        { "id": "D", "text": "move" }
+      ],
+      "answer": "B",
+      "source": "Paper C §IV.1 (rule-priority variant)",
+      "explanation": "battery_low is 0, so the first if is skipped. Both person_ahead and obstacle_ahead are 1, but person_ahead is checked first and its return statement ends the function, so the answer is wait."
+    },
+    {
+      "id": "m12-q02",
+      "module": "m12",
+      "topic": "min with key and a tie",
+      "type": "mcq",
+      "difficulty": 3,
+      "marks": 2,
+      "prompt": "The dictionary scores = {'north': 6.2, 'south': 6.2, 'east': 7.5} is used in `best = min(scores, key=scores.get)`. What is the value of best?",
+      "choices": [
+        { "id": "A", "text": "north" },
+        { "id": "B", "text": "south" },
+        { "id": "C", "text": "east" },
+        { "id": "D", "text": "6.2" }
+      ],
+      "answer": "A",
+      "source": "Paper C §IV.2 (tie variant)",
+      "explanation": "min with a key returns a dictionary key, not a score, and it keeps the first key it meets with the smallest score. north and south tie at 6.2, but north appears first in insertion order, so north is returned."
+    },
+    {
+      "id": "m12-q03",
+      "module": "m12",
+      "topic": "Float formatting with an f-string",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "What does `print(f\"{2 / 3:.2f}\")` output?",
+      "choices": [
+        { "id": "A", "text": "0.67" },
+        { "id": "B", "text": "0.66" },
+        { "id": "C", "text": "0.666667" },
+        { "id": "D", "text": "2/3" }
+      ],
+      "answer": "A",
+      "source": "Paper B §IV.2 (formatting variant)",
+      "explanation": "The :.2f format rounds to two decimal places, and 2/3 ≈ 0.66666 rounds up at the third decimal, giving 0.67. The format code controls the printed text, not the stored value."
+    },
+    {
+      "id": "m12-q04",
+      "module": "m12",
+      "topic": "min returns a key, not a value",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "`min(scores, key=scores.get)` returns the smallest value stored in the dictionary, not the key that has that value.",
+      "answer": false,
+      "source": "Paper C §IV.2 (concept variant)",
+      "explanation": "min iterates over the dictionary keys and compares them using scores.get, so the returned object is a key. To get the number itself you would need min(scores.values())."
+    },
+    {
+      "id": "m12-q05",
+      "module": "m12",
+      "topic": "Exam strategy: method marks",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "In the calculation questions, the marking scheme can award method marks when the reasoning is correct even if a later arithmetic slip changes the final number.",
+      "answer": true,
+      "source": "Paper B §6 marking guidance (strategy variant)",
+      "explanation": "Both papers state that method marks are awarded for correct reasoning and only a small penalty applies to a propagated arithmetic error. This is why every step should be shown, including the formula and substituted numbers."
+    },
+    {
+      "id": "m12-q06",
+      "module": "m12",
+      "topic": "Tracing a dict state machine",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Read the code and write exactly what it prints, one line per print statement.",
+      "code": "state = {\"obstacle_ahead\": 0, \"person_ahead\": 1, \"battery_low\": 0}\n\ndef action(s):\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    if s[\"person_ahead\"] == 1:\n        return \"wait\"\n    if s[\"obstacle_ahead\"] == 1:\n        return \"reroute\"\n    return \"move\"\n\nprint(action(state))\nstate[\"person_ahead\"] = 0\nstate[\"obstacle_ahead\"] = 1\nprint(action(state))",
+      "expected": ["wait", "reroute"],
+      "normalize": "trim",
+      "source": "Paper B §IV.1 (priority variant)",
+      "explanation": "First call: battery_low is 0, then person_ahead is 1, so the function returns wait. After the dictionary is edited, person_ahead is 0 and obstacle_ahead is 1, so the third branch returns reroute."
+    },
+    {
+      "id": "m12-q07",
+      "module": "m12",
+      "topic": "Tracing min over a score dictionary",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Read the code and write exactly what it prints, one line per print statement.",
+      "code": "nodes = {\"A\": (3, 4), \"B\": (5, 1), \"C\": (4, 3)}\nscores = {name: g + h for name, (g, h) in nodes.items()}\nbest = min(scores, key=scores.get)\nprint(scores)\nprint(best)",
+      "expected": ["{'A': 7, 'B': 6, 'C': 7}", "B"],
+      "normalize": "trim",
+      "source": "Paper C §IV.2 (A* ranking variant)",
+      "explanation": "The comprehension computes A: 3+4 = 7, B: 5+1 = 6, C: 4+3 = 7, and Python prints the dictionary in insertion order with braces and quotes. min returns the key with the smallest score, which is B (6), so the second line is B."
+    },
+    {
+      "id": "m12-q08",
+      "module": "m12",
+      "topic": "Float printing and formatting",
+      "type": "code-output",
+      "difficulty": 3,
+      "marks": 5,
+      "prompt": "Read the code and write exactly what it prints, one line per print statement.",
+      "code": "value = 0.1 + 0.2\nprint(value)\nprint(f\"{value:.1f}\")\nprint(round(value, 2))",
+      "expected": ["0.30000000000000004", "0.3", "0.3"],
+      "normalize": "trim",
+      "source": "Paper B §IV.2 (float-tracing variant)",
+      "explanation": "Binary floating point cannot store 0.1 and 0.2 exactly, so the raw sum prints 0.30000000000000004. The f-string with .1f and round(..., 2) both produce 0.3. The raw print line is usually the trap."
+    },
+    {
+      "id": "m12-q09",
+      "module": "m12",
+      "topic": "Tracing a Q-update program",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "Read the code. Compute the temporal-difference error target − Q_old for the original Q, and the two values the program prints.",
+      "code": "Q = 3.0\nr = 0.5\ngamma = 0.5\nnext_best = 2.0\nalpha = 0.1\ntarget = r + gamma * next_best\nQ = Q + alpha * (target - Q)\nprint(round(target, 2))\nprint(round(Q, 3))",
+      "fields": [
+        { "id": "f1", "label": "target = r + γ × next_best", "answer": 1.5, "tolerance": 0.01 },
+        { "id": "f2", "label": "temporal-difference error target − Q_old", "answer": -1.5, "tolerance": 0.01 },
+        { "id": "f3", "label": "final printed Q value", "answer": 2.85, "tolerance": 0.01 }
+      ],
+      "conclusion": {
+        "prompt": "Because the target is below the old Q, what does this update do?",
+        "choices": [
+          { "id": "A", "text": "It lowers Q by 10% of the gap" },
+          { "id": "B", "text": "It raises Q by 10% of the gap" },
+          { "id": "C", "text": "It sets Q exactly to the target" }
+        ],
+        "answer": "A"
+      },
+      "source": "Paper C §IV.3 (trace variant)",
+      "solution": [
+        "target = 0.5 + 0.5 × 2.0 = 1.5, printed as 1.5",
+        "TD error = 1.5 − 3.0 = −1.5",
+        "Q_new = 3.0 + 0.1 × (−1.5) = 3.0 − 0.15 = 2.85, printed as 2.85"
+      ],
+      "explanation": "The negative TD error means the old estimate was too optimistic, so the update moves Q down by α times the gap, not all the way to the target. The printed values are rounded but 1.5 and 2.85 are exact here."
+    },
+    {
+      "id": "m12-q10",
+      "module": "m12",
+      "topic": "Tracing a dict-counting loop",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "Read the code and give the three dictionary counts it produces.",
+      "code": "states = [\"move\", \"wait\", \"move\", \"charge\", \"move\", \"wait\"]\ncounts = {}\nfor s in states:\n    counts[s] = counts.get(s, 0) + 1\nprint(counts[\"move\"], counts[\"wait\"])",
+      "fields": [
+        { "id": "f1", "label": "count of 'move'", "answer": 3, "tolerance": 0.01 },
+        { "id": "f2", "label": "count of 'wait'", "answer": 2, "tolerance": 0.01 },
+        { "id": "f3", "label": "count of 'charge'", "answer": 1, "tolerance": 0.01 }
+      ],
+      "source": "Paper B §IV.1 (dict-count variant)",
+      "explanation": "counts.get(s, 0) returns 0 the first time a state appears and its current count afterwards, so each visit adds one. move appears three times, wait twice and charge once, and the print line would show '3 2'."
+    },
+    {
+      "id": "m12-q11",
+      "module": "m12",
+      "topic": "Exam strategy: time allocation",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 3,
+      "prompt": "The exam lasts 120 minutes and carries 100 marks. You decide to spend 10 minutes reading the paper first and to reserve 15 minutes at the end for checking. At a constant pace over the remaining time, compute the working time, the average minutes per mark, and the time an 8-mark calculation should take.",
+      "fields": [
+        { "id": "f1", "label": "working time in minutes", "answer": 95, "tolerance": 0.01 },
+        { "id": "f2", "label": "average minutes per mark", "answer": 0.95, "tolerance": 0.01 },
+        { "id": "f3", "label": "minutes for an 8-mark calculation", "answer": 7.6, "tolerance": 0.01 }
+      ],
+      "source": "Paper B §6 marking guidance (strategy variant)",
+      "explanation": "Working time is 120 − 10 − 15 = 95 minutes for 100 marks, so 0.95 minutes per mark and 8 × 0.95 = 7.6 minutes for an 8-mark question. The calculation question is worth more than an MCQ precisely because it needs several shown steps."
+    },
+    {
+      "id": "m12-q12",
+      "module": "m12",
+      "topic": "Exam strategy: tracing code by hand",
+      "type": "short",
+      "difficulty": 2,
+      "marks": 8,
+      "prompt": "Describe a reliable procedure for tracing a short Python program by hand in the exam, and name at least two output traps to double-check before writing your answer.",
+      "source": "Paper C §IV.2 and Paper B marking guidance (strategy variant)",
+      "explanation": "Hand tracing is a procedure, not memory: track each variable, follow only the branch taken, write one line per print, then check dictionary and float formatting. Naming concrete traps earns the second half of the marks.",
+      "rubric": [
+        "Writes down the value of each variable line by line in order",
+        "Follows only the branch that is actually taken, remembering that the first matching if/return wins",
+        "Writes one output line per print call and respects that several values in one print are space-separated",
+        "Checks dictionary print format (braces, quotes, insertion order) and float/rounding formatting",
+        "Re-reads the written output lines against the trace before finalising the answer"
+      ],
+      "modelAnswer": "Start by writing the variables in a margin table and updating them statement by statement, in the exact order the program runs. For each if, evaluate the condition and follow only the branch that is taken; because a return ends the function, the first matching condition wins and later branches are ignored. For loops, list each iteration separately so a count is incremented the right number of times. Every print statement produces exactly one line, and a print with several values separates them with spaces. Before finalising, check the two most common traps: dictionaries print with braces and quotes in insertion order, and floating-point values may print long forms such as 0.30000000000000004 while an f-string or round( ) shortens them. Finally, read your output lines in order against the trace and make sure the number of lines matches the number of print calls."
+    }
+  ]
+}

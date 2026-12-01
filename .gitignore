@@ -1,0 +1,16 @@
+﻿# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# local preview / QA harness
+.preview/
+
+# extracted source text (kept local, not published)
+source/
+
+# internal build notes
+SPEC.md
+
+# personal course work (not part of the study site)
+week*/

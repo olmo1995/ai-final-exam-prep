@@ -1,0 +1,289 @@
+{
+  "id": "m12",
+  "number": 12,
+  "title": "Python Code Tracing & Exam Strategy",
+  "shortTitle": "Code & Strategy",
+  "summary": "Trace Python output without a computer using a state table, first-match if rules and min with key, then turn 120 minutes into 100 marks with a fixed time plan.",
+  "examCoverage": ["Paper B §IV.1", "Paper B §IV.2", "Paper B §IV.3", "Paper C §IV.1", "Paper C §IV.2", "Paper C §IV.3", "Paper B §V", "Paper C §V"],
+  "learningGoals": [
+    "Trace short Python programs line by line and state the exact printed output.",
+    "Apply the first-match rule to if-chains and explain why line order decides the result.",
+    "Evaluate dictionary comprehensions and min with a key function.",
+    "Format floating-point output exactly as Python prints it.",
+    "Follow a 120-minute time plan that matches the paper's marks."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "What the code-reading questions look like",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Both papers end the written sections with three Python-reading questions worth 5 marks each: rule-based agent, probabilistic evaluation, one Q-learning update (or A* ranking in Paper C). You do not run code; you read it and report what print writes."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A dictionary holding the robot's state and a function with an if-chain (rule priority).",
+            "A function using the global probability and a nested utility dictionary (expected utility).",
+            "A dict comprehension plus min with a key function (A* ranking).",
+            "Three arithmetic lines that update Q (Q-learning).",
+            "Each answer: the printed line (or lines) in order, plus a one-sentence reason."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Mark pattern",
+          "text": "5 marks per code question: usually 2 for the first printed result, 2 for the second, 1 for the explanation. Exact output earns the marks; a correct idea with wrong output can still earn the explanation mark."
+        },
+        {
+          "type": "p",
+          "text": "Answer format: copy the output exactly, one line per print statement, in order. Strings print without quotes (move, charge), numbers print with a decimal point (6.0), and print(a, b) puts a space between a and b on one line."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The six-step tracing method",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "The repeatable method",
+          "items": [
+            "Copy the initial state: write the dictionary values (and any global constants such as p_rain or gamma) in a corner of the answer space.",
+            "Trace top to bottom, one line at a time; after each assignment write the new value in a table.",
+            "At a function call, note the argument value, jump into the function, and stop the moment a return executes.",
+            "For each if in an if-chain, evaluate conditions in source order; the first true branch wins, so later branches are never reached.",
+            "For a dict comprehension, evaluate the expression for every key in insertion order, then apply the key function (e.g. min over scores).",
+            "Format the print values exactly: comma-separated arguments become one line with spaces; floats keep .0; query dicts print in insertion order."
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Line / step", "State", "What happens", "Printed?"],
+          "rows": [
+            ["state = {...}", "battery_low = 0, person_ahead = 0", "initialise dictionary", "no"],
+            ["print(action(state))", "unchanged", "call 1: both conditions false, return move", "move"],
+            ["state[\"battery_low\"] = 1", "battery_low = 1", "mutation after the first call", "no"],
+            ["print(action(state))", "battery_low = 1", "call 2: first if true, return charge", "charge"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Write the table",
+          "text": "A state table turns tracing into bookkeeping. Doing it in your head is where the second print output goes wrong, because the mutation line between the two calls is easy to miss."
+        },
+        {
+          "type": "p",
+          "text": "The two-call pattern is universal in these questions: call, mutate the dictionary, call again. The second call sees the mutated state unless the program reassigns a new dictionary. Check the exact mutation line and which keys it changes."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Rule-based agents: if priority",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "code": "state = {\"battery_low\": 0, \"person_ahead\": 0}\n\ndef action(s):\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    if s[\"person_ahead\"] == 1:\n        return \"wait\"\n    return \"move\"\n\nprint(action(state))\nstate[\"battery_low\"] = 1\nprint(action(state))",
+          "caption": "Paper B §IV.1: battery is checked before person"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "code": "state = {\"battery_low\": 1, \"person_ahead\": 1}\n\ndef choose(s):\n    if s[\"person_ahead\"] == 1:\n        return \"stop\"\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    return \"move\"\n\nprint(choose(state))\nstate[\"person_ahead\"] = 0\nprint(choose(state))",
+          "caption": "Paper C §IV.1: person is checked before battery"
+        },
+        {
+          "type": "example",
+          "title": "Worked example: trace both rule agents",
+          "body": "Paper B: initial battery_low = 0 and person_ahead = 0, so both ifs are false and the function returns move. After battery_low = 1, the first if is true and the function returns charge: printed output is move then charge. Paper C: initially both flags are 1, but person_ahead is tested first, so stop is returned; after person_ahead = 0 the first if is false and battery_low = 1 returns charge: printed output is stop then charge."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: priority is line order",
+          "text": "Do not decide priority from what seems more important (a person usually beats a battery). The examined rule is first match in source order. Paper B checks battery first; Paper C checks person first. Never reorder the ifs when tracing."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Dictionaries, comprehensions and min with key",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "code": "nodes = {\"A\": (2, 5), \"B\": (4, 2), \"C\": (3, 4)}\nscores = {name: g + h for name, (g, h) in nodes.items()}\nbest = min(scores, key=scores.get)\nprint(scores)\nprint(best)",
+          "caption": "Paper C §IV.2: rank A* candidates"
+        },
+        {
+          "type": "table",
+          "head": ["name", "(g, h)", "score = g + h"],
+          "rows": [
+            ["A", "(2, 5)", "7"],
+            ["B", "(4, 2)", "6"],
+            ["C", "(3, 4)", "7"]
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Trace the comprehension and min",
+          "items": [
+            "nodes has insertion order A, B, C and each value is a tuple (g, h).",
+            "The comprehension unpacks each tuple: name, (g, h) in nodes.items().",
+            "Compute g + h for each: A 7, B 6, C 7; scores is a new dictionary with the same order.",
+            "min(scores) would compare keys as strings; min(scores, key=scores.get) compares the scores.",
+            "The smallest score is 6 for B, so best is B."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: exact printed output",
+          "body": "print(scores) prints the dictionary with single quotes and insertion order: {'A': 7, 'B': 6, 'C': 7}. print(best) prints B. Explanation: B has the smallest f = g + h = 6, and A* expands the frontier node with the smallest f, so B has the highest priority."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: min without key",
+          "text": "min(scores) returns the smallest KEY ('A'), not the key with the smallest score. With key=scores.get the comparison uses score values, so the answer is B. Also note the dict output keeps insertion order A, B, C, not sorted order."
+        },
+        {
+          "type": "p",
+          "text": "If two scores tie for the minimum, min returns the first one in iteration order. Here B is unique (6), but if A and C had tied at 7, the earlier key would print. Ties are rare in the paper but the rule is worth knowing."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Function calls: EU and Q-learning code",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "code": "p_rain = 0.6\nutility = {\n    \"outdoor\": {\"rain\": 3, \"sunny\": 10},\n    \"corridor\": {\"rain\": 8, \"sunny\": 6}\n}\n\ndef EU(a):\n    return p_rain * utility[a][\"rain\"] + (1 - p_rain) * utility[a][\"sunny\"]\n\nprint(EU(\"outdoor\"), EU(\"corridor\"))",
+          "caption": "Paper B §IV.2: expected utility of two routes"
+        },
+        {
+          "type": "example",
+          "title": "Worked example: EU output",
+          "body": "p_rain is global and equals 0.6. EU(\"outdoor\") = 0.6 × 3 + 0.4 × 10 = 1.8 + 4.0 = 5.8. EU(\"corridor\") = 0.6 × 8 + 0.4 × 6 = 4.8 + 2.4 = 7.2. The two arguments of print are separated by a comma, so the single printed line is 5.8 7.2. The corridor has the higher EU, so it is the better route."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "code": "Q = 3.0\nr = 0.0\ngamma = 0.8\nnext_best = 5.0\nalpha = 0.5\n\ntarget = r + gamma * next_best\nQ = Q + alpha * (target - Q)\nprint(target, Q)",
+          "caption": "Paper C §IV.3: one Q-learning update"
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Q-learning output",
+          "body": "target = 0.0 + 0.8 × 5.0 = 4.0. Then Q = 3.0 + 0.5 × (4.0 − 3.0) = 3.0 + 0.5 = 3.5. print(target, Q) prints 4.0 3.5 on one line. Paper B's version (Q = 1.5, r = 2.0, alpha = 0.25) gives target = 2.0 + 0.8 × 5.0 = 6.0 and Q = 1.5 + 0.25 × (6.0 − 1.5) = 2.625, printed as 6.0 2.625."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "Program", "Exact printed output"],
+          "rows": [
+            ["B", "rule agent", "move then charge (two lines)"],
+            ["B", "EU functions", "5.8 7.2"],
+            ["B", "Q update", "6.0 2.625"],
+            ["C", "rule agent", "stop then charge (two lines)"],
+            ["C", "A* ranking", "{'A': 7, 'B': 6, 'C': 7} then B"],
+            ["C", "Q update", "4.0 3.5"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: Python formatting",
+          "text": "Floats print with a decimal point, so the target is 6.0 or 4.0, not 6 or 4. Arguments separated by commas are one line with one space, not two lines. Strings print without quotes, but dict keys print with single quotes."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "The 120-minute exam plan",
+      "blocks": [
+        {
+          "type": "table",
+          "head": ["Section", "Marks", "Questions", "Target time"],
+          "rows": [
+            ["I Multiple choice", "20", "10 × 2", "16–18 min"],
+            ["II True / False", "10", "5 × 2", "5–6 min"],
+            ["III Calculations", "35", "5 questions", "35–40 min"],
+            ["IV Python reading", "15", "3 × 5", "12–15 min"],
+            ["V Integrated", "20", "2 × 10", "20–25 min"],
+            ["Review and checks", "—", "—", "5–8 min"]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "minutes per mark = 120 ÷ 100 = 1.2",
+          "note": "A 2-mark MCQ should take about 2–3 minutes; a 10-mark integrated question about 12 minutes."
+        },
+        {
+          "type": "list",
+          "items": [
+            "First pass: answer everything you know immediately; mark hard items and return after the first sweep.",
+            "Calculations: write the formula line, the substitution line, then the result. Method marks survive arithmetic slips.",
+            "Code reading: write the state table, then the exact output lines; add the one-sentence reason for the final mark.",
+            "Integrated questions: number the parts (i)–(vi); for each method give the information used and the decision criterion in one sentence.",
+            "Last 5 minutes: check that every blank has at least a formula, that outputs keep .0, and that MCQ letters are transferred correctly."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Never leave a calculated blank",
+          "text": "The marking guidance awards method marks for correct reasoning even after a small arithmetic error. A blank earns zero; the formula, the total-probability line or the EU products usually earn something."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "If time runs short",
+          "text": "Do the 20-mark MCQ section first (fast marks), then Section III calculations (many method marks), then the code questions (self-contained), and only then the long integrated answers. Never let one 2-mark MCQ consume more than 2–3 minutes."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "trace table", "definition": "A table listing each executed line together with the current variable values, used to read a program without running it."},
+    {"term": "first-match if-chain", "definition": "A sequence of if statements where the first true branch executes and returns; later branches are skipped."},
+    {"term": "dict comprehension", "definition": "A one-line expression {key: value for item in collection} that builds a new dictionary from an existing one."},
+    {"term": "key function", "definition": "The optional key= argument of min/max that maps each candidate to the value used for comparison (e.g. key=scores.get)."},
+    {"term": "insertion order", "definition": "The order in which keys were added to a dictionary; Python prints dictionaries in that order."},
+    {"term": "exact output", "definition": "The characters a print statement actually writes: strings without quotes, floats with a decimal point, arguments joined by one space."},
+    {"term": "time budget", "definition": "The planned minutes per section, based on 120 minutes for 100 marks, leaving a review buffer."}
+  ],
+  "formulas": [
+    {"name": "Time budget", "text": "minutes per mark = 120 ÷ 100 = 1.2", "when": "Planning how long to spend on each section and on each 10-mark question."},
+    {"name": "EU output template", "text": "EU(a) = p × U(outcome 1) + (1 − p) × U(outcome 2)", "when": "Tracing the probabilistic-evaluation code in Paper B §IV.2."},
+    {"name": "Q update output template", "text": "target = r + γ × next_best; Q ← Q + α × (target − Q)", "when": "Tracing the Q-learning code in both papers §IV.3."}
+  ],
+  "examTips": [
+    "Always write the state table before evaluating the first print; the mutation line between calls is the trap.",
+    "Read if-conditions in source order: the first true branch returns and the rest never run.",
+    "For min with key, compare the mapped values, not the dictionary keys.",
+    "Write the output exactly: keep .0, one space between comma-separated arguments, dict keys in single quotes.",
+    "Spend about 1.2 minutes per mark; never let a 2-mark MCQ take more than 3 minutes."
+  ],
+  "commonTraps": [
+    "Reordering if branches by apparent importance instead of source-line order.",
+    "Calling min(scores) without key and printing the alphabetically smallest key.",
+    "Dropping the decimals from printed floats (writing 6 instead of 6.0).",
+    "Tracing the second function call with the original state instead of the state after the mutation line."
+  ],
+  "checklist": [
+    "I can trace the Paper B rule agent and write move then charge.",
+    "I can trace the Paper C rule agent and write stop then charge.",
+    "I can evaluate the A* ranking dict and print {'A': 7, 'B': 6, 'C': 7} then B.",
+    "I can trace the EU code and write 5.8 7.2.",
+    "I can trace both Q updates and write 6.0 2.625 and 4.0 3.5.",
+    "I can explain first-match priority and min with key in one sentence each.",
+    "I can follow the 120-minute section plan and reserve review time.",
+    "I can format floats, strings and comma-separated print output exactly."
+  ]
+}

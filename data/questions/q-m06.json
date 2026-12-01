@@ -1,0 +1,247 @@
+{
+  "file": "q-m06",
+  "items": [
+    {
+      "id": "m06-q01",
+      "module": "m06",
+      "topic": "Rule condition",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "In the rule 'IF battery_low THEN go_to_charging_station', 'battery_low' is the:",
+      "source": "Paper B §I.6 (variant)",
+      "explanation": "The IF part is the condition (precondition) that must match known facts before the rule can fire; 'go_to_charging_station' is the conclusion or action.",
+      "choices": [
+        {"id": "A", "text": "Effect of the action"},
+        {"id": "B", "text": "Condition or precondition"},
+        {"id": "C", "text": "Learning rate"},
+        {"id": "D", "text": "Path heuristic"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m06-q02",
+      "module": "m06",
+      "topic": "Action effect",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "The planning action 'pick up package' changes the robot from 'not carrying a package' to 'carrying a package'. This change is the action's:",
+      "source": "Paper B §I.7 (variant)",
+      "explanation": "The change to the world state caused by applying the action is its effect. The requirement that the robot must be next to the package would be a precondition.",
+      "choices": [
+        {"id": "A", "text": "Precondition"},
+        {"id": "B", "text": "Name"},
+        {"id": "C", "text": "Effect"},
+        {"id": "D", "text": "Sensor noise"}
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "m06-q03",
+      "module": "m06",
+      "topic": "Forward chaining",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Given the fact 'obstacle_near' and the rule 'IF obstacle_near THEN stop', inferring 'stop' is an example of:",
+      "source": "Paper C §I.7 (variant)",
+      "explanation": "Deriving new facts by repeatedly matching rules against known facts is forward chaining. It is not gradient descent, sampling or regression.",
+      "choices": [
+        {"id": "A", "text": "Forward chaining"},
+        {"id": "B", "text": "Gradient descent"},
+        {"id": "C", "text": "Bayesian sampling"},
+        {"id": "D", "text": "Time regression"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m06-q04",
+      "module": "m06",
+      "topic": "Rule priority",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Two rules' conditions are both matched by the current facts. In a rule-based agent, what decides which one fires first?",
+      "source": "Original practice — rule engines",
+      "explanation": "Conflict resolution uses the rule priority order, so the highest-priority matching rule fires first. This is why the order of if statements in rule-based code matters so much.",
+      "choices": [
+        {"id": "A", "text": "The rule with the higher priority (earlier in the priority order)"},
+        {"id": "B", "text": "The rule with the longest text"},
+        {"id": "C", "text": "The rule with the largest number of conditions, always"},
+        {"id": "D", "text": "The rule that was written most recently"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m06-q05",
+      "module": "m06",
+      "topic": "Preconditions of planning actions",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A planning action may be applied even when its preconditions are false, as long as the goal is reachable.",
+      "source": "Original practice — planning mechanics",
+      "explanation": "False. An action is only applicable when all of its preconditions hold in the current state; otherwise the planner must use another action first.",
+      "answer": false
+    },
+    {
+      "id": "m06-q06",
+      "module": "m06",
+      "topic": "Forward chaining direction",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Forward chaining starts from the known facts and repeatedly applies matching rules to derive new facts.",
+      "source": "Original practice — forward chaining",
+      "explanation": "True. It runs data-driven, from facts towards conclusions; starting from the goal and looking for supporting facts would be backward chaining.",
+      "answer": true
+    },
+    {
+      "id": "m06-q07",
+      "module": "m06",
+      "topic": "Forward chaining round trace",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 7,
+      "prompt": "The rule-based robot starts with the facts {battery_low, person_ahead, obstacle_near, at_station}. The rules are:\nR1: IF battery_low THEN go_charge.\nR2: IF person_ahead THEN slow_down.\nR3: IF slow_down AND obstacle_near THEN stop.\nR4: IF go_charge AND at_station THEN dock.\nForward chaining works in rounds: in each round it fires every rule whose condition matches the current facts and whose conclusion is not already known, then repeats with the new facts until no rule adds anything new. A rule that would only re-derive an already known fact does not fire again.\n(a) How many new facts are derived in round 1?\n(b) How many rules fire in round 2?\n(c) How many facts are known in total after the algorithm stops?\n(d) How many rounds add at least one new fact?\nThen decide which action the agent selects first if the rules are used as an action policy with priority R1 > R2 > R3 > R4.",
+      "source": "Original practice — forward chaining trace (new rule set)",
+      "explanation": "Round 1 fires R1 and R2, giving go_charge and slow_down. Round 2 fires R3 and R4, giving stop and dock, so the fact base grows from 4 to 8 facts. Round 3 adds nothing, so there are exactly two productive rounds and four rule firings in total; R1 and R2 do not fire again because their conclusions are already known.",
+      "fields": [
+        {"id": "f1", "label": "New facts derived in round 1", "answer": 2, "tolerance": 0.1},
+        {"id": "f2", "label": "Rules that fire in round 2", "answer": 2, "tolerance": 0.1},
+        {"id": "f3", "label": "Total facts known after the algorithm stops", "answer": 8, "tolerance": 0.1},
+        {"id": "f4", "label": "Rounds that add at least one new fact", "answer": 2, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "If the rules are used as an action policy with priority R1 > R2 > R3 > R4, which action is selected first?",
+        "choices": [
+          {"id": "A", "text": "go_charge (R1 fires first)"},
+          {"id": "B", "text": "slow_down (R2 fires first)"},
+          {"id": "C", "text": "stop (R3 fires first)"},
+          {"id": "D", "text": "dock (R4 fires first)"}
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "Round 1: R1 fires from battery_low and R2 fires from person_ahead; 2 new facts (go_charge, slow_down).",
+        "Round 2: R3 fires from slow_down AND obstacle_near, and R4 fires from go_charge AND at_station; 2 new facts (stop, dock).",
+        "Round 3 adds nothing, so total facts = 4 + 2 + 2 = 8 and 2 productive rounds.",
+        "With priority R1 first, go_charge is selected before any other matching rule."
+      ]
+    },
+    {
+      "id": "m06-q08",
+      "module": "m06",
+      "topic": "Plan feasibility: battery budget",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A delivery plan has these actions and battery costs: move to shelf 5%, pick up package 2%, move to customer 7%, deliver package 3%. The robot starts with 40% battery, and the safety rule requires at least 10% battery remaining after the plan.\n(a) Total battery used by the plan, in percent.\n(b) Battery remaining after the plan, in percent.\n(c) Safety margin above the 10% minimum, in percent.\nThen decide whether the planner may execute the plan.",
+      "source": "Original practice — planning with resource constraints (new data)",
+      "explanation": "The plan needs 17% and leaves 23%, which is 13 percentage points above the 10% safety minimum, so it is executable. This is the sort of constraint a planner must check in addition to the goal.",
+      "fields": [
+        {"id": "f1", "label": "Total battery used by the plan (%)", "answer": 17, "tolerance": 0.1},
+        {"id": "f2", "label": "Battery remaining after the plan (%)", "answer": 23, "tolerance": 0.1},
+        {"id": "f3", "label": "Safety margin above the 10% minimum (%)", "answer": 13, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "May the robot execute this plan under the safety rule?",
+        "choices": [
+          {"id": "A", "text": "Yes: the remaining battery is above the 10% minimum"},
+          {"id": "B", "text": "No: the plan uses more than 10% battery"},
+          {"id": "C", "text": "No: the robot must finish with exactly 10%"}
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "Usage = 5 + 2 + 7 + 3 = 17%.",
+        "Remaining = 40 − 17 = 23%.",
+        "Margin = 23 − 10 = 13 percentage points, so the plan is allowed."
+      ]
+    },
+    {
+      "id": "m06-q09",
+      "module": "m06",
+      "topic": "Planning action counts",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A planner has four actions for delivering one package:\n- move_to_shelf: preconditions {at_depot}; effects: add at_shelf, delete at_depot.\n- pick_package: preconditions {at_shelf, not carrying}; effects: add carrying.\n- move_to_customer: preconditions {at_shelf, carrying}; effects: add at_customer, delete at_shelf.\n- deliver: preconditions {at_customer, carrying}; effects: add delivered, delete carrying.\nThe initial state is {at_depot, not carrying} and the goal is {at_customer, delivered, not carrying}.\n(a) How many actions are in the shortest valid plan?\n(b) How many preconditions in total are listed across the four actions?\n(c) How many delete effects in total are listed across the four actions?\nThen say which action requires at_shelf together with carrying.",
+      "source": "Original practice — planning preconditions and effects (new data)",
+      "explanation": "The plan is move_to_shelf, pick_package, move_to_customer, deliver, so it has four actions. Preconditions total 1 + 2 + 2 + 2 = 7, delete effects total 1 + 0 + 1 + 1 = 3, and move_to_customer is the action needing at_shelf and carrying at the same time.",
+      "fields": [
+        {"id": "f1", "label": "Actions in the shortest valid plan", "answer": 4, "tolerance": 0.1},
+        {"id": "f2", "label": "Total preconditions listed across the actions", "answer": 7, "tolerance": 0.1},
+        {"id": "f3", "label": "Total delete effects listed across the actions", "answer": 3, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which action requires at_shelf together with carrying?",
+        "choices": [
+          {"id": "A", "text": "move_to_shelf"},
+          {"id": "B", "text": "pick_package"},
+          {"id": "C", "text": "move_to_customer"},
+          {"id": "D", "text": "deliver"}
+        ],
+        "answer": "C"
+      },
+      "solution": [
+        "Plan: move_to_shelf → pick_package → move_to_customer → deliver = 4 actions.",
+        "Preconditions: 1 + 2 + 2 + 2 = 7.",
+        "Delete effects: 1 + 0 + 1 + 1 = 3.",
+        "move_to_customer is the action whose preconditions are at_shelf and carrying."
+      ]
+    },
+    {
+      "id": "m06-q10",
+      "module": "m06",
+      "topic": "Rule-based code output",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Trace the rule-based code and write the three printed lines in order.",
+      "source": "Original practice — Paper B §IV.1 style (new code)",
+      "explanation": "Rule order gives the priority: obstacle_near is checked first, then person_ahead, then battery_low. After the two state edits the matching rule changes, so the printed lines are stop, wait and move.",
+      "code": "state = {'obstacle_near': 1, 'person_ahead': 1, 'battery_low': 0}\n\ndef action(s):\n    if s['obstacle_near'] == 1:\n        return 'stop'\n    if s['person_ahead'] == 1:\n        return 'wait'\n    if s['battery_low'] == 1:\n        return 'charge'\n    return 'move'\n\nprint(action(state))\nstate['obstacle_near'] = 0\nprint(action(state))\nstate['person_ahead'] = 0\nprint(action(state))",
+      "expected": ["stop", "wait", "move"],
+      "normalize": "trim"
+    },
+    {
+      "id": "m06-q11",
+      "module": "m06",
+      "topic": "Ordering the planning loop",
+      "type": "order",
+      "difficulty": 2,
+      "marks": 4,
+      "prompt": "Put the planning loop in the correct order.",
+      "source": "Original practice — planning mechanics",
+      "explanation": "A planner checks applicability before choosing an action, applies its add and delete effects to get the next state, and repeats until the goal is satisfied.",
+      "items": [
+        "Read the current state from perception",
+        "Find the actions whose preconditions are all satisfied in that state",
+        "Choose one applicable action that moves toward the goal",
+        "Apply its add and delete effects to produce the new state",
+        "Check whether the goal is satisfied; if not, repeat"
+      ]
+    },
+    {
+      "id": "m06-q12",
+      "module": "m06",
+      "topic": "Integrated: rules, chaining and planning",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "Explain how a rule-based agent works using IF-THEN rules and forward chaining, and explain how a planning action is described by its preconditions and effects. Then state one reason why a rule-based agent and a planner give different kinds of behaviour for the delivery robot.",
+      "source": "Original practice — Paper B §V.1 style (rules and planning)",
+      "explanation": "A strong answer separates reacting to the current facts (rules, forward chaining, priority) from searching a sequence of actions towards a goal (preconditions and effects). It should also note that rules encode a fixed policy while a planner looks ahead.",
+      "rubric": [
+        "Rules are IF condition THEN conclusion or action pairs matched against known facts",
+        "Forward chaining starts from facts and repeatedly fires matching rules, adding derived facts until nothing new appears",
+        "Rule priority resolves conflicts when several rules match",
+        "An action has preconditions that must hold before it can be applied and add/delete effects that change the state",
+        "Explains the difference: rules react to the current facts without look-ahead, while a planner searches a sequence of actions to reach a goal"
+      ],
+      "modelAnswer": "A rule-based agent stores IF-THEN rules and matches their conditions against the facts it currently knows, such as battery_low or person_ahead. Forward chaining starts from those facts, fires every matching rule, adds the conclusions to the fact base, and repeats until a round adds nothing new; when two rules match, the rule priority order decides which action wins. A planning action is described by its preconditions and effects: the preconditions must all hold in the current state before the action can be applied, and the effects list what the action adds and deletes, for example adding at_customer and deleting at_shelf. The difference in behaviour is that rules react to the present facts without looking ahead, while a planner searches forward through action sequences to reach a stated goal, which is why a planner can find multi-step solutions to new problems that no rule explicitly encodes."
+    }
+  ]
+}

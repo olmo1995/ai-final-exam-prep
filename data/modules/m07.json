@@ -1,0 +1,241 @@
+{
+  "id": "m07",
+  "number": 7,
+  "title": "Bayesian Inference & Bayes' Rule",
+  "shortTitle": "Bayes' Rule",
+  "summary": "Update a robot's belief when a sensor fires: build the evidence with total probability, then flip the likelihood P(evidence | state) into the posterior P(state | evidence) with Bayes' rule.",
+  "examCoverage": ["Paper B §I.8", "Paper C §I.8", "Paper B §III.4", "Paper C §III.4", "Paper B §V.1 (iv)", "Paper C §V.1 (iv)"],
+  "learningGoals": [
+    "Explain why a sensor reading is evidence, not proof, for a delivery robot.",
+    "Compute the marginal probability of an observation with the total-probability rule.",
+    "Apply Bayes' rule to turn a likelihood into a posterior probability.",
+    "Name the prior, likelihood, evidence and posterior in an exam word problem.",
+    "Explain what Bayesian inference does not do: it neither finds nor verifies routes."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Beliefs, not facts",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The robot never sees the world directly; it sees sensor readings. A wet-road sensor or an obstacle alarm is evidence with error, not proof. Bayesian inference turns an observation into an updated probability of the hidden state."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Hidden state (hypothesis): rain or no rain; obstacle or no obstacle; road blocked or clear.",
+            "Evidence (observation): wet road or dry road; alarm or no alarm.",
+            "The paper gives the prior P(state) and the sensor model P(evidence | state).",
+            "The exam asks for P(state | evidence): the posterior the robot should believe after the reading."
+          ]
+        },
+        {
+          "type": "keyval",
+          "title": "The four probabilities",
+          "items": [
+            {"k": "prior P(H)", "v": "belief in the hypothesis before the evidence is seen"},
+            {"k": "likelihood P(E | H)", "v": "chance the sensor reports E when H is true; given in the question"},
+            {"k": "evidence P(E)", "v": "total chance of the observation over all states; the normaliser"},
+            {"k": "posterior P(H | E)", "v": "updated belief after E; this is the answer the exam wants"}
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Conditional probability restricts the sample space: P(A | B) = P(A and B) / P(B) when P(B) > 0. Bayes' rule is this one definition written in two orders, rearranged to solve for the flipped conditional."
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Exam fact",
+          "text": "In Paper B the obstacle alarm 'indicating that an obstacle may be ahead' is evidence; Bayesian inference directly updates P(obstacle). It does not train network weights, plan a shortest route or calculate velocity."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "Total probability: get the denominator first",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The question never gives P(E) directly. It gives one likelihood per possible state, so weight each likelihood by its prior and add — that is the law of total probability."
+        },
+        {
+          "type": "formula",
+          "text": "P(E) = P(E | H)·P(H) + P(E | not H)·P(not H)",
+          "note": "The complement prior is P(not H) = 1 − P(H); use it for the second term."
+        },
+        {
+          "type": "steps",
+          "title": "Compute P(evidence) in four steps",
+          "items": [
+            "List the hypotheses (rain / no rain).",
+            "Copy the two likelihoods from the question.",
+            "Multiply each likelihood by its own prior.",
+            "Add the two products: the sum is P(E), the denominator of Bayes' rule."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: the evidence",
+          "body": "Paper B §III.4: P(rain) = 0.30, P(wet | rain) = 0.70, P(wet | no rain) = 0.20. P(wet) = 0.70 × 0.30 + 0.20 × 0.70 = 0.21 + 0.14 = 0.35. The 0.70 in the second term is P(no rain) = 1 − 0.30; forgetting it is the most common lost mark."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: only the rain branch",
+          "text": "Answering P(wet) = 0.21 uses one world only. The evidence must be summed over both worlds, so the no-rain branch always contributes too. Check that the two branch products add to the value you put in the denominator."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Layout that earns marks",
+          "text": "Write P(wet) = 0.70 × 0.30 + 0.20 × 0.70, then = 0.21 + 0.14 = 0.35 on separate lines. The 0.21 stays visible as the Bayes numerator, and the examiner can follow the method even if the final addition slips."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Bayes' rule: from likelihood to posterior",
+      "blocks": [
+        {
+          "type": "formula",
+          "text": "P(H | E) = P(E | H)·P(H) / P(E)",
+          "note": "Numerator = likelihood × prior. Denominator = total probability of the evidence."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "numerator", "v": "the part of the evidence rate explained by hypothesis H"},
+            {"k": "denominator", "v": "P(E); makes the posteriors of all states sum to 1"},
+            {"k": "shortcut", "v": "posterior is proportional to likelihood × prior"},
+            {"k": "flip", "v": "Bayes' rule swaps the two conditionals: P(E | H) becomes P(H | E)"}
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "A Bayes question in four lines",
+          "items": [
+            "Write P(H | E) = P(E | H)·P(H) / P(E).",
+            "Compute P(E) with the total-probability rule.",
+            "Substitute numerator and denominator, then simplify or divide.",
+            "Check with the complement: P(not H | E) = 1 − P(H | E)."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Worked example: Paper B posterior",
+          "body": "P(rain | wet) = (0.70 × 0.30) / 0.35 = 0.21 / 0.35 = 0.60. Complement: P(no rain | wet) = 1 − 0.60 = 0.40. Interpretation: the wet-road reading raises P(rain) from the prior 0.30 to the posterior 0.60, so rain is now more likely than not, but a 40% chance of no rain remains."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Marking pattern",
+          "text": "A 4-mark Bayes part wants the total-probability line, the quotient, and the decimal. Write 0.21 / 0.35 before 0.60: method marks survive an arithmetic slip, and Paper C accepts exact forms such as 2/3."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Paper C version: same recipe, different numbers",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Worked example: Paper C posterior",
+          "body": "Paper C §III.4: P(rain) = 0.40, P(wet | rain) = 0.75, P(wet | no rain) = 0.25. P(wet) = 0.75 × 0.40 + 0.25 × 0.60 = 0.30 + 0.15 = 0.45. P(rain | wet) = 0.30 / 0.45 = 2/3 ≈ 0.667. Check: P(no rain | wet) = 0.15 / 0.45 = 1/3 ≈ 0.333, and 2/3 + 1/3 = 1."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "P(wet road)", "P(rain | wet road)", "Used next for"],
+          "rows": [
+            ["B", "0.35", "0.21 / 0.35 = 0.60", "EU with p = 0.60"],
+            ["C", "0.45", "0.30 / 0.45 = 2/3 ≈ 0.667", "EU with p = 2/3"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Keep the exact fraction",
+          "text": "Both papers combine Bayes and expected utility in one 8-mark question (4 + 4). Solve the posterior exactly first, then substitute it into the expected-utility lines, and round only at the end."
+        },
+        {
+          "type": "p",
+          "text": "Reading the answer back is worth a mark: say in words what changed. 'The wet reading increases P(rain) from 0.40 to about 0.67' is the interpretation the key expects."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "What Bayesian inference can and cannot do",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bayesian inference updates probabilities. That is its whole output, and knowing this boundary is worth marks in the integrated question (Paper C §V.1 asks exactly why Bayesian inference alone does not find a collision-free route)."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Can: update P(obstacle), P(rain) or P(road blocked) after a sensor reading.",
+            "Can: supply the posterior to an expected-utility comparison (module m08).",
+            "Cannot: find the shortest path — that is UCS or A* search (modules m03, m04).",
+            "Cannot: guarantee a collision-free route — the planner and safety constraints must still run."
+          ]
+        },
+        {
+          "type": "table",
+          "head": ["Question asks", "Bayes gives", "Still needed"],
+          "rows": [
+            ["What is P(state | evidence)?", "the posterior probability", "nothing more"],
+            ["Which route should be taken?", "no route at all", "UCS / A* plus expected utility"],
+            ["Is the route safe to execute?", "a belief about the state", "rules, planner, constraint checks"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: likelihood is not posterior",
+          "text": "Writing P(wet | rain) = 0.70 as the answer to P(rain | wet) is wrong. The two conditionals are equal only in special symmetric cases. The exam answer must be the flipped conditional computed by Bayes' rule."
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "One-sentence integrated answer",
+          "text": "Bayesian inference updates the robot's probability of a hidden state from evidence, but it does not search for a route or check collision constraints; those still require planning and search methods."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "conditional probability P(A | B)", "definition": "The probability of A given that B is known to be true; P(A | B) = P(A and B) / P(B) for P(B) > 0."},
+    {"term": "prior probability P(H)", "definition": "The probability of a hypothesis before the new evidence is observed."},
+    {"term": "likelihood P(E | H)", "definition": "The probability of observing evidence E when hypothesis H is true, supplied by the sensor model."},
+    {"term": "evidence P(E)", "definition": "The total probability of the observation over all hypotheses, computed with the total-probability rule; it normalises the posterior."},
+    {"term": "posterior probability P(H | E)", "definition": "The updated probability of hypothesis H after observing evidence E; the output of Bayesian inference."},
+    {"term": "Bayesian inference", "definition": "Updating a probability distribution over hidden states using Bayes' rule and a new observation."}
+  ],
+  "formulas": [
+    {"name": "Bayes' rule", "text": "P(H | E) = P(E | H)·P(H) / P(E)", "when": "Use when the question gives priors and likelihoods and asks for the flipped conditional."},
+    {"name": "Total probability", "text": "P(E) = P(E | H)·P(H) + P(E | not H)·P(not H)", "when": "Use first, to build the denominator of Bayes' rule."},
+    {"name": "Complement", "text": "P(not H | E) = 1 − P(H | E)", "when": "Use to check that the two posterior probabilities sum to 1."},
+    {"name": "Product rule", "text": "P(H and E) = P(E | H)·P(H)", "when": "The numerator of Bayes' rule written as a joint probability."}
+  ],
+  "examTips": [
+    "Write the formula before substituting numbers: the total-probability line alone usually earns method marks.",
+    "Use the complement prior P(not H) = 1 − P(H) in the second branch; never invent an extra prior.",
+    "State the interpretation in words (the reading raises the probability from prior to posterior).",
+    "For the combined 8-mark question, finish the posterior exactly, then carry it into the expected-utility part."
+  ],
+  "commonTraps": [
+    "Using only one branch when computing P(evidence), so the denominator is too small.",
+    "Confusing the likelihood P(E | H) with the posterior P(H | E).",
+    "Forgetting to check that the posterior and its complement sum to 1."
+  ],
+  "checklist": [
+    "I can write Bayes' rule from memory and name each term.",
+    "I can compute P(evidence) with the total-probability rule for both papers' numbers.",
+    "I can produce P(rain | wet) = 0.60 for Paper B and 2/3 for Paper C.",
+    "I can check posteriors sum to 1 using the complement.",
+    "I can explain why Bayesian inference alone does not produce a safe route.",
+    "I can connect a posterior probability to the next expected-utility calculation."
+  ]
+}

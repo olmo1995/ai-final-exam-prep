@@ -1,0 +1,214 @@
+{
+  "file": "q-m01",
+  "items": [
+    {
+      "id": "m01-q01",
+      "module": "m01",
+      "topic": "What a state describes",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "For the campus delivery robot, which option best describes what a state represents?",
+      "source": "Paper B §I.1 (variant)",
+      "explanation": "A state is a compact description of the current situation: where the robot is, what it carries, its battery and the relevant features of the environment. Program size, algorithm names and fonts do not change what the robot should do next.",
+      "choices": [
+        {"id": "A", "text": "The current situation: robot position, battery, load and relevant environment features"},
+        {"id": "B", "text": "The size of the robot's control program"},
+        {"id": "C", "text": "The name of the decision method currently running"},
+        {"id": "D", "text": "The font used on the building map"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m01-q02",
+      "module": "m01",
+      "topic": "The perceive-decide-act pipeline",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "The robot repeatedly senses, updates its state, chooses an action and acts. Which sequence states this decision pipeline in the correct order?",
+      "source": "Original practice — pipeline concept",
+      "explanation": "The agent loop starts with perception, builds or updates the state, applies a decision method and only then acts. Actions are the output of the loop, not its first step.",
+      "choices": [
+        {"id": "A", "text": "Choose action → sense → update state → act"},
+        {"id": "B", "text": "Sense → update state → choose action → act"},
+        {"id": "C", "text": "Update state → act → sense → choose action"},
+        {"id": "D", "text": "Act → choose action → sense → update state"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m01-q03",
+      "module": "m01",
+      "topic": "Environment properties: stochastic",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "In one campus area, the same 'move forward' command sometimes succeeds and sometimes ends at a blocked path because pedestrians move unpredictably. This environment is best described as:",
+      "source": "Original practice — environment properties",
+      "explanation": "The outcome is not fixed by the action alone: pedestrians and other random effects make the environment stochastic (non-deterministic). Deterministic means the same action from the same state always gives the same result.",
+      "choices": [
+        {"id": "A", "text": "Deterministic"},
+        {"id": "B", "text": "Stochastic"},
+        {"id": "C", "text": "Fully static"},
+        {"id": "D", "text": "Unweighted"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m01-q04",
+      "module": "m01",
+      "topic": "State variables",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A state for the delivery robot may contain several variables at once, such as position, battery level and whether a package is on board.",
+      "source": "Original practice — Paper C §I.1 style",
+      "explanation": "True. The state is whatever description the decision method needs; for this robot it normally bundles position, battery, load and nearby obstacles or people.",
+      "answer": true
+    },
+    {
+      "id": "m01-q05",
+      "module": "m01",
+      "topic": "Actions changing the next state",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "Once the robot chooses an action, that action cannot change the environment or the robot's next state.",
+      "source": "Original practice — agent loop",
+      "explanation": "False. The action is executed in the environment, whose new situation is perceived as the next state; that feedback is exactly why the loop repeats.",
+      "answer": false
+    },
+    {
+      "id": "m01-q06",
+      "module": "m01",
+      "topic": "Counting states: state-space size",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A delivery robot works on a 4 × 3 grid of locations (4 columns and 3 rows). Its state records (grid location, battery level, package status). Battery level has 3 possible values (high, medium, low) and package status has 2 possible values (on board, not on board). Assume every combination occurs.\n(a) How many grid locations are there?\n(b) How many distinct states are there when the state records location and battery level only?\n(c) How many distinct states are there when the state records location, battery level and package status?\nThen choose which state description is smaller.",
+      "source": "Original practice — state-space counting drill (new data)",
+      "explanation": "The number of states is the product of the independent variables. Adding a variable with k values multiplies the count by k, so the package flag doubles 36 to 72 and the description without it stays smaller.",
+      "fields": [
+        {"id": "f1", "label": "Number of grid locations", "answer": 12, "tolerance": 0.1},
+        {"id": "f2", "label": "States with location and battery only", "answer": 36, "tolerance": 0.1},
+        {"id": "f3", "label": "States with location, battery and package status", "answer": 72, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which state representation is smaller?",
+        "choices": [
+          {"id": "A", "text": "Location + battery only"},
+          {"id": "B", "text": "Location + battery + package status"}
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "Locations = 4 × 3 = 12.",
+        "Location + battery states = 12 × 3 = 36.",
+        "Adding package status doubles the count: 12 × 3 × 2 = 72."
+      ]
+    },
+    {
+      "id": "m01-q07",
+      "module": "m01",
+      "topic": "Agent function table size",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A simple delivery agent has 3 sensors that each report 0 or 1 (binary). Its agent function maps each sensor combination directly to one of 4 actions.\n(a) How many different percept combinations can the sensors report?\n(b) One sensor is replaced by a 3-valued sensor reporting 0, 1 or 2, while the other two stay binary. How many percept combinations are there now?\n(c) How many additional table rows must the agent function cover after the change?",
+      "source": "Original practice — agent-function counting (new data)",
+      "explanation": "Each sensor multiplies the number of combos by its number of values: 2 × 2 × 2 = 8, then 3 × 2 × 2 = 12. The difference, 4 extra rows, is what the changed sensor adds.",
+      "fields": [
+        {"id": "f1", "label": "Percept combinations with three binary sensors", "answer": 8, "tolerance": 0.1},
+        {"id": "f2", "label": "Percept combinations with one 3-valued sensor", "answer": 12, "tolerance": 0.1},
+        {"id": "f3", "label": "Additional percept combinations after the change", "answer": 4, "tolerance": 0.1}
+      ],
+      "solution": [
+        "Binary sensors: 2 × 2 × 2 = 8 combinations.",
+        "One 3-valued sensor: 3 × 2 × 2 = 12 combinations.",
+        "Extra combinations = 12 − 8 = 4."
+      ]
+    },
+    {
+      "id": "m01-q08",
+      "module": "m01",
+      "topic": "Pipeline latency",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "In one control cycle the delivery robot spends 40 ms sensing, 15 ms updating its state, 120 ms on route planning and 25 ms sending the actuator command.\n(a) What is the total latency of one decision cycle, in milliseconds?\n(b) How many complete decision cycles can the robot run per second?\n(c) A safety supervisor requires a decision at least every 250 ms. How much slack, in milliseconds, does one cycle leave against that deadline? (Enter 0 if there is no slack.)\nThen decide whether the pipeline keeps up with the deadline.",
+      "source": "Original practice — pipeline timing drill (new data)",
+      "explanation": "Sum the stage times to get 200 ms per cycle, so the loop runs 5 cycles per second. The 250 ms deadline leaves 50 ms of slack, so the pipeline keeps up.",
+      "fields": [
+        {"id": "f1", "label": "Total cycle latency (ms)", "answer": 200, "tolerance": 0.1},
+        {"id": "f2", "label": "Decision cycles completed per second", "answer": 5, "tolerance": 0.1},
+        {"id": "f3", "label": "Slack against the 250 ms deadline (ms)", "answer": 50, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Does the pipeline keep up with the 250 ms supervisor deadline?",
+        "choices": [
+          {"id": "A", "text": "Yes: a cycle finishes before the 250 ms deadline"},
+          {"id": "B", "text": "No: a cycle takes exactly 250 ms"},
+          {"id": "C", "text": "No: a cycle is slightly too slow for the deadline"}
+        ],
+        "answer": "A"
+      },
+      "solution": [
+        "Latency = 40 + 15 + 120 + 25 = 200 ms.",
+        "Cycles per second = 1000 ÷ 200 = 5.",
+        "Slack = 250 − 200 = 50 ms."
+      ]
+    },
+    {
+      "id": "m01-q09",
+      "module": "m01",
+      "topic": "State dictionary code output",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Trace the code carefully and write the three printed lines in order.",
+      "source": "Original practice — Paper B §IV.1 style (new code)",
+      "explanation": "40 is less than 50, so the first line is True. After the assignment the battery is 80, so the second line is False. The package flag was never changed, and Python prints the integer 1 as 1.",
+      "code": "state = {'battery': 40, 'person_ahead': 0, 'package_onboard': 1}\n\ndef low_battery(s):\n    return s['battery'] < 50\n\nprint(low_battery(state))\nstate['battery'] = 80\nprint(low_battery(state))\nprint(state['package_onboard'])",
+      "expected": ["True", "False", "1"],
+      "normalize": "trim"
+    },
+    {
+      "id": "m01-q10",
+      "module": "m01",
+      "topic": "Ordering the agent loop",
+      "type": "order",
+      "difficulty": 2,
+      "marks": 4,
+      "prompt": "Put the stages of the robot decision pipeline in the correct order.",
+      "source": "Original practice — pipeline concept",
+      "explanation": "The loop always begins with sensing and ends by starting again from the new situation. Choosing an action comes only after the state has been updated.",
+      "items": [
+        "Sense the environment with the robot's sensors",
+        "Update the state representation of the robot and environment",
+        "Apply a decision method (rules, search, inference or learning) to choose an action",
+        "Send the chosen action to the actuators",
+        "Observe the new state and repeat the loop"
+      ]
+    },
+    {
+      "id": "m01-q11",
+      "module": "m01",
+      "topic": "Integrated: state, certainty and uncertainty methods",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "The campus delivery robot must choose between two routes while it is raining. In 3–6 sentences, explain how these pieces fit together: (i) the state representation, (ii) one method suited to certain information (rules or search), and (iii) one method suited to uncertain information (Bayesian inference and expected utility). Then state why one method alone is not enough for safe autonomous delivery.",
+      "source": "Original practice — Paper B §V.1 style (restructured)",
+      "explanation": "A strong answer links the three ideas through one pipeline: the state supplies the facts, rules/search act on known facts and costs, and Bayes plus expected utility act when the rain probability is uncertain. It must also say that safety still needs planning and constraints, not just probabilities or predictions.",
+      "rubric": [
+        "Describes the state as the current situation (position, battery, load, sensed people or obstacles)",
+        "Explains a method for certain information: rules/forward chaining or UCS/A* use known facts or costs",
+        "Explains a method for uncertainty: Bayes updates probabilities from evidence and expected utility weighs outcomes by probability",
+        "Places the methods inside one pipeline: perceive, update state, decide, act",
+        "States that no single method guarantees a safe route; planning and safety checks are still needed"
+      ],
+      "modelAnswer": "The state summarises everything the robot currently knows: its position, battery level, whether it carries the package, and sensed features such as a person ahead or a wet road. When the information is certain, rules or search can choose an action directly: forward chaining fires IF-THEN rules from known facts, while UCS or A* compares route costs and returns the cheapest route. When the world is uncertain, Bayesian inference turns a sensor reading into a posterior probability (for example rain given a wet road), and expected utility multiplies each outcome by its probability so the robot can pick the action with the highest average utility. These methods are not competitors; they run inside one pipeline of perception, state update, decision and action. One method alone is not enough because a posterior probability or a trained prediction does not by itself produce a collision-free route; a planner or safety rules must still verify the chosen plan."
+    }
+  ]
+}

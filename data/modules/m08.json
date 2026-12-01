@@ -1,0 +1,238 @@
+{
+  "id": "m08",
+  "number": 8,
+  "title": "Expected Utility & Decisions Under Uncertainty",
+  "shortTitle": "Expected Utility",
+  "summary": "Compare risky robot routes by probability-weighted utility: multiply each outcome's utility by its probability, add, and choose the action with the highest EU.",
+  "examCoverage": ["Paper B §III.4", "Paper C §III.4", "Paper B §IV.2", "Paper B §V.1 (iv)", "Paper C §V.1 (iv)"],
+  "learningGoals": [
+    "Define expected utility and explain why it fits decisions with uncertain outcomes.",
+    "Compute EU for two actions from a probability and utility table.",
+    "Use a Bayes posterior from module m07 as the probability in an EU calculation.",
+    "Trace a short Python EU function and state its printed output.",
+    "Write the decision sentence that the marking scheme expects."
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Why expected utility",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A route is not one outcome. The outdoor route might be sunny and pleasant, or rainy and slow. To compare actions the robot weights each outcome's utility by how likely that outcome is: this average is the expected utility (EU)."
+        },
+        {
+          "type": "p",
+          "text": "The exam case is always the same pattern: a probability table (rain / sunny, or blocked / clear) and a utility table for two or three actions. EU reduces each row to one number, then the robot picks the largest."
+        },
+        {
+          "type": "keyval",
+          "items": [
+            {"k": "action a", "v": "a choice the robot can make: outdoor route, covered corridor, stop, detour"},
+            {"k": "outcome o", "v": "a state of the world that can follow the action: rain, sunny, blocked, clear"},
+            {"k": "U(o)", "v": "numeric utility of the outcome: higher is better for the robot"},
+            {"k": "EU(a)", "v": "probability-weighted average utility of action a"},
+            {"k": "decision rule", "v": "choose the action with the maximum expected utility"}
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": "Assumption",
+          "text": "The course uses the risk-neutral EU criterion: a 50% chance of 10 is worth the same as a certain 5. Do not add variance, safety margins or loss aversion unless the question asks for it."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The formula and the method",
+      "blocks": [
+        {
+          "type": "formula",
+          "text": "EU(a) = Σ_o P(o | evidence, a)·U(o)",
+          "note": "Sum over all possible outcomes of that action; probabilities must sum to 1."
+        },
+        {
+          "type": "formula",
+          "text": "EU(a) = p·U(o1) + (1 − p)·U(o2)",
+          "note": "Two-outcome form used in both papers: p is the probability of the first outcome."
+        },
+        {
+          "type": "steps",
+          "title": "How to answer an EU question",
+          "items": [
+            "List the actions being compared.",
+            "Write the probability of each outcome; use the posterior from Bayes' rule when the question supplies sensor evidence.",
+            "Read the utilities from the given table; keep rain and sunny columns matched to the right probabilities.",
+            "Multiply each utility by its probability and add, for every action.",
+            "Choose the action with the highest EU and write one sentence starting with 'Choose ... because ...'."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Sanity checks: EU must lie between the smallest and largest utility in that row. The two probabilities must sum to 1, so p and 1 − p are the only weights you need."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: stale probabilities",
+          "text": "When the question starts with a sensor reading, the weights are the posterior from Bayes' rule, not the raw prior. Using the prior here silently answers a different question and loses the method marks."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Worked example: Paper B §III.4",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Worked example: Paper B route choice",
+          "body": "From §III.4, the wet-road reading gives posterior P(rain) = 0.60, so P(sunny) = 0.40. Outdoor utilities: rain 3, sunny 10. Corridor utilities: rain 8, sunny 6. EU(outdoor) = 0.60 × 3 + 0.40 × 10 = 1.8 + 4.0 = 5.8. EU(corridor) = 0.60 × 8 + 0.40 × 6 = 4.8 + 2.4 = 7.2. Choose the covered corridor because 7.2 > 5.8."
+        },
+        {
+          "type": "table",
+          "head": ["Action", "P(rain) × U(rain)", "P(sunny) × U(sunny)", "EU"],
+          "rows": [
+            ["outdoor", "0.60 × 3 = 1.8", "0.40 × 10 = 4.0", "5.8"],
+            ["corridor", "0.60 × 8 = 4.8", "0.40 × 6 = 2.4", "7.2"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "exam",
+          "title": "Marking pattern",
+          "text": "The EU part of the 8-mark question is worth 4 marks: 2 for the two EU values with visible products, 1 for the comparison, 1 for naming the route. Always show both multiplication lines."
+        },
+        {
+          "type": "p",
+          "text": "Note the trade-off the question is testing: outdoor has the best single outcome (10 sunny) but the corridor is better on average because rain is now likely (0.60). EU is about averages, not best cases."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "Worked example: Paper C §III.4",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Worked example: Paper C route choice",
+          "body": "From §III.4, P(rain | wet) = 2/3, so P(sunny) = 1/3. Outdoor utilities: rain 3, sunny 9. Corridor utilities: rain 7, sunny 6. EU(outdoor) = (2/3) × 3 + (1/3) × 9 = 2 + 3 = 5. EU(corridor) = (2/3) × 7 + (1/3) × 6 = 14/3 + 2 = 20/3 ≈ 6.667. Choose the covered corridor because 20/3 ≈ 6.667 > 5."
+        },
+        {
+          "type": "table",
+          "head": ["Paper", "Posterior P(rain)", "EU(outdoor)", "EU(corridor)", "Choose"],
+          "rows": [
+            ["B", "0.60", "5.8", "7.2", "corridor"],
+            ["C", "2/3 ≈ 0.667", "5", "20/3 ≈ 6.667", "corridor"]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Fractions are fine",
+          "text": "With p = 2/3, keeping fractions gives exact EUs; the official key also shows 5 and 20/3 ≈ 6.667. Either form is accepted, but the comparison must name the corridor."
+        },
+        {
+          "type": "p",
+          "text": "Both papers produce the same qualitative decision by different numbers. Learn the pattern, not the digits: compute posterior, plug into both rows, compare, name the route."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Reading the EU code (Paper B §IV.2)",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "code": "p_rain = 0.6\nutility = {\n    \"outdoor\": {\"rain\": 3, \"sunny\": 10},\n    \"corridor\": {\"rain\": 8, \"sunny\": 6}\n}\n\ndef EU(a):\n    return p_rain * utility[a][\"rain\"] + (1 - p_rain) * utility[a][\"sunny\"]\n\nprint(EU(\"outdoor\"), EU(\"corridor\"))",
+          "caption": "Paper B §IV.2: compute the two expected utilities"
+        },
+        {
+          "type": "steps",
+          "title": "Trace the two calls",
+          "items": [
+            "p_rain is a global value 0.6, visible inside EU because it is not reassigned.",
+            "Wrapper function: the dictionary utility is also global; EU(a) reads the row for the argument a.",
+            "EU(\"outdoor\") = 0.6 × 3 + (1 − 0.6) × 10 = 1.8 + 4.0 = 5.8.",
+            "EU(\"corridor\") = 0.6 × 8 + 0.4 × 6 = 4.8 + 2.4 = 7.2.",
+            "print with a comma puts both values on one line separated by a space: 5.8 7.2."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Expected output and decision",
+          "body": "Printed output: 5.8 7.2. The higher EU is 7.2 for the corridor, so choose the covered corridor. In the paper answer say both numbers in order and then the choice: 'EU(outdoor) = 5.8; EU(corridor) = 7.2; choose corridor.'"
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: printing format",
+          "text": "The comma in print(a, b) is a space, not a line break, and Python prints 5.8 rather than 5.80. Write exactly 5.8 7.2 on one line; a table of two lines is not the printed output."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "Why the update matters, and exam traps",
+      "blocks": [
+        {
+          "type": "example",
+          "title": "Counter-example: using the prior",
+          "body": "Suppose a student skips Bayes and uses the Paper B prior P(rain) = 0.30 directly. Then EU(outdoor) = 0.30 × 3 + 0.70 × 10 = 0.9 + 7.0 = 7.9 and EU(corridor) = 0.30 × 8 + 0.70 × 6 = 2.4 + 4.2 = 6.6, so the outdoor route would be chosen. That is the opposite of the correct answer; the wet-road evidence must raise P(rain) to 0.60 first."
+        },
+        {
+          "type": "callout",
+          "variant": "trap",
+          "title": "Trap: best case is not best action",
+          "text": "The corridor's best utility (8 or 7) is lower than the outdoor's best (10 or 9), yet it wins on EU. Do not pick the action with the largest single utility; pick the largest expected utility."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Mixing rows: multiplying outdoor probabilities by corridor utilities.",
+            "Dropping a probability: forgetting (1 − p) or using two probabilities that sum to more than 1.",
+            "Stopping after computing the numbers instead of stating the chosen route and the reason.",
+            "Reading the posterior as a percentage (0.6 is not 0.6%, and 0.60 and 0.6 are the same number)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The decision sentence the examiner expects: 'Choose the covered corridor because it has the higher expected utility (7.2 vs 5.8) given the updated probability of rain.' Three parts: choice, criterion, evidence."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {"term": "expected utility EU(a)", "definition": "The probability-weighted average of the utilities of all outcomes that can follow action a."},
+    {"term": "utility U(o)", "definition": "A numeric score for an outcome, higher meaning more desirable for the robot."},
+    {"term": "action (decision alternative)", "definition": "One of the options the robot can choose, such as outdoor route, covered corridor or stop."},
+    {"term": "outcome", "definition": "A state of the world that can occur after an action, such as rain or sunny road."},
+    {"term": "posterior probability", "definition": "A probability updated by evidence, used as the weight in EU calculations after a sensor reading."},
+    {"term": "risk-neutral decision maker", "definition": "An agent that compares actions only by expected utility, ignoring variance and risk preferences."}
+  ],
+  "formulas": [
+    {"name": "Expected utility", "text": "EU(a) = Σ_o P(o | evidence, a)·U(o)", "when": "Use whenever actions have several possible outcomes with known probabilities."},
+    {"name": "Two-outcome EU", "text": "EU(a) = p·U(o1) + (1 − p)·U(o2)", "when": "Use when the question gives one probability p for the first outcome."},
+    {"name": "Decision rule", "text": "choose a* = the action a with the maximum EU(a)", "when": "Use as the final line of every EU question."}
+  ],
+  "examTips": [
+    "Show both multiplication lines for every action: marks are for the products, not only the totals.",
+    "Use the Bayes posterior as p when the question begins with a sensor observation.",
+    "Check that p and 1 − p sum to 1 before multiplying.",
+    "Finish with the one-line comparison naming the better route and its EU value."
+  ],
+  "commonTraps": [
+    "Using the prior probability instead of the posterior after evidence.",
+    "Choosing the action with the largest single utility instead of the largest expected utility.",
+    "Misaligning the probability and utility columns (rain weight used with sunny utility)."
+  ],
+  "checklist": [
+    "I can state the EU formula and explain each symbol.",
+    "I can compute EU(outdoor) = 5.8 and EU(corridor) = 7.2 from Paper B's numbers.",
+    "I can compute EU(outdoor) = 5 and EU(corridor) ≈ 6.667 from Paper C's numbers.",
+    "I can trace the Paper B EU code and write its exact printed output.",
+    "I can explain why using the prior changes the chosen route.",
+    "I can write the decision sentence with choice, criterion and numbers."
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "file": "q-m04",
+  "items": [
+    {
+      "id": "m04-q01",
+      "module": "m04",
+      "topic": "Meaning of h(n)",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "In A*, what does h(n) generally represent?",
+      "source": "Paper B §I.4 (variant)",
+      "explanation": "h(n) is a heuristic estimate of the cheapest remaining cost from n to the goal. The cost already paid from the start to n is g(n).",
+      "choices": [
+        {"id": "A", "text": "The accumulated cost from the start to n"},
+        {"id": "B", "text": "An estimate of the cheapest remaining cost from n to the goal"},
+        {"id": "C", "text": "The measured total length of the finished route"},
+        {"id": "D", "text": "The immediate reward obtained at n"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m04-q02",
+      "module": "m04",
+      "topic": "Meaning of f = g + h",
+      "type": "mcq",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "A* orders the frontier by f(n) = g(n) + h(n). What does this ordering express?",
+      "source": "Original practice — A* priority",
+      "explanation": "f mixes the cost already paid (g) with the estimated cost still to come (h), so A* prefers nodes that look like the cheapest complete route through them.",
+      "choices": [
+        {"id": "A", "text": "It prefers nodes that are close to the start and ignores the goal"},
+        {"id": "B", "text": "It balances the cost already paid with the estimated remaining cost to the goal"},
+        {"id": "C", "text": "It prefers nodes with the largest h, whatever g is"},
+        {"id": "D", "text": "It ignores the goal and explores in generation order"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m04-q03",
+      "module": "m04",
+      "topic": "Admissible heuristic",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A heuristic h is admissible for A* when:",
+      "source": "Original practice — heuristic properties",
+      "explanation": "Admissible means h never overestimates the true cheapest remaining cost h*, so it can never make a route look worse than it really is. h does not have to be 0, and it is unrelated to g.",
+      "choices": [
+        {"id": "A", "text": "h(n) never overestimates the true cheapest cost from n to the goal"},
+        {"id": "B", "text": "h(n) is always exactly 0"},
+        {"id": "C", "text": "h(n) equals g(n) at every node"},
+        {"id": "D", "text": "h(n) is always a negative number"}
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m04-q04",
+      "module": "m04",
+      "topic": "A* with h = 0",
+      "type": "mcq",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "If h(n) = 0 for every node, A* behaves like which algorithm?",
+      "source": "Original practice — Paper B §II.2 variant",
+      "explanation": "With h = 0, f(n) = g(n), so A* expands the node with the smallest accumulated cost, which is exactly UCS. It is not DFS, and it is still optimal.",
+      "choices": [
+        {"id": "A", "text": "DFS"},
+        {"id": "B", "text": "UCS"},
+        {"id": "C", "text": "Minimax"},
+        {"id": "D", "text": "Greedy search with no cost information"}
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m04-q05",
+      "module": "m04",
+      "topic": "Admissibility definition",
+      "type": "tf",
+      "difficulty": 1,
+      "marks": 2,
+      "prompt": "An admissible heuristic never overestimates the true remaining cost from a node to the goal.",
+      "source": "Original practice — heuristic properties",
+      "explanation": "True. That is the definition of admissibility; it is the property that keeps A* from being misled into preferring an expensive route.",
+      "answer": true
+    },
+    {
+      "id": "m04-q06",
+      "module": "m04",
+      "topic": "Overestimating heuristic",
+      "type": "tf",
+      "difficulty": 2,
+      "marks": 2,
+      "prompt": "A* is guaranteed to return the cheapest route even if h sometimes overestimates the remaining cost.",
+      "source": "Original practice — heuristic properties",
+      "explanation": "False. An overestimating (inadmissible) h can push A* to expand and commit to an expensive route, so the optimality guarantee is lost.",
+      "answer": false
+    },
+    {
+      "id": "m04-q07",
+      "module": "m04",
+      "topic": "A* f = g + h ranking",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "The A* frontier contains exactly four nodes with these (g, h) values:\nA: g = 3, h = 7.\nB: g = 6, h = 2.\nC: g = 4, h = 5.\nD: g = 5, h = 4.\n(a) f(A)\n(b) f(B)\n(c) f(C)\n(d) f(D)\nA* always expands the frontier node with the smallest f. Name the node that is expanded first.",
+      "source": "Original practice — Paper C §III.2 style (new values)",
+      "explanation": "f = g + h gives 10, 8, 9 and 9. The unique smallest value is B with f = 8, so B has the highest expansion priority.",
+      "fields": [
+        {"id": "f1", "label": "f(A)", "answer": 10, "tolerance": 0.1},
+        {"id": "f2", "label": "f(B)", "answer": 8, "tolerance": 0.1},
+        {"id": "f3", "label": "f(C)", "answer": 9, "tolerance": 0.1},
+        {"id": "f4", "label": "f(D)", "answer": 9, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Which node does A* expand first?",
+        "choices": [
+          {"id": "A", "text": "A"},
+          {"id": "B", "text": "B"},
+          {"id": "C", "text": "C"},
+          {"id": "D", "text": "D"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "f(A) = 3 + 7 = 10.",
+        "f(B) = 6 + 2 = 8.",
+        "f(C) = 4 + 5 = 9.",
+        "f(D) = 5 + 4 = 9.",
+        "The smallest f is 8, so A* expands B first."
+      ]
+    },
+    {
+      "id": "m04-q08",
+      "module": "m04",
+      "topic": "Checking heuristic admissibility",
+      "type": "numeric",
+      "difficulty": 2,
+      "marks": 6,
+      "prompt": "A routing heuristic gives h(A) = 5, h(B) = 4 and h(C) = 6. The true cheapest remaining costs to the goal are h*(A) = 6, h*(B) = 3 and h*(C) = 7. The current g values are g(A) = 2 and g(C) = 3.\n(a) f(A) = g(A) + h(A)\n(b) f(C) = g(C) + h(C)\n(c) By how much does h(B) overestimate the true remaining cost?\nThen decide whether this heuristic is admissible.",
+      "source": "Original practice — admissibility arithmetic (new data)",
+      "explanation": "Admissibility needs h(n) ≤ h*(n) at every node. Here h(B) = 4 > h*(B) = 3, an overestimate of 1, so the heuristic is not admissible even though A and C are fine.",
+      "fields": [
+        {"id": "f1", "label": "f(A)", "answer": 7, "tolerance": 0.1},
+        {"id": "f2", "label": "f(C)", "answer": 9, "tolerance": 0.1},
+        {"id": "f3", "label": "Overestimate of h(B) over h*(B)", "answer": 1, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "Is this heuristic admissible for A*?",
+        "choices": [
+          {"id": "A", "text": "Yes, because all h values are non-negative"},
+          {"id": "B", "text": "No, because h(B) is larger than h*(B)"},
+          {"id": "C", "text": "Yes, because h(A) is smaller than h*(A)"},
+          {"id": "D", "text": "No, because h is never allowed to equal 0"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "f(A) = 2 + 5 = 7.",
+        "f(C) = 3 + 6 = 9.",
+        "Overestimate at B = h(B) − h*(B) = 4 − 3 = 1.",
+        "Because h(B) overestimates, the heuristic is not admissible."
+      ]
+    },
+    {
+      "id": "m04-q09",
+      "module": "m04",
+      "topic": "A* trace on a tiny graph",
+      "type": "numeric",
+      "difficulty": 3,
+      "marks": 6,
+      "prompt": "A tiny campus graph has these edges: S → A (cost 1), S → B (cost 3), A → G (cost 4), B → G (cost 1). Heuristic values (estimated remaining cost) are h(S) = 2, h(A) = 4, h(B) = 1 and h(G) = 0. A* orders the frontier by f = g + h and stops when G is expanded; UCS orders by g only.\n(a) f(A) right after S is expanded.\n(b) f(B) right after S is expanded.\n(c) Total cost of the route A* returns.\n(d) Total number of nodes A* expands, including G.\nThen compare A* with UCS: does A* expand A at all?",
+      "source": "Original practice — A* versus UCS trace (new graph)",
+      "explanation": "The frontier after S holds B with f = 4 and A with f = 5, so A* expands B and then G with g = 4. A* expands only S, B and G, whereas UCS would also expand A before finding the same route.",
+      "fields": [
+        {"id": "f1", "label": "f(A) after S is expanded", "answer": 5, "tolerance": 0.1},
+        {"id": "f2", "label": "f(B) after S is expanded", "answer": 4, "tolerance": 0.1},
+        {"id": "f3", "label": "Total cost of the route A* returns", "answer": 4, "tolerance": 0.1},
+        {"id": "f4", "label": "Nodes A* expands, including G", "answer": 3, "tolerance": 0.1}
+      ],
+      "conclusion": {
+        "prompt": "How does A* treat node A in this trace?",
+        "choices": [
+          {"id": "A", "text": "A* expands A before G"},
+          {"id": "B", "text": "A* reaches G without expanding A"},
+          {"id": "C", "text": "A* never puts A in the frontier"}
+        ],
+        "answer": "B"
+      },
+      "solution": [
+        "After S: A has g = 1, f = 1 + 4 = 5; B has g = 3, f = 3 + 1 = 4.",
+        "A* expands B, which adds G with g = 3 + 1 = 4 and f = 4 + 0 = 4.",
+        "G is expanded next (f = 4 < f(A) = 5), so the route is S–B–G with cost 4.",
+        "Expanded nodes: S, B, G = 3; A is still in the frontier when the goal is reached."
+      ]
+    },
+    {
+      "id": "m04-q10",
+      "module": "m04",
+      "topic": "A* priority code output",
+      "type": "code-output",
+      "difficulty": 2,
+      "marks": 5,
+      "prompt": "Trace the code and write the two printed lines.",
+      "source": "Original practice — Paper C §IV.2 style (new code)",
+      "explanation": "The comprehension computes X = 10, Y = 9 and Z = 8. min with key=f.get returns Z, so the first line is 8 and the second line is Z.",
+      "code": "frontier = {'X': (4, 6), 'Y': (7, 2), 'Z': (3, 5)}\nf = {name: g + h for name, (g, h) in frontier.items()}\nbest = min(f, key=f.get)\nprint(f[best])\nprint(best)",
+      "expected": ["8", "Z"],
+      "normalize": "trim"
+    },
+    {
+      "id": "m04-q11",
+      "module": "m04",
+      "topic": "Integrated: g, h, f and admissible heuristics",
+      "type": "short",
+      "difficulty": 3,
+      "marks": 10,
+      "prompt": "Explain what g(n), h(n) and f(n) mean in A*, why an admissible heuristic keeps A* optimal, and what happens to the expansion order when h = 0 everywhere.",
+      "source": "Original practice — Paper B §V.1 style (A* reasoning)",
+      "explanation": "The answer must tie the three quantities to the expansion rule and to optimality: admissible h never makes the cheapest route look worse than it is, and h = 0 turns f into g, which is UCS.",
+      "rubric": [
+        "g(n) is the accumulated cost from the start to n; h(n) estimates the remaining cost from n to the goal; f = g + h",
+        "A* always expands the frontier node with the smallest f",
+        "Admissible means h never overestimates the true remaining cost h*",
+        "With an admissible h, A* never commits to an expensive route while a cheaper one is still possible, so the first expanded goal has optimal cost",
+        "With h = 0, f = g, so A* expands by accumulated cost exactly like UCS"
+      ],
+      "modelAnswer": "In A*, g(n) is the cost already paid to travel from the start to node n, and h(n) is a heuristic estimate of the cheapest remaining cost from n to the goal. The evaluation function f(n) = g(n) + h(n) estimates the total cost of a route through n, and A* always expands the frontier node with the smallest f. A heuristic is admissible when h never overestimates the true remaining cost h*; this matters because then f never overestimates the true total cost of the cheapest route through a node. As a result A* cannot be pushed into committing to an expensive route while a cheaper one is still available, and when the goal is expanded its g is the optimal route cost. If h(n) = 0 for every node, then f(n) = g(n), so A* orders the frontier purely by accumulated cost, which is exactly UCS; the heuristic then saves no work and expands the same nodes as UCS."
+    }
+  ]
+}
