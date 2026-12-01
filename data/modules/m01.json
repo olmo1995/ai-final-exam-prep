@@ -9,7 +9,6 @@
     "Paper B §I.9",
     "Paper B §V.1",
     "Paper B §V.2",
-    "Paper C §I.1",
     "Paper C §I.9",
     "Paper C §V.1",
     "Paper C §V.2"
@@ -59,7 +58,7 @@
           "type": "callout",
           "variant": "exam",
           "title": "Exam pattern: what is a state?",
-          "text": "Paper B §I.1 and Paper C §I.1 both ask what a robot state describes: **information about the current environment and robot**. Program-file size, font choice and algorithm names are distractors."
+          "text": "Paper B §I.1 asks what a robot state describes: **information about the current environment and robot**. Program-file size, font choice and algorithm names are distractors. Paper C §I.1 looks similar but is a rule-based-inference question (m06)."
         }
       ]
     },
@@ -118,7 +117,7 @@
             ["Deterministic / stochastic", "Does an action always give the same result?", "Stochastic → Bayes and expected utility (m07, m08)."],
             ["Fully / partially observable", "Can the robot see the whole map and every obstacle?", "Partially observable → keep probabilities, update with sensors."],
             ["Static / dynamic", "Can the world change while the robot is deliberating?", "Dynamic → re-plan and wait for people."],
-            ["Discrete / continuous", "Are states countable nodes or real-valued positions?", "Discrete graph → BFS/DFS/UCS/A*; continuous time → regression."],
+            ["Discrete / continuous", "Are states countable nodes or real-valued positions?", "Discrete graph → BFS/DFS/UCS/A*; a continuous number to predict → regression (m09). Continuous-state search is outside this exam."],
             ["Single-agent / adversarial", "Does another decision-maker choose against the robot?", "Adversarial → Minimax and alpha-beta (m05)."]
           ]
         },

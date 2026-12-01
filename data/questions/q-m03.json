@@ -203,7 +203,7 @@
       "difficulty": 3,
       "marks": 5,
       "prompt": "Trace the UCS code and write the two printed lines.",
-      "source": "Original practice — Paper C §IV.2 style (new code)",
+      "source": "Original practice — Python code tracing (see m12)",
       "explanation": "The heap gives S, then A (g = 2), then B (g = 4), and G is first removed with g = 7 from the route S–B–G. The already-recorded duplicate G entry is skipped, so the final dict has keys A, B, G, S.",
       "code": "import heapq\n\ngraph = {'S': [('A', 2), ('B', 4)], 'A': [('G', 6)], 'B': [('G', 3)], 'G': []}\nfrontier = [(0, 'S')]\nrecorded = {}\nwhile frontier:\n    g, node = heapq.heappop(frontier)\n    if node in recorded:\n        continue\n    recorded[node] = g\n    for nxt, w in graph[node]:\n        heapq.heappush(frontier, (g + w, nxt))\nprint(recorded['G'])\nprint('-'.join(sorted(recorded)))",
       "expected": ["7", "A-B-G-S"],

@@ -10,7 +10,8 @@
     "Paper B §III.2",
     "Paper C §I.4",
     "Paper C §II.2",
-    "Paper C §III.2"
+    "Paper C §III.2",
+    "Paper C §IV.2"
   ],
   "learningGoals": [
     "State the meaning of g(n), h(n) and f(n) without mixing them up.",
@@ -135,6 +136,10 @@
             ["Paper B §III.2", "3 + 5 = 8", "4 + 3 = 7", "2 + 6 = 8", "B (f = 7)"],
             ["Paper C §III.2", "2 + 7 = 9", "5 + 2 = 7", "4 + 4 = 8", "B (f = 7)"]
           ]
+        },
+        {
+          "type": "p",
+          "text": "If the same ranking appears as Python code (Paper C §IV.2: a dict comprehension plus min(scores, key=scores.get)), trace it the same way — compute every g + h, then read off the smallest value. The dict/min tracing method is drilled in m12."
         },
         {
           "type": "callout",

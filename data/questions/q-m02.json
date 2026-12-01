@@ -176,7 +176,7 @@
       "difficulty": 3,
       "marks": 5,
       "prompt": "Trace the BFS code and write the two printed lines.",
-      "source": "Original practice — Paper C §IV.2 style (new code)",
+      "source": "Original practice — Python code tracing (see m12)",
       "explanation": "The queue gives expansion order S, A, B, C, D, G. Joining that order produces SABCDG and the loop appends six nodes in total.",
       "code": "from collections import deque\n\ngraph = {'S': ['A', 'B'], 'A': ['C'], 'B': ['C', 'D'], 'C': ['G'], 'D': ['G'], 'G': []}\nqueue = deque(['S'])\nvisited = {'S'}\norder = []\nwhile queue:\n    node = queue.popleft()\n    order.append(node)\n    for nxt in graph[node]:\n        if nxt not in visited:\n            visited.add(nxt)\n            queue.append(nxt)\nprint(''.join(order))\nprint(len(order))",
       "expected": ["SABCDG", "6"],

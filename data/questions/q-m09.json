@@ -188,7 +188,7 @@
       "code": "samples = [(\"route_a\", 1), (\"route_b\", 0), (\"route_c\", 1)]\nsafe = 0\nfor name, label in samples:\n    safe = safe + label\nprint(safe)\nprint(len(samples) - safe)",
       "expected": ["2", "1"],
       "normalize": "trim",
-      "source": "Paper B §IV.1 (code variant)",
+      "source": "Original practice — counting labels (Python tracing style)",
       "explanation": "The loop adds the labels 1 + 0 + 1 = 2, so the first print is 2. There are 3 samples and 2 safe ones, so len(samples) - safe prints 1, the number of unsafe routes."
     },
     {

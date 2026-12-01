@@ -32,6 +32,10 @@
           ]
         },
         {
+          "type": "p",
+          "text": "Each paper uses three of these four archetypes: Paper B's third code question is the expected-utility function, while Paper C's third code question is the A* ranking."
+        },
+        {
           "type": "callout",
           "variant": "exam",
           "title": "Mark pattern",
@@ -56,7 +60,7 @@
             "At a function call, note the argument value, jump into the function, and stop the moment a return executes.",
             "For each if in an if-chain, evaluate conditions in source order; the first true branch wins, so later branches are never reached.",
             "For a dict comprehension, evaluate the expression for every key in insertion order, then apply the key function (e.g. min over scores).",
-            "Format the print values exactly: comma-separated arguments become one line with spaces; floats keep .0; query dicts print in insertion order."
+            "Format the print values exactly: comma-separated arguments become one line with spaces; floats keep .0; dictionaries print in insertion order."
           ]
         },
         {

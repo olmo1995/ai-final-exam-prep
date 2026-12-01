@@ -63,7 +63,7 @@
       "difficulty": 1,
       "marks": 2,
       "prompt": "A state for the delivery robot may contain several variables at once, such as position, battery level and whether a package is on board.",
-      "source": "Original practice — Paper C §I.1 style",
+      "source": "Original practice — state variables (Paper B §I.1 style)",
       "explanation": "True. The state is whatever description the decision method needs; for this robot it normally bundles position, battery, load and nearby obstacles or people.",
       "answer": true
     },

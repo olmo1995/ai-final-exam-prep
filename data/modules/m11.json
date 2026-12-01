@@ -4,7 +4,7 @@
   "title": "Reinforcement Learning & Q-Learning",
   "shortTitle": "Q-Learning",
   "summary": "Estimate how good each action is with Q(s, a): combine the immediate reward with the discounted best future value, then move Q a fraction α of the way toward that target.",
-  "examCoverage": ["Paper B §I.10", "Paper B §II.5", "Paper C §I.10", "Paper C §II.5", "Paper B §IV.3", "Paper C §IV.3", "Paper B §V.1 (vi)"],
+  "examCoverage": ["Paper B §I.10", "Paper B §II.5", "Paper C §I.10", "Paper C §II.5", "Paper B §IV.3", "Paper C §IV.3", "Paper B §V.1 (vi)", "Paper C §V.1 (vi)"],
   "learningGoals": [
     "Explain how reinforcement learning differs from supervised learning and from search.",
     "Compute a discounted return and explain the role of γ.",
@@ -54,7 +54,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "A Q-value is not just the next reward; it is the whole future stream, discounted so that sooner rewards count more. The discount factor γ (0 ≤ γ < 1) controls how much future rewards contribute."
+          "text": "A Q-value is not just the next reward; it is the whole future stream, discounted so that sooner rewards count more. The discount factor γ (0 ≤ γ ≤ 1) controls how much future rewards contribute: γ = 0 ignores the future, γ = 1 keeps it undiscounted."
         },
         {
           "type": "formula",
@@ -131,7 +131,7 @@
           "type": "callout",
           "variant": "trap",
           "title": "Trap: the wrong Q",
-          "text": "The target uses the NEXT state's best Q, not the value being updated. If Q should rise when the TD error is positive, then subtracting the old Q (not the next_best) is the correct comparison, and the γ factor must be included in the target."
+          "text": "The target is r + γ × next_best: next_best is the next state's best Q, never the value being updated. The TD error is target − Q(s, a), so compare the target with the OLD Q-value you are updating; the γ factor is already inside the target."
         }
       ]
     },
@@ -236,7 +236,7 @@
     {"term": "reinforcement learning", "definition": "Learning how to act from interaction with an environment, using rewards and next states instead of labelled correct actions."},
     {"term": "reward r", "definition": "The immediate numeric feedback the agent receives after taking an action in a state."},
     {"term": "return", "definition": "The discounted sum of future rewards starting from a time step, G = r + γr' + γ²r'' + …"},
-    {"term": "discount factor γ", "definition": "A value in [0, 1) that weights future rewards relative to immediate ones; it controls how far-sighted the agent is."},
+    {"term": "discount factor γ", "definition": "A value in [0, 1] that weights future rewards relative to immediate ones (γ = 1 keeps them undiscounted, γ = 0 ignores them); it controls how far-sighted the agent is."},
     {"term": "Q-value Q(s, a)", "definition": "The estimated expected discounted return of taking action a in state s and then following the agent's policy."},
     {"term": "TD target", "definition": "The one-step estimate r + γ·max Q(s', a') that the current Q-value is moved toward."},
     {"term": "TD error", "definition": "target − Q(s, a): the difference between the new estimate and the old value."},
