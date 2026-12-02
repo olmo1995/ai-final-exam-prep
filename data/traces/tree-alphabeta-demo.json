@@ -1,0 +1,51 @@
+{
+  "id": "tree-alphabeta-demo",
+  "kind": "tree",
+  "method": "alphabeta",
+  "module": "m05",
+  "title": {
+    "en": "Alpha-beta — cut what cannot matter",
+    "es": "Alpha-beta — podar lo que no puede importar"
+  },
+  "subtitle": {
+    "en": "Left MIN 5 and 6, right MIN 4 and 9: one leaf is skipped without changing the decision",
+    "es": "MIN izquierdo 5 y 6, MIN derecho 4 y 9: se salta una hoja sin cambiar la decisión"
+  },
+  "goal": {
+    "en": "Which leaf can alpha-beta skip, and does the root value change?",
+    "es": "¿Qué hoja puede saltarse alpha-beta y cambia el valor de la raíz?"
+  },
+  "assumptions": [
+    {
+      "en": "Children are visited left to right, so bounds are set before the right subtree is evaluated.",
+      "es": "Los hijos se visitan de izquierda a derecha, así que las cotas se fijan antes de evaluar el subárbol derecho."
+    },
+    {
+      "en": "α is the best value MAX can guarantee so far; β is the best value MIN can guarantee so far.",
+      "es": "α es el mejor valor que MAX puede garantizar hasta ahora; β es el mejor valor que MIN puede garantizar hasta ahora."
+    },
+    {
+      "en": "A leaf is pruned only when β ≤ α: it cannot change the root decision.",
+      "es": "Una hoja se poda solo cuando β ≤ α: no puede cambiar la decisión de la raíz."
+    }
+  ],
+  "tree": {
+    "label": { "en": "Root — robot chooses (MAX)", "es": "Raíz — elige el robot (MAX)" },
+    "children": [
+      {
+        "label": { "en": "Left detour (MIN)", "es": "Desvío izquierdo (MIN)" },
+        "children": [
+          { "label": { "en": "Left outcome 1", "es": "Resultado izquierdo 1" }, "value": 5 },
+          { "label": { "en": "Left outcome 2", "es": "Resultado izquierdo 2" }, "value": 6 }
+        ]
+      },
+      {
+        "label": { "en": "Right detour (MIN)", "es": "Desvío derecho (MIN)" },
+        "children": [
+          { "label": { "en": "Right outcome 1", "es": "Resultado derecho 1" }, "value": 4 },
+          { "label": { "en": "Right outcome 2", "es": "Resultado derecho 2" }, "value": 9 }
+        ]
+      }
+    ]
+  }
+}

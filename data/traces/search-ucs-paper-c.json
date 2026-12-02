@@ -1,0 +1,64 @@
+{
+  "id": "search-ucs-paper-c",
+  "kind": "search",
+  "method": "ucs",
+  "module": "m03",
+  "papers": ["Paper C §III.1"],
+  "questionIds": ["pc-calc-01"],
+  "title": {
+    "en": "UCS — the same routes, new costs",
+    "es": "UCS — las mismas rutas, nuevos costes"
+  },
+  "subtitle": {
+    "en": "Paper C §III.1: routes P1 4+1+3, P2 2+5+2 and P3 3+2+2",
+    "es": "Paper C §III.1: rutas P1 4+1+3, P2 2+5+2 y P3 3+2+2"
+  },
+  "question": {
+    "en": "Which complete route from S to G has the smallest total cost?",
+    "es": "¿Qué ruta completa de S a G tiene el menor coste total?"
+  },
+  "assumptions": [
+    {
+      "en": "The three listed complete routes are the only candidate answers; the frontier still grows in g order.",
+      "es": "Las tres rutas completas indicadas son las únicas respuestas candidatas; la frontera (frontier) sigue creciendo en orden de g."
+    },
+    {
+      "en": "Every edge cost is a non-negative integer, so UCS is complete and returns an optimal route.",
+      "es": "Cada coste de arista (edge cost) es un entero no negativo, así que UCS es completo y devuelve una ruta óptima."
+    },
+    {
+      "en": "Only the edge costs differ from Paper B: the topology and the route order are the same.",
+      "es": "Solo cambian los costes de las aristas respecto al Paper B: la topología y el orden de las rutas son los mismos."
+    }
+  ],
+  "graph": {
+    "nodes": [
+      { "id": "S", "x": 90, "y": 310 },
+      { "id": "A", "x": 300, "y": 130 },
+      { "id": "B", "x": 300, "y": 310 },
+      { "id": "C", "x": 300, "y": 490 },
+      { "id": "D", "x": 590, "y": 130 },
+      { "id": "E", "x": 590, "y": 310 },
+      { "id": "F", "x": 590, "y": 490 },
+      { "id": "G", "x": 890, "y": 310 }
+    ],
+    "edges": [
+      { "a": "S", "b": "A", "cost": 4 },
+      { "a": "S", "b": "B", "cost": 2 },
+      { "a": "S", "b": "C", "cost": 3 },
+      { "a": "A", "b": "D", "cost": 1 },
+      { "a": "B", "b": "E", "cost": 5 },
+      { "a": "C", "b": "F", "cost": 2 },
+      { "a": "D", "b": "G", "cost": 3 },
+      { "a": "E", "b": "G", "cost": 2 },
+      { "a": "F", "b": "G", "cost": 2 }
+    ]
+  },
+  "start": "S",
+  "goal": "G",
+  "routes": [
+    { "id": "P1", "nodes": ["S", "A", "D", "G"], "costs": [4, 1, 3] },
+    { "id": "P2", "nodes": ["S", "B", "E", "G"], "costs": [2, 5, 2] },
+    { "id": "P3", "nodes": ["S", "C", "F", "G"], "costs": [3, 2, 2] }
+  ]
+}

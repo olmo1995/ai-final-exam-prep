@@ -1,0 +1,53 @@
+{
+  "id": "tree-alphabeta-paper-b",
+  "kind": "tree",
+  "method": "alphabeta",
+  "module": "m05",
+  "papers": ["Paper B §II.3", "Paper C §II.3"],
+  "questionIds": ["pb-calc-03"],
+  "title": {
+    "en": "Alpha-beta — the Paper B tree with bounds",
+    "es": "Alpha-beta — el árbol del Paper B con cotas"
+  },
+  "subtitle": {
+    "en": "Same tree as the Paper B minimax question, now with α/β bookkeeping and one pruned leaf",
+    "es": "El mismo árbol que la pregunta minimax del Paper B, ahora con registro de α/β y una hoja podada"
+  },
+  "goal": {
+    "en": "Do the α/β bounds change the chosen detour?",
+    "es": "¿Cambian las cotas α/β el desvío elegido?"
+  },
+  "assumptions": [
+    {
+      "en": "Children are visited left to right and leaves are evaluated in tree order.",
+      "es": "Los hijos se visitan de izquierda a derecha y las hojas se evalúan en el orden del árbol."
+    },
+    {
+      "en": "α is the best value MAX can guarantee so far; β is the best value MIN can guarantee so far.",
+      "es": "α es el mejor valor que MAX puede garantizar hasta ahora; β es el mejor valor que MIN puede garantizar hasta ahora."
+    },
+    {
+      "en": "The tree and the minimax answer are unchanged; a cut is allowed exactly when β ≤ α.",
+      "es": "El árbol y la respuesta minimax no cambian; solo se permite un corte cuando β ≤ α."
+    }
+  ],
+  "tree": {
+    "label": { "en": "Root — robot chooses (MAX)", "es": "Raíz — elige el robot (MAX)" },
+    "children": [
+      {
+        "label": { "en": "Northern detour (MIN)", "es": "Desvío norte (MIN)" },
+        "children": [
+          { "label": { "en": "Northern outcome 1", "es": "Resultado norte 1" }, "value": 7 },
+          { "label": { "en": "Northern outcome 2", "es": "Resultado norte 2" }, "value": 4 }
+        ]
+      },
+      {
+        "label": { "en": "Southern detour (MIN)", "es": "Desvío sur (MIN)" },
+        "children": [
+          { "label": { "en": "Southern outcome 1", "es": "Resultado sur 1" }, "value": 3 },
+          { "label": { "en": "Southern outcome 2", "es": "Resultado sur 2" }, "value": 6 }
+        ]
+      }
+    ]
+  }
+}

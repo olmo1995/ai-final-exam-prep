@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "modules": {
+    "m01": {
+      "title": "Fundamentos: estados, entornos y el pipeline de la IA",
+      "shortTitle": "Fundamentos",
+      "blurb": "Qué es un agente de IA, qué contiene un estado y los seis métodos de decisión que compara el examen.",
+      "summary": "Define el bucle agente–entorno, qué debe contener el estado de un robot, cómo las propiedades del entorno seleccionan un método y en qué se diferencian los seis métodos del examen por la información que usan y el criterio que optimizan.",
+      "sectionHeadings": [
+        "El bucle agente–entorno",
+        "Qué contiene un estado",
+        "Las propiedades del entorno seleccionan el método",
+        "Seis métodos, seis criterios de decisión",
+        "Tareas de predicción y el pipeline de aprendizaje"
+      ],
+      "learningGoals": [
+        "Definir agente, estado, entorno, percepto y acción con el ejemplo del robot de reparto.",
+        "Explicar qué información registra un estado y por qué son falsos los distractores del examen.",
+        "Asociar cada uno de los seis métodos del examen a su fuente de información y a su criterio de decisión.",
+        "Clasificar una tarea de predicción como clasificación o regresión a partir de la descripción del conjunto de datos.",
+        "Recorrer el pipeline de aprendizaje supervisado y explicar por qué una predicción todavía no es un plan seguro."
+      ],
+      "examTips": [
+        "Fíjate en la columna objetivo: palabras como 'label', 'class' o 'safe/unsafe' indican clasificación; 'minutes', 'cost' o 'amount' indican regresión.",
+        "En la pregunta integrada de los seis métodos, indica siempre el criterio: el menor g, el menor f, el mejor peor caso, la mayor utilidad esperada (expected utility, EU) o el mayor valor Q.",
+        "En las preguntas sobre el estado, elimina toda opción que hable del programa, la fuente, el nombre del algoritmo o el número de reglas.",
+        "En la pregunta de predicción a acción, escribe el pipeline en orden: predicción hacia delante → pérdida → gradiente → actualización de parámetros, y luego la advertencia de seguridad.",
+        "Nunca digas que un modelo «encuentra la ruta»; di que predice una puntuación o un tiempo que ayuda a elegir la ruta."
+      ],
+      "commonTraps": [
+        "Llamar al estado «el algoritmo» o «el árbol de búsqueda»; un estado es la descripción del mundo y del robot.",
+        "Llamar clasificación a la predicción de tiempo porque los datos están en una tabla; un objetivo numérico es regresión.",
+        "Afirmar que la salida de un modelo entrenado puede dirigir el robot directamente; las predicciones son entradas para la planificación y las reglas de seguridad, no sustitutos de ellas."
+      ],
+      "checklist": [
+        "Puedo definir agente, estado, entorno, percepto y acción en una línea cada uno.",
+        "Puedo enumerar las variables de estado del robot de reparto y el método que usa cada una.",
+        "Puedo nombrar los seis métodos del examen con su información y su criterio de decisión.",
+        "Puedo clasificar una predicción como clasificación o regresión a partir de la columna objetivo.",
+        "Puedo escribir los cuatro pasos del pipeline de aprendizaje supervisado en orden.",
+        "Puedo explicar por qué una predicción por sí sola no garantiza una ruta segura."
+      ]
+    },
+    "m02": {
+      "title": "Fundamentos de búsqueda en grafos: BFS y DFS",
+      "shortTitle": "BFS y DFS",
+      "blurb": "La disciplina de la frontera (frontier), las garantías y las pruebas de «menos aristas» de las preguntas tipo test.",
+      "summary": "Explica la disciplina de la frontera (frontier): una cola FIFO da a BFS una expansión nivel por nivel y rutas con menos aristas en mapas sin pesos, mientras que una pila LIFO da a DFS una expansión en profundidad sin ninguna garantía de optimalidad.",
+      "sectionHeadings": [
+        "Problemas de búsqueda y la frontera",
+        "BFS: menos aristas nivel por nivel",
+        "DFS: sumergirse en profundidad con una pila",
+        "Garantías: las dos preguntas iniciales de verdadero/falso",
+        "Preguntas de traza y reglas de decisión"
+      ],
+      "learningGoals": [
+        "Trazar BFS y DFS a mano en un grafo dirigido pequeño y escribir el orden de expansión.",
+        "Explicar por qué BFS devuelve una ruta con menos aristas y DFS no.",
+        "Indicar la estructura de datos de la frontera, el coste de memoria y la completitud de cada método.",
+        "Responder a las afirmaciones de verdadero o falso sobre BFS y DFS con una justificación de una línea."
+      ],
+      "examTips": [
+        "En las trazas de orden de expansión, deja una línea de frontera después de cada extracción (pop); el desarrollo es donde se ganan los puntos del método.",
+        "Di «menos aristas» para BFS y nunca «ruta más barata», salvo que el enunciado diga que todas las aristas cuestan lo mismo.",
+        "El desempate en BFS/DFS sigue el orden de vecinos dado en el enunciado; indica en una línea el orden que has usado.",
+        "Si la pregunta pide la ruta, reconstrúyela siguiendo los punteros al padre (parent); no la leas directamente de la frontera."
+      ],
+      "commonTraps": [
+        "Afirmar que BFS encuentra la ruta de coste mínimo cuando los costes difieren: minimiza el número de aristas, no el coste.",
+        "Llamar a DFS «completa y óptima en grafos finitos»: solo es completa si se gestionan los ciclos y nunca es óptima en coste.",
+        "Olvidar el conjunto de visitados (visited set), que convierte las trazas de BFS/DFS en bucles infinitos en mapas del campus con ciclos."
+      ],
+      "checklist": [
+        "Puedo trazar BFS con una cola y DFS con una pila en un mapa pequeño.",
+        "Puedo indicar el orden de expansión y reconstruir la ruta objetivo con los padres.",
+        "Puedo explicar la garantía de menos aristas y su condición de costes iguales.",
+        "Puedo nombrar la estructura de la frontera, el coste de memoria y la completitud de cada método.",
+        "Puedo responder «Falso», con un motivo, a las afirmaciones de Paper B §II.1 y Paper C §II.1.",
+        "Sé que costes de arista distintos implican UCS o A*, no BFS ni DFS."
+      ]
+    },
+    "m03": {
+      "title": "Búsqueda de coste uniforme (UCS)",
+      "shortTitle": "Coste uniforme (UCS)",
+      "blurb": "Expansión ordenada por coste con el coste acumulado (g) g(n); comparar rutas completas y elegir la más barata.",
+      "summary": "UCS expande el nodo de la frontera con el menor coste acumulado (g) g(n), lo que la hace óptima en coste para aristas no negativas; el examen la usa para sumar rutas completas y elegir la más barata.",
+      "sectionHeadings": [
+        "Por qué existe UCS",
+        "El mecanismo de UCS",
+        "Traza resuelta: las tres rutas de los exámenes",
+        "Preguntas de total de ruta (B §III.1, C §III.1)",
+        "Trampas de examen y la regla de decisión"
+      ],
+      "learningGoals": [
+        "Calcular el coste total de una ruta completa dada sumando los costes de sus aristas.",
+        "Explicar por qué UCS expande la ruta con el menor coste acumulado (g).",
+        "Trazar una expansión de UCS en un mapa ponderado del campus y decidir cuándo parar.",
+        "Comparar UCS con BFS y A* y justificar qué método espera una pregunta."
+      ],
+      "examTips": [
+        "En las preguntas de total de ruta, escribe la suma de forma explícita: los puntos de método sobreviven a un pequeño fallo aritmético.",
+        "Los empates en g se rompen con el orden indicado (normalmente alfabético); indica en una línea el criterio de desempate que has usado.",
+        "Si la pregunta pide qué nodo de la frontera se expande primero, compara solo los valores de g; la h pertenece a A*.",
+        "Justifica el ganador con «el menor coste total entre las rutas completas dadas», no solo con «la ruta más corta».",
+        "Si dudas de si el mapa es ponderado, revisa el enunciado: costes de arista distintos implican UCS/A*; costes iguales implican BFS."
+      ],
+      "commonTraps": [
+        "Parar cuando el objetivo se genera por primera vez en lugar de cuando se extrae de la frontera, lo que puede devolver una ruta cara.",
+        "Expandir por menos aristas, que es el comportamiento de BFS, no de UCS.",
+        "Tratar g(n) como una estimación: g es el coste acumulado real; h es la estimación."
+      ],
+      "checklist": [
+        "Puedo sumar los costes de arista de una ruta completa y comparar tres rutas.",
+        "Puedo decir qué nodo de la frontera expande UCS a continuación a partir de sus valores de g.",
+        "Puedo trazar UCS con una cola de prioridad (priority queue) y actualizar un hijo cuando aparece una ruta más barata.",
+        "Puedo explicar por qué la comprobación de objetivo se hace al expandir, no al generar.",
+        "Puedo nombrar la condición (costes no negativos) bajo la que UCS es óptima.",
+        "Puedo explicar por qué UCS se parece a BFS cuando todos los costes de arista son iguales."
+      ]
+    },
+    "m04": {
+      "title": "Búsqueda A* y heurísticas",
+      "shortTitle": "A* y heurísticas",
+      "blurb": "f = g + h, la prioridad de expansión y por qué h = 0 convierte A* en UCS.",
+      "summary": "A* expande el nodo de la frontera con el menor f(n) = g(n) + h(n), combinando el coste real hasta ahora con una estimación del coste hasta el objetivo; h = 0 la convierte exactamente en UCS.",
+      "sectionHeadings": [
+        "A* = UCS más una estimación hacia el objetivo",
+        "Heurísticas: qué hace que h sea utilizable",
+        "Preguntas de evaluación de nodos (B §III.2, C §III.2)",
+        "Por qué h = 0 hace que A* sea igual a UCS",
+        "Reglas de decisión y trampas clásicas"
+      ],
+      "learningGoals": [
+        "Indicar el significado de g(n), h(n) y f(n) sin confundirlos.",
+        "Calcular f para cada nodo de la frontera e identificar el nodo de mayor prioridad.",
+        "Explicar por qué h(n) = 0 convierte A* en UCS y por qué una h admisible preserva la optimalidad.",
+        "Escribir una respuesta de evaluación de nodos de A* que obtenga la nota completa en las preguntas tipo examen."
+      ],
+      "examTips": [
+        "Escribe el cálculo de f para cada nodo: una suma visible por nodo es el punto más barato del examen.",
+        "En las preguntas de símbolos, recuerda: g = desde el inicio, h = hasta el objetivo, f = total; las opciones incorrectas intercambian las direcciones.",
+        "Indica el ganador en la forma exigida, p. ej. «B tiene el menor f = 7, así que se expande primero».",
+        "Siempre que una pregunta fije h = 0, responde «A* se convierte en UCS, prioridad g» en lugar de «se elimina la heurística»."
+      ],
+      "commonTraps": [
+        "Elegir el menor g en vez del menor f: A* no es UCS.",
+        "Pensar que una heurística mayor da más prioridad: se minimiza f = g + h, así que una h grande baja la prioridad.",
+        "Olvidar que la admisibilidad es la condición de optimalidad; A* con una h que sobreestima puede equivocarse."
+      ],
+      "checklist": [
+        "Puedo definir g, h y f con precisión y no intercambiarlos.",
+        "Puedo calcular f para una frontera y decir qué nodo se expande después.",
+        "Puedo reproducir las respuestas de evaluación de nodos de Paper B y Paper C.",
+        "Puedo explicar por qué h = 0 hace que A* sea igual a UCS.",
+        "Puedo enunciar la condición de admisibilidad y por qué importa.",
+        "Puedo nombrar las trampas: el menor g, la mayor h y parar al generar."
+      ]
+    },
+    "m05": {
+      "title": "Minimax y poda alfa-beta (alpha-beta pruning)",
+      "shortTitle": "Minimax",
+      "blurb": "Respaldo MAX/MIN, utilidades, la garantía del peor caso y la poda alfa-beta.",
+      "summary": "Respaldar las utilidades de las hojas a través de niveles MAX y MIN alternos para que el robot elija el movimiento con el mejor peor caso y, después, usar la poda alfa-beta (alpha-beta pruning) para podar ramas que no pueden cambiar esa decisión.",
+      "sectionHeadings": [
+        "Árboles de juego: MAX, MIN y utilidades",
+        "La regla de respaldo (backup) y los árboles de los exámenes",
+        "Leer árboles más profundos",
+        "Poda alfa-beta",
+        "Reglas de decisión y afirmaciones de los exámenes"
+      ],
+      "learningGoals": [
+        "Identificar nodos MAX y MIN y evaluar un árbol de juego pequeño de abajo arriba.",
+        "Calcular los valores MIN, el valor de la raíz MAX y la ruta elegida en los árboles tipo examen.",
+        "Explicar por qué MAX debe considerar la respuesta desfavorable de MIN.",
+        "Aplicar la prueba de poda alfa-beta y explicar por qué la poda no cambia la respuesta."
+      ],
+      "examTips": [
+        "Dibuja los niveles MAX/MIN alternos antes de calcular nada; la mayoría de los errores son etiquetas de nivel mal puestas.",
+        "Escribe min(7,4) = 4 en lugar de solo 4: la llamada a función visible es un punto de método.",
+        "Indica la ruta elegida Y el valor de la raíz; normalmente la pregunta pide ambos.",
+        "Para alfa-beta, nombra la rama podada y di que la respuesta final es igual a la de minimax; la poda nunca cambia el valor."
+      ],
+      "commonTraps": [
+        "Intercambiar los papeles: MIN toma el mínimo, no el máximo; MAX toma el máximo.",
+        "Elegir la ruta con la utilidad de hoja más alta en lugar del mejor valor respaldado por MIN.",
+        "Creer que alfa-beta cambia el valor de la raíz; solo omite evaluaciones que no pueden afectarlo."
+      ],
+      "checklist": [
+        "Puedo etiquetar los niveles MAX y MIN en un árbol pequeño.",
+        "Puedo respaldar utilidades de abajo arriba y calcular el valor de la raíz.",
+        "Puedo reproducir las respuestas de minimax de Paper B y Paper C con la ruta elegida.",
+        "Puedo explicar por qué MAX tiene en cuenta la respuesta desfavorable de MIN.",
+        "Puedo enunciar la condición de poda α ≥ β y encontrar una rama podada.",
+        "Puedo responder a las afirmaciones de Paper B §II.3 y Paper C §II.3 con argumentos."
+      ]
+    },
+    "m06": {
+      "title": "Reglas, encadenamiento hacia delante (forward chaining) y planificación",
+      "shortTitle": "Reglas y planificación",
+      "blurb": "Reglas SI-ENTONCES, encadenamiento hacia delante, prioridad de reglas y precondiciones y efectos de las acciones.",
+      "summary": "Representar el conocimiento del robot como reglas SI-ENTONCES, disparar la primera regla que coincide en orden de prioridad, encadenar hechos hacia delante hasta conclusiones y describir las acciones de planificación mediante sus precondiciones y efectos.",
+      "sectionHeadings": [
+        "La anatomía de una regla SI-ENTONCES",
+        "Prioridad de reglas: gana la primera rama que coincide",
+        "Encadenamiento hacia delante: de hechos a conclusiones",
+        "Acciones de planificación: precondiciones y efectos",
+        "Agentes de reglas: límites y reglas de decisión"
+      ],
+      "learningGoals": [
+        "Identificar la condición, la acción y el efecto en una regla SI-ENTONCES.",
+        "Trazar un programa de prioridad de reglas y predecir las dos salidas impresas.",
+        "Aplicar el encadenamiento hacia delante desde hechos conocidos hasta una conclusión, paso a paso.",
+        "Comprobar si una acción de planificación o un plan completo es válido a partir de las precondiciones y los efectos."
+      ],
+      "examTips": [
+        "Para leer código, recorre los if de arriba abajo y para en la primera condición verdadera; nunca ejecutes todas las ramas.",
+        "Para las preguntas tipo test de «nombrar la parte», fíjate en el enunciado: «solo después de / requiere» = precondición, «cambia de … a …» = efecto.",
+        "Para el encadenamiento hacia delante, numera los pasos y muestra qué regla se dispara en cada uno.",
+        "En las respuestas integradas, di que las reglas son guiadas por datos y explicables, pero necesitan reglas escritas a mano y no manejan la incertidumbre."
+      ],
+      "commonTraps": [
+        "Ejecutar todas las reglas que coinciden en lugar de solo la primera rama que coincide.",
+        "Confundir el efecto de una acción con su precondición, especialmente en Paper B §I.7 y Paper C §I.6.",
+        "Suponer que un plan es válido solo por su último paso; la precondición de cada acción debe cumplirse cuando se ejecuta."
+      ],
+      "checklist": [
+        "Puedo etiquetar la condición, la acción y el efecto de una regla.",
+        "Puedo trazar los programas de prioridad de reglas de Paper B y Paper C y dar ambas salidas.",
+        "Puedo explicar por qué el orden de las reglas cambia la acción.",
+        "Puedo ejecutar una cadena de encadenamiento hacia delante desde hechos hasta una conclusión.",
+        "Puedo comprobar una acción y un plan frente a precondiciones y efectos.",
+        "Puedo indicar las fortalezas y los límites de los sistemas basados en reglas."
+      ]
+    },
+    "m07": {
+      "title": "Inferencia bayesiana y regla de Bayes",
+      "shortTitle": "Regla de Bayes",
+      "blurb": "Probabilidad condicional, regla de Bayes y actualización de la creencia a partir de la observación de un sensor.",
+      "summary": "Actualizar la creencia de un robot cuando se activa un sensor: construir la evidencia con la probabilidad total y después convertir la verosimilitud (likelihood) P(evidence | state) en la probabilidad posterior (posterior) P(state | evidence) con la regla de Bayes.",
+      "sectionHeadings": [
+        "Creencias, no hechos",
+        "Probabilidad total: primero el denominador",
+        "Regla de Bayes: de la verosimilitud a la posterior",
+        "Versión de Paper C: la misma receta, otros números",
+        "Lo que la inferencia bayesiana puede y no puede hacer"
+      ],
+      "learningGoals": [
+        "Explicar por qué una lectura de sensor es evidencia y no una prueba para un robot de reparto.",
+        "Calcular la probabilidad marginal de una observación con la regla de la probabilidad total.",
+        "Aplicar la regla de Bayes para convertir una verosimilitud en una probabilidad posterior.",
+        "Nombrar la a priori (prior), la verosimilitud, la evidencia y la posterior en un problema de examen.",
+        "Explicar lo que la inferencia bayesiana no hace: no encuentra ni verifica rutas."
+      ],
+      "examTips": [
+        "Escribe la fórmula antes de sustituir los números: solo la línea de la probabilidad total suele dar puntos de método.",
+        "Usa la a priori complementaria P(not H) = 1 − P(H) en la segunda rama; nunca inventes una a priori extra.",
+        "Indica la interpretación con palabras (la lectura eleva la probabilidad de la a priori a la posterior).",
+        "En la pregunta combinada de 8 puntos, termina la posterior exacta y llévala después a la parte de utilidad esperada."
+      ],
+      "commonTraps": [
+        "Usar solo una rama al calcular P(evidence), de modo que el denominador queda demasiado pequeño.",
+        "Confundir la verosimilitud P(E | H) con la posterior P(H | E).",
+        "Olvidar comprobar que la posterior y su complementaria suman 1."
+      ],
+      "checklist": [
+        "Puedo escribir la regla de Bayes de memoria y nombrar cada término.",
+        "Puedo calcular P(evidence) con la regla de la probabilidad total para los números de ambos exámenes.",
+        "Puedo obtener P(rain | wet) = 0.60 para Paper B y 2/3 para Paper C.",
+        "Puedo comprobar que las posteriores suman 1 usando la complementaria.",
+        "Puedo explicar por qué la inferencia bayesiana por sí sola no produce una ruta segura.",
+        "Puedo conectar una probabilidad posterior con el siguiente cálculo de utilidad esperada."
+      ]
+    },
+    "m08": {
+      "title": "Utilidad esperada y decisiones bajo incertidumbre",
+      "shortTitle": "Utilidad esperada",
+      "blurb": "Utilidades ponderadas por probabilidad: cómo un robot compara rutas arriesgadas y elige una acción.",
+      "summary": "Comparar rutas arriesgadas del robot por su utilidad ponderada por probabilidad: multiplicar la utilidad de cada resultado por su probabilidad, sumar y elegir la acción con la mayor utilidad esperada (expected utility, EU).",
+      "sectionHeadings": [
+        "Por qué la utilidad esperada",
+        "La fórmula y el método",
+        "Ejemplo resuelto: Paper B §III.4",
+        "Ejemplo resuelto: Paper C §III.4",
+        "Leer el código de EU (Paper B §IV.2)",
+        "Por qué importa la actualización, y trampas de examen"
+      ],
+      "learningGoals": [
+        "Definir la utilidad esperada y explicar por qué encaja con decisiones de resultados inciertos.",
+        "Calcular la EU de dos acciones a partir de una tabla de probabilidades y utilidades.",
+        "Usar una posterior de Bayes del módulo m07 como probabilidad en un cálculo de EU.",
+        "Trazar una función Python corta de EU e indicar su salida impresa.",
+        "Escribir la frase de decisión que espera la rúbrica de corrección."
+      ],
+      "examTips": [
+        "Muestra las dos líneas de multiplicación para cada acción: los puntos son por los productos, no solo por los totales.",
+        "Usa la posterior de Bayes como p cuando la pregunta empieza con una observación de sensor.",
+        "Comprueba que p y 1 − p suman 1 antes de multiplicar.",
+        "Termina con la comparación de una línea que nombre la mejor ruta y su valor de EU."
+      ],
+      "commonTraps": [
+        "Usar la probabilidad a priori (prior) en lugar de la posterior después de la evidencia.",
+        "Elegir la acción con la mayor utilidad individual en vez de la mayor utilidad esperada.",
+        "Desalinear las columnas de probabilidad y utilidad (usar el peso de lluvia con la utilidad de sol)."
+      ],
+      "checklist": [
+        "Puedo enunciar la fórmula de la EU y explicar cada símbolo.",
+        "Puedo calcular EU(outdoor) = 5.8 y EU(corridor) = 7.2 con los números de Paper B.",
+        "Puedo calcular EU(outdoor) = 5 y EU(corridor) ≈ 6.667 con los números de Paper C.",
+        "Puedo trazar el código de EU de Paper B y escribir su salida impresa exacta.",
+        "Puedo explicar por qué usar la a priori cambia la ruta elegida.",
+        "Puedo escribir la frase de decisión con la elección, el criterio y los números."
+      ]
+    },
+    "m09": {
+      "title": "Aprendizaje supervisado: clasificación frente a regresión",
+      "shortTitle": "Aprendizaje supervisado",
+      "blurb": "Etiquetas frente a números, el pipeline de entrenamiento y por qué una predicción no es un plan seguro.",
+      "summary": "Decidir si una tarea predice una etiqueta (clasificación) o un número (regresión), describir el pipeline de entrenamiento en orden y explicar cómo las predicciones apoyan la planificación del robot sin sustituirla nunca.",
+      "sectionHeadings": [
+        "El planteamiento del aprendizaje supervisado",
+        "Clasificación: predecir una etiqueta",
+        "Regresión: predecir un número",
+        "El pipeline de entrenamiento, en orden",
+        "De la predicción a la acción",
+        "Cuando el modelo se equivoca"
+      ],
+      "learningGoals": [
+        "Distinguir clasificación de regresión por el tipo de etiqueta del conjunto de datos.",
+        "Explicar cómo una probabilidad de seguridad puede filtrar rutas candidatas.",
+        "Explicar cómo se comparan los tiempos de entrega predichos entre rutas seguras.",
+        "Enumerar los pasos de entrenamiento en orden: predicción, pérdida, gradiente y actualización de parámetros.",
+        "Explicar por qué una predicción por sí sola no garantiza una ruta segura y ejecutable."
+      ],
+      "examTips": [
+        "Nombra la tarea según el tipo de etiqueta: safe/unsafe es clasificación, minutes es regresión.",
+        "Menciona que la salida de una clasificación puede ser una probabilidad, luego un umbral y luego un filtro de rutas.",
+        "Para la regresión, indica la condición «entre las rutas que cumplen las mismas restricciones de seguridad» antes de comparar tiempos.",
+        "Da el pipeline de entrenamiento en el orden exacto: predicción, pérdida, gradiente, actualización."
+      ],
+      "commonTraps": [
+        "Llamar clasificación a la predicción de tiempo porque la decisión de ruta tiene una respuesta final discreta.",
+        "Comparar tiempos predichos sin exigir antes que las rutas sean seguras.",
+        "Afirmar que la predicción de un modelo garantiza una ruta segura o sustituye a la planificación."
+      ],
+      "checklist": [
+        "Puedo definir clasificación y regresión con un ejemplo de examen de cada una.",
+        "Puedo explicar cómo una probabilidad de seguridad filtra rutas candidatas.",
+        "Puedo filtrar tres rutas con un umbral y después elegir el menor tiempo predicho.",
+        "Puedo enumerar el pipeline de entrenamiento en el orden correcto.",
+        "Puedo explicar por qué una predicción por sí sola no garantiza una ruta final segura.",
+        "Puedo nombrar un motivo por el que un modelo aprendido puede fallar en una ruta nueva."
+      ]
+    },
+    "m10": {
+      "title": "Regresión logística y descenso de gradiente (gradient descent)",
+      "shortTitle": "Regresión logística",
+      "blurb": "sigmoid, entropía cruzada binaria (binary cross-entropy), dz = p − y y una actualización de parámetros al estilo del examen.",
+      "summary": "Convertir una suma ponderada en una probabilidad de clase 1 con la sigmoid y después dar un paso de descenso de gradiente (gradient descent): dz = p − y, dw = dz·x, db = dz, actualizar w y b, y decir si p sube o baja.",
+      "sectionHeadings": [
+        "De la suma ponderada a la probabilidad",
+        "Pérdida: entropía cruzada binaria",
+        "De dónde sale dz = p − y (regla de la cadena)",
+        "Por qué dw = dz·x y db = dz",
+        "La regla de actualización y la dirección de p",
+        "Actualizaciones resueltas para ambos exámenes"
+      ],
+      "learningGoals": [
+        "Calcular el logit z = w·x + b y la probabilidad p = sigmoid(z).",
+        "Explicar cómo la pérdida de entropía cruzada binaria recompensa las predicciones correctas y con confianza.",
+        "Deducir dz = p − y con la regla de la cadena para la sigmoid más la entropía cruzada.",
+        "Realizar un paso de descenso de gradiente e indicar si p para la misma x aumenta o disminuye.",
+        "Evitar los errores de signo, de factor x y de orden que cuestan puntos de método."
+      ],
+      "examTips": [
+        "Usa p − y, no y − p; el signo vale un punto.",
+        "Multiplica dz por x para dw y por 1 para db; nunca uses la misma fórmula para ambos.",
+        "Mantén cuatro decimales; las dos claves de corrección lo hacen (2.396, −0.1396, 0.3708, 0.0354).",
+        "Responde a la pregunta de dirección comparando la nueva z o el signo de dz, no solo con «cambia»."
+      ],
+      "commonTraps": [
+        "Calcular dw = dz y olvidar el factor de entrada x.",
+        "Usar un signo más en la actualización, de modo que el ascenso de gradiente empeora la pérdida.",
+        "Confundir p (la probabilidad predicha de clase 1) con la etiqueta verdadera y.",
+        "Decir que p aumenta cuando y = 0; la etiqueta indica que la clase verdadera es 0, así que la actualización empuja p hacia abajo."
+      ],
+      "checklist": [
+        "Puedo calcular z y p para unos w, b, x dados.",
+        "Puedo escribir la pérdida BCE y dL/dp = (p − y)/(p(1 − p)).",
+        "Puedo explicar por qué dz = p − y tras multiplicar por p(1 − p).",
+        "Puedo calcular dw = dz·x y db = dz.",
+        "Puedo realizar la actualización de Paper B y concluir que p disminuye.",
+        "Puedo realizar la actualización de Paper C y concluir que p aumenta.",
+        "Puedo explicar el papel de la tasa de aprendizaje (learning rate) η en la actualización."
+      ]
+    },
+    "m11": {
+      "title": "Aprendizaje por refuerzo y Q-learning",
+      "shortTitle": "Q-learning",
+      "blurb": "Q(s, a), recompensa inmediata, retorno futuro, factor de descuento γ y la actualización por diferencia temporal.",
+      "summary": "Estimar qué buena es cada acción con Q(s, a): combinar la recompensa inmediata con el mejor valor futuro descontado y después mover Q una fracción α hacia ese objetivo.",
+      "sectionHeadings": [
+        "Aprender de la interacción, no de etiquetas",
+        "Retorno y factor de descuento",
+        "La actualización por diferencia temporal (temporal difference)",
+        "Ejemplo resuelto: Paper B §IV.3",
+        "Ejemplo resuelto: Paper C §IV.3 y actualizaciones repetidas",
+        "Enunciados de examen y trampas"
+      ],
+      "learningGoals": [
+        "Explicar en qué se diferencia el aprendizaje por refuerzo (reinforcement learning) del aprendizaje supervisado y de la búsqueda.",
+        "Calcular un retorno descontado y explicar el papel de γ.",
+        "Escribir y aplicar la actualización por diferencia temporal (TD) para Q(s, a).",
+        "Calcular el objetivo TD, el error TD y la Q actualizada con los números de ambos exámenes.",
+        "Indicar por qué Q-learning no necesita un modelo de probabilidades de transición."
+      ],
+      "examTips": [
+        "Escribe primero la línea del objetivo: r + γ × next_best. Ahí están la mayoría de los puntos.",
+        "Calcula el error TD de forma explícita y multiplícalo después por α; no te saltes la aritmética.",
+        "Indica si Q sube o baja y por qué: un error TD positivo significa que el valor era demasiado bajo.",
+        "Para las preguntas de salida, mantén un decimal en el objetivo y decimales exactos en Q: 6.0 2.625 y 4.0 3.5."
+      ],
+      "commonTraps": [
+        "Usar la Q actual en lugar de la mejor Q del siguiente estado en el objetivo.",
+        "Omitir γ o tratar Q como solo la recompensa inmediata.",
+        "Sumar α·(Q − target) en vez de α·(target − Q), lo que mueve Q en la dirección equivocada."
+      ],
+      "checklist": [
+        "Puedo explicar en qué se diferencia el RL del aprendizaje supervisado y de la búsqueda de rutas.",
+        "Puedo calcular un retorno descontado para una secuencia corta de recompensas.",
+        "Puedo escribir de memoria el objetivo TD y la regla de actualización.",
+        "Puedo calcular la actualización de Paper B: objetivo 6.0, Q 2.625.",
+        "Puedo calcular la actualización de Paper C: objetivo 4.0, Q 3.5.",
+        "Puedo explicar por qué Q-learning no necesita probabilidades de transición.",
+        "Puedo indicar qué controla γ y qué controla α."
+      ]
+    },
+    "m12": {
+      "title": "Trazado de código Python y estrategia de examen",
+      "shortTitle": "Código y estrategia",
+      "blurb": "Trazar la salida de Python sin ordenador y después convertir el conocimiento en puntos el día del examen.",
+      "summary": "Trazar la salida de Python sin ordenador usando una tabla de estado, reglas if de primera coincidencia y min con key, y después convertir 120 minutos en 100 puntos con un plan de tiempo fijo.",
+      "sectionHeadings": [
+        "Cómo son las preguntas de lectura de código",
+        "El método de trazado en seis pasos",
+        "Agentes de reglas: prioridad del if",
+        "Diccionarios, comprensiones y min con key",
+        "Llamadas a funciones: código de EU y Q-learning",
+        "El plan de examen de 120 minutos"
+      ],
+      "learningGoals": [
+        "Trazar programas cortos de Python línea a línea e indicar la salida impresa exacta.",
+        "Aplicar la regla de primera coincidencia a cadenas de if y explicar por qué el orden de las líneas decide el resultado.",
+        "Evaluar comprensiones de diccionarios y min con una función key.",
+        "Formatear la salida de números en coma flotante exactamente como la imprime Python.",
+        "Seguir un plan de tiempo de 120 minutos que encaje con los puntos del examen."
+      ],
+      "examTips": [
+        "Escribe siempre la tabla de estado antes de evaluar el primer print; la línea de mutación entre llamadas es la trampa.",
+        "Lee las condiciones if en orden de código: la primera rama verdadera retorna y el resto nunca se ejecuta.",
+        "Para min con key, compara los valores mapeados, no las claves del diccionario.",
+        "Escribe la salida exactamente: conserva .0, un espacio entre argumentos separados por comas y las claves del diccionario entre comillas simples.",
+        "Dedica unos 1.2 minutos por punto; nunca dejes que una pregunta tipo test de 2 puntos te lleve más de 3 minutos."
+      ],
+      "commonTraps": [
+        "Reordenar las ramas if por importancia aparente en lugar del orden de las líneas del código.",
+        "Llamar a min(scores) sin key e imprimir la clave menor en orden alfabético.",
+        "Quitar los decimales de los números en coma flotante impresos (escribir 6 en lugar de 6.0).",
+        "Trazar la segunda llamada a función con el estado original en vez del estado tras la línea de mutación."
+      ],
+      "checklist": [
+        "Puedo trazar el agente de reglas de Paper B y escribir move y después charge.",
+        "Puedo trazar el agente de reglas de Paper C y escribir stop y después charge.",
+        "Puedo evaluar el diccionario de ranking de A* e imprimir {'A': 7, 'B': 6, 'C': 7} y después B.",
+        "Puedo trazar el código de EU y escribir 5.8 7.2.",
+        "Puedo trazar las dos actualizaciones de Q y escribir 6.0 2.625 y 4.0 3.5.",
+        "Puedo explicar la prioridad de primera coincidencia y min con key en una frase cada una.",
+        "Puedo seguir el plan por secciones de 120 minutos y reservar tiempo de revisión.",
+        "Puedo formatear floats, cadenas y salidas de print separadas por comas exactamente."
+      ]
+    }
+  }
+}

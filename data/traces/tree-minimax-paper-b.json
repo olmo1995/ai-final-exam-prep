@@ -1,0 +1,49 @@
+{
+  "id": "tree-minimax-paper-b",
+  "kind": "tree",
+  "method": "minimax",
+  "module": "m05",
+  "papers": ["Paper B §III.3"],
+  "questionIds": ["pb-calc-03"],
+  "title": {
+    "en": "Minimax — back up the worst case",
+    "es": "Minimax — respaldar el peor caso"
+  },
+  "subtitle": {
+    "en": "Paper B §III.3: two detours, two outcomes each",
+    "es": "Paper B §III.3: dos desvíos, dos resultados cada uno"
+  },
+  "goal": {
+    "en": "Which detour guarantees the best worst case?",
+    "es": "¿Qué desvío garantiza el mejor peor caso?"
+  },
+  "assumptions": [
+    {
+      "en": "Leaf numbers are robot utilities: higher is better.",
+      "es": "Los números de las hojas son utilidades (utility) del robot: mayor es mejor."
+    },
+    {
+      "en": "MIN selects the smallest child value and MAX selects the largest child value.",
+      "es": "MIN selecciona el menor valor de sus hijos y MAX el mayor valor de sus hijos."
+    }
+  ],
+  "tree": {
+    "label": { "en": "Root — robot chooses (MAX)", "es": "Raíz — elige el robot (MAX)" },
+    "children": [
+      {
+        "label": { "en": "Northern detour (MIN)", "es": "Desvío norte (MIN)" },
+        "children": [
+          { "label": { "en": "Northern outcome 1", "es": "Resultado norte 1" }, "value": 7 },
+          { "label": { "en": "Northern outcome 2", "es": "Resultado norte 2" }, "value": 4 }
+        ]
+      },
+      {
+        "label": { "en": "Southern detour (MIN)", "es": "Desvío sur (MIN)" },
+        "children": [
+          { "label": { "en": "Southern outcome 1", "es": "Resultado sur 1" }, "value": 3 },
+          { "label": { "en": "Southern outcome 2", "es": "Resultado sur 2" }, "value": 6 }
+        ]
+      }
+    ]
+  }
+}

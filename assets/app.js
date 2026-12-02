@@ -10,6 +10,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const view = () => document.getElementById('view');
+  const L10N = window.L10N || { lang: 'en', t: (k) => k, pick: (o) => (typeof o === 'string' ? o : (o && o.en) || '') };
+  const T = (k, p) => L10N.t(k, p);
+  const P = (o) => L10N.pick(o);
+  const escT = (k, p) => App.esc(T(k, p));
+  App.t = T;
+  App.pick = P;
 
   /* ---------------------------------------------------------- utils */
   const HTML_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -118,6 +124,7 @@
   const STORE_KEY = 'aifx.v1';
   const DEFAULT_STORE = {
     theme: null,
+    lang: null,
     answers: {},
     attempts: [],
     checklist: {},
@@ -161,6 +168,9 @@
     exams: [],
     examsById: new Map(),
     cheatsheet: null,
+    visualIndex: [],
+    visualConcepts: null,
+    moduleEs: null,
   };
 
   async function getJson(url) {
@@ -200,6 +210,20 @@
     if (course.cheatsheet) {
       try { App.data.cheatsheet = await getJson(course.cheatsheet); } catch (e) { App.data.cheatsheet = null; }
     }
+
+    // Visual learning layer + Spanish module metadata (optional files: tolerate absence).
+    try {
+      const idx = await getJson('data/traces/index.json');
+      App.data.visualIndex = (idx && idx.traces) || [];
+    } catch (e) { App.data.visualIndex = []; }
+    try { App.data.visualConcepts = await getJson('data/visual-concepts.json'); } catch (e) { App.data.visualConcepts = null; }
+    try {
+      const es = await getJson('data/i18n/modules.es.json');
+      App.data.moduleEs = (es && es.modules) || null;
+    } catch (e) { App.data.moduleEs = null; }
+    if (window.Visual && window.Visual.setData) {
+      window.Visual.setData({ index: App.data.visualIndex, concepts: App.data.visualConcepts });
+    }
   };
 
   /* ---------------------------------------------------------- derived progress */
@@ -237,6 +261,34 @@
       total: qs.length, answered, correct,
       accuracy: App.pct(correct, answered),
       percent: App.pct(answered, qs.length),
+    };
+  };
+
+  /** Module texts in the current interface language (English is the source, Spanish optional). */
+  App.moduleText = function (entry) {
+    const base = {
+      title: entry.meta.title,
+      shortTitle: entry.data.shortTitle || entry.meta.title,
+      blurb: entry.meta.blurb || '',
+      summary: entry.data.summary || '',
+      sections: entry.data.sections || [],
+      learningGoals: entry.data.learningGoals || [],
+      examTips: entry.data.examTips || [],
+      commonTraps: entry.data.commonTraps || [],
+      checklist: entry.data.checklist || [],
+    };
+    const tr = L10N.lang === 'es' && App.data.moduleEs && App.data.moduleEs[entry.meta.id];
+    if (!tr) return base;
+    return {
+      title: tr.title || base.title,
+      shortTitle: tr.shortTitle || base.shortTitle,
+      blurb: tr.blurb || base.blurb,
+      summary: tr.summary || base.summary,
+      sections: base.sections.map((s, i) => Object.assign({}, s, { heading: (tr.sectionHeadings && tr.sectionHeadings[i]) || s.heading })),
+      learningGoals: tr.learningGoals || base.learningGoals,
+      examTips: tr.examTips || base.examTips,
+      commonTraps: tr.commonTraps || base.commonTraps,
+      checklist: tr.checklist || base.checklist,
     };
   };
 
@@ -351,6 +403,9 @@
     { re: /^\/drill\/(m\d{2})(?:\/(\d+))?$/, render: viewDrillModule },
     { re: /^\/exam$/, render: viewExams },
     { re: /^\/exam\/([a-z0-9-]+)$/, render: viewExamStart },
+    { re: /^\/visual$/, render: () => (window.Visual ? window.Visual.renderIndex() : false) },
+    { re: /^\/visual\/([a-z0-9-]+)$/, render: (m) => (window.Visual ? window.Visual.renderTracePage(m[1]) : false) },
+    { re: /^\/solve\/([a-z0-9-]+)$/, render: (m) => (window.Visual ? window.Visual.renderSolve(m[1]) : false) },
     { re: /^\/cheatsheet$/, render: viewCheatsheet },
     { re: /^\/progress$/, render: viewProgress },
     { re: /^\/about$/, render: viewAbout },
@@ -376,6 +431,7 @@
   }
 
   async function renderRoute() {
+    if (window.Visual && window.Visual.cleanup) window.Visual.cleanup();
     const hash = currentHash;
     const path = hash.split('?')[0];
     let matched = false;
@@ -405,6 +461,7 @@
     if (path.startsWith('/learn')) nav = 'learn';
     else if (path.startsWith('/practice') || path.startsWith('/drill')) nav = 'practice';
     else if (path.startsWith('/exam')) nav = 'exam';
+    else if (path.startsWith('/visual') || path.startsWith('/solve')) nav = 'visual';
     else if (path.startsWith('/cheatsheet')) nav = 'cheatsheet';
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
   }
@@ -435,9 +492,10 @@
 
     const moduleCards = App.data.modules.map((m) => {
       const p = App.moduleProgress(m.meta.id);
+      const tx = App.moduleText(m);
       return `<a class="module-card" href="#/learn/${m.meta.id}">
-        <div class="row"><span class="num">${m.meta.number}</span><div class="grow"><h3>${App.esc(m.meta.title)}</h3></div></div>
-        <p class="small muted" style="margin:8px 0 0">${App.esc(m.meta.blurb)}</p>
+        <div class="row"><span class="num">${m.meta.number}</span><div class="grow"><h3>${App.esc(tx.title)}</h3></div></div>
+        <p class="small muted" style="margin:8px 0 0">${App.esc(tx.blurb)}</p>
         <div class="meta">${App.statusChip(p)}<span class="pct">${p.answered}/${p.total} · ${p.percent}%</span></div>
         <div style="margin-top:8px">${App.progressbar(p.percent)}</div>
       </a>`;
@@ -446,17 +504,17 @@
     const examCards = App.data.exams.map((e) => {
       const best = bestByExam[e.def.id] || 0;
       return `<div class="card pad stack">
-        <div class="row between"><div><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:800">Mock exam</div><h3 style="margin:2px 0 0">${App.esc(e.def.title)}</h3></div>${best ? `<span class="chip success">Best ${best}%</span>` : '<span class="chip">Not attempted</span>'}</div>
+        <div class="row between"><div><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:800">${escT('home.sectionExams')}</div><h3 style="margin:2px 0 0">${App.esc(e.def.title)}</h3></div>${best ? `<span class="chip success">${escT('home.best')} ${best}%</span>` : `<span class="chip">${escT('exam.notAttempted')}</span>`}</div>
         <p class="small muted" style="margin:0">${App.esc(e.def.subtitle)}</p>
         <div class="row wrap tiny muted">${e.sections.map((s) => `<span class="chip">${App.esc(s.title.split('—')[0].trim())} · ${s.marks}</span>`).join('')}</div>
-        <div class="row"><a class="btn primary sm grow" href="#/exam/${e.def.id}">${best ? 'Retake' : 'Start'} exam</a><a class="btn sm" href="#/learn">Revise first</a></div>
+        <div class="row"><a class="btn primary sm grow" href="#/exam/${e.def.id}">${best ? escT('exam.retake') : escT('exam.startExam')}</a><a class="btn sm" href="#/learn">${escT('exam.revise')}</a></div>
       </div>`;
     }).join('');
 
     mount(`
       <section class="hero">
-        <h1>Master the AI final, one decision at a time</h1>
-        <p>Every topic behind Papers B and C — search, minimax, rules and planning, Bayes, expected utility, machine learning and Q-learning — with worked examples, auto-checked practice and two full 100-mark mock exams.</p>
+        <h1>${escT('home.heroTitle')}</h1>
+        <p>${escT('home.heroText')}</p>
         <div class="hero-facts">
           <span class="fact">${App.data.course.exam.durationMinutes} min · ${App.data.course.exam.totalMarks} marks</span>
           <span class="fact">Closed book</span>
@@ -465,22 +523,23 @@
           <span class="fact">2 full papers</span>
         </div>
         <div class="hero-actions">
-          <a class="btn primary" href="#/exam/paper-b">${App.icon('exam')} Start Paper B mock</a>
-          <a class="btn ghost" href="#/learn">${App.icon('book')} Study notes</a>
+          <a class="btn primary" href="#/exam/paper-b">${App.icon('exam')} ${escT('home.startPaperB')}</a>
+          <a class="btn ghost" href="#/learn">${App.icon('book')} ${escT('home.studyNotes')}</a>
+          <a class="btn ghost" href="#/visual">${App.icon('target')} ${escT('home.visualGuides')}</a>
         </div>
       </section>
 
       <div class="stat-grid" style="margin-top:16px">
-        <div class="stat"><div class="l">Practice answered</div><div class="k">${stats.answered}<span class="muted" style="font-size:1rem">/${stats.total}</span></div><div class="sub">unique questions</div></div>
-        <div class="stat"><div class="l">Accuracy</div><div class="k">${stats.accuracy}%</div><div class="sub">${stats.correct} correct answers</div></div>
-        <div class="stat"><div class="l">Mock exams</div><div class="k">${stats.attempts}</div><div class="sub">best ${stats.best}%</div></div>
-        <div class="stat"><div class="l">Self-check</div><div class="k">${stats.checklist}<span class="muted" style="font-size:1rem">/${stats.checklistTotal}</span></div><div class="sub">checklist items</div></div>
+        <div class="stat"><div class="l">${escT('home.statAnswered')}</div><div class="k">${stats.answered}<span class="muted" style="font-size:1rem">/${stats.total}</span></div><div class="sub">${escT('home.uniqueQuestions')}</div></div>
+        <div class="stat"><div class="l">${escT('home.statAccuracy')}</div><div class="k">${stats.accuracy}%</div><div class="sub">${stats.correct} ${escT('home.correctAnswers')}</div></div>
+        <div class="stat"><div class="l">${escT('home.statMocks')}</div><div class="k">${stats.attempts}</div><div class="sub">${escT('home.best')} ${stats.best}%</div></div>
+        <div class="stat"><div class="l">${escT('home.statChecklist')}</div><div class="k">${stats.checklist}<span class="muted" style="font-size:1rem">/${stats.checklistTotal}</span></div><div class="sub">${escT('home.checklistItems')}</div></div>
       </div>
 
       <div class="card pad stack" style="margin-top:16px">
         <div class="row between wrap">
           <div class="row">${App.ring(App.pct(stats.answered, stats.total), App.pct(stats.answered, stats.total) + '%')}
-            <div><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:800">Recommended next step</div>
+            <div><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:800">${escT('home.recTitle')}</div>
             <h3 style="margin:2px 0 2px">${App.esc(rec.title)}</h3>
             <p class="small muted" style="margin:0">${App.esc(rec.body)}</p></div>
           </div>
@@ -488,47 +547,49 @@
         </div>
       </div>
 
-      <div class="section-title"><h2>Study modules</h2><span class="chip">${mods.filter((m) => m.answered > 0).length}/12 started</span></div>
+      <div class="section-title"><h2>${escT('home.sectionModules')}</h2><span class="chip">${mods.filter((m) => m.answered > 0).length}/12 ${escT('learn.started')}</span></div>
       <div class="module-grid">${moduleCards}</div>
 
-      <div class="section-title"><h2>Mock exams</h2><span class="chip">120 min each</span></div>
+      <div class="section-title"><h2>${escT('home.sectionExams')}</h2><span class="chip">120 min</span></div>
       <div class="module-grid">${examCards}</div>
 
-      <div class="section-title"><h2>Quick tools</h2></div>
+      <div class="section-title"><h2>${escT('home.sectionTools')}</h2></div>
       <div class="module-grid">
-        <a class="module-card" href="#/drill/mixed/20"><div class="row"><span class="num">20</span><div class="grow"><h3>Mixed quick quiz</h3></div></div><p class="small muted" style="margin:8px 0 0">20 random questions from every module. Takes about 15 minutes.</p></a>
-        <a class="module-card" href="#/drill/weak/20"><div class="row"><span class="num">!</span><div class="grow"><h3>Weak-topic drill</h3></div></div><p class="small muted" style="margin:8px 0 0">Questions from the modules where your accuracy is lowest.</p></a>
-        <a class="module-card" href="#/drill/mistakes/20"><div class="row"><span class="num">↺</span><div class="grow"><h3>Mistake replay</h3></div></div><p class="small muted" style="margin:8px 0 0">Questions you last answered incorrectly, so mistakes do not repeat.</p></a>
-        <a class="module-card" href="#/cheatsheet"><div class="row"><span class="num">≡</span><div class="grow"><h3>One-page cheat sheet</h3></div></div><p class="small muted" style="margin:8px 0 0">All formulas and decision rules in one printable page.</p></a>
+        <a class="module-card" href="#/visual"><div class="row"><span class="num">▶</span><div class="grow"><h3>${escT('home.visualTitle')}</h3></div></div><p class="small muted" style="margin:8px 0 0">${escT('home.visualBody')}</p></a>
+        <a class="module-card" href="#/drill/mixed/20"><div class="row"><span class="num">20</span><div class="grow"><h3>${escT('home.quickMixed')}</h3></div></div><p class="small muted" style="margin:8px 0 0">${escT('home.quickMixedBody')}</p></a>
+        <a class="module-card" href="#/drill/weak/20"><div class="row"><span class="num">!</span><div class="grow"><h3>${escT('home.weakDrill')}</h3></div></div><p class="small muted" style="margin:8px 0 0">${escT('home.weakDrillBody')}</p></a>
+        <a class="module-card" href="#/drill/mistakes/20"><div class="row"><span class="num">↺</span><div class="grow"><h3>${escT('home.mistakeReplay')}</h3></div></div><p class="small muted" style="margin:8px 0 0">${escT('home.mistakeReplayBody')}</p></a>
+        <a class="module-card" href="#/cheatsheet"><div class="row"><span class="num">≡</span><div class="grow"><h3>${escT('home.cheatSheet')}</h3></div></div><p class="small muted" style="margin:8px 0 0">${escT('home.cheatSheetBody')}</p></a>
       </div>
 
-      <div class="section-title"><h2>About this hub</h2></div>
+      <div class="section-title"><h2>${escT('home.sectionAbout')}</h2></div>
       <div class="card pad stack">
-        <p class="small muted" style="margin:0">Built from the two official preparation papers (Paper B and Paper C, each with its published answer key) for the first-year <strong>Fundamentals of Artificial Intelligence</strong> final exam. Everything is in English so the terminology matches the exam. <a href="#/about">How to use it →</a></p>
+        <p class="small muted" style="margin:0">${escT('home.about')} <a href="#/about">${escT('home.aboutLink')}</a></p>
       </div>
     `);
   }
 
   /* ---------------------------------------------------------- views: learn */
   async function viewLearn() {
-    pageTitle('Learn');
+    pageTitle(T('learn.title'));
     const cards = App.data.modules.map((m) => {
       const p = App.moduleProgress(m.meta.id);
-      const mins = Math.max(6, (m.data.sections || []).length * 4);
-      return `<a class="module-card" href="#/learn/${m.meta.id}" data-search="${App.esc((m.meta.title + ' ' + m.meta.blurb + ' ' + (m.data.examCoverage || []).join(' ')).toLowerCase())}">
-        <div class="row"><span class="num">${m.meta.number}</span><div class="grow"><h3>${App.esc(m.meta.title)}</h3></div></div>
-        <p class="small muted" style="margin:8px 0 0">${App.esc(m.meta.blurb)}</p>
-        <div class="row wrap tiny muted" style="margin-top:8px">${(m.data.examCoverage || []).slice(0, 3).map((c) => `<span class="chip">${App.esc(c)}</span>`).join('')}<span class="chip">~${mins} min</span></div>
-        <div class="meta">${App.statusChip(p)}<span class="pct">${p.answered}/${p.total} answered</span></div>
+      const tx = App.moduleText(m);
+      const mins = Math.max(6, (tx.sections || []).length * 4);
+      return `<a class="module-card" href="#/learn/${m.meta.id}" data-search="${App.esc((tx.title + ' ' + tx.blurb + ' ' + (m.data.examCoverage || []).join(' ')).toLowerCase())}">
+        <div class="row"><span class="num">${m.meta.number}</span><div class="grow"><h3>${App.esc(tx.title)}</h3></div></div>
+        <p class="small muted" style="margin:8px 0 0">${App.esc(tx.blurb)}</p>
+        <div class="row wrap tiny muted" style="margin-top:8px">${(m.data.examCoverage || []).slice(0, 3).map((c) => `<span class="chip">${App.esc(c)}</span>`).join('')}<span class="chip">~${mins} ${escT('learn.minRead')}</span></div>
+        <div class="meta">${App.statusChip(p)}<span class="pct">${p.answered}/${p.total} ${escT('learn.answered')}</span></div>
         <div style="margin-top:8px">${App.progressbar(p.percent)}</div>
       </a>`;
     }).join('');
 
     mount(`
-      ${header('Study notes', 'Twelve short modules, written for this exam. Read the notes, answer the worked examples yourself, then drill the module questions.')}
+      ${header(T('learn.title'), T('learn.subtitle'))}
       <div class="card pad" style="margin-bottom:16px">
-        <label class="row" style="gap:10px">${App.icon('search')}<input id="learn-search" type="search" placeholder="Search modules, e.g. Bayes, minimax, UCS…" style="flex:1;min-height:44px;border:1.5px solid var(--border-strong);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--text);font-size:.95rem"></label>
-        <p class="tiny muted" style="margin:8px 0 0" id="learn-count">${App.data.modules.length} modules</p>
+        <label class="row" style="gap:10px">${App.icon('search')}<input id="learn-search" type="search" placeholder="${escT('learn.searchPlaceholder')}" style="flex:1;min-height:44px;border:1.5px solid var(--border-strong);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--text);font-size:.95rem"></label>
+        <p class="tiny muted" style="margin:8px 0 0" id="learn-count">${App.data.modules.length} ${escT('learn.modules')}</p>
       </div>
       <div class="module-grid" id="learn-grid">${cards}</div>
     `);
@@ -544,7 +605,7 @@
         el.style.display = hit ? '' : 'none';
         if (hit) shown++;
       });
-      count.textContent = `${shown} module${shown === 1 ? '' : 's'}`;
+      count.textContent = `${shown} ${escT('learn.modules')}`;
     });
   }
 
@@ -554,32 +615,36 @@
     const entry = App.data.modulesById.get(mid);
     if (!entry) return false;
     const { meta, data } = entry;
+    const tx = App.moduleText(entry);
     App.store.lastModule = mid;
     App.save();
-    pageTitle(data.shortTitle || meta.title);
+    pageTitle(tx.shortTitle || tx.title);
     const p = App.moduleProgress(mid);
     const qCount = (App.data.byModule.get(mid) || []).length;
+    const concepts = (App.data.visualConcepts && App.data.visualConcepts.cards) || [];
+    const hasVisual = !!(window.Visual && (window.Visual.hasForModule(mid) || concepts.some((c) => (c.modules || []).includes(mid))));
 
-    const sectionChips = (data.sections || []).map((s, i) =>
+    const sectionChips = (tx.sections || []).map((s, i) =>
       `<button class="chip" data-scroll="sec-${App.esc(s.id)}">${i + 1}. ${App.esc(s.heading)}</button>`).join('');
 
     mount(`
-      <div class="crumbs"><a href="#/learn">Learn</a> ${App.icon('arrow', 'ic')} <span>Module ${meta.number}</span></div>
+      <div class="crumbs"><a href="#/learn">${escT('nav.learn')}</a> ${App.icon('arrow', 'ic')} <span>${escT('module.label')} ${meta.number}</span></div>
       <div class="module-head stack">
-        <div class="eyebrow">Module ${meta.number} · ${qCount} questions · ~${Math.max(6, (data.sections || []).length * 4)} min read</div>
-        <h1 style="margin:0">${App.esc(data.title)}</h1>
-        <p class="muted" style="margin:0">${App.inline(data.summary)}</p>
-        <div class="row wrap tiny">${(data.examCoverage || []).map((c) => `<span class="chip accent">${App.esc(c)}</span>`).join('')}${App.statusChip(p)}<span class="chip">Accuracy ${p.accuracy}%</span></div>
+        <div class="eyebrow">Module ${meta.number} · ${qCount} ${escT('module.questions')} · ~${Math.max(6, (tx.sections || []).length * 4)} ${escT('learn.minRead')}</div>
+        <h1 style="margin:0">${App.esc(tx.title)}</h1>
+        <p class="muted" style="margin:0">${App.inline(tx.summary)}</p>
+        <div class="row wrap tiny">${(data.examCoverage || []).map((c) => `<span class="chip accent">${App.esc(c)}</span>`).join('')}${App.statusChip(p)}<span class="chip">${escT('module.accuracy')} ${p.accuracy}%</span></div>
         <div class="row wrap">
-          <a class="btn primary sm" href="#/drill/${mid}">${App.icon('target')} Drill ${qCount} questions</a>
-          <a class="btn sm" href="#/drill/${mid}/5">Quick 5</a>
+          <a class="btn primary sm" href="#/drill/${mid}">${App.icon('target')} ${escT('module.drill')} ${qCount} ${escT('module.questions')}</a>
+          <a class="btn sm" href="#/drill/${mid}/5">${escT('module.quick5')}</a>
         </div>
       </div>
 
       <div class="tabs" role="tablist">
-        <button data-tab="notes" class="active" role="tab">Notes</button>
-        <button data-tab="practice" role="tab">Practice (${qCount})</button>
-        <button data-tab="checklist" role="tab">Checklist (${(data.checklist || []).length})</button>
+        <button data-tab="notes" class="active" role="tab">${escT('module.notes')}</button>
+        <button data-tab="practice" role="tab">${escT('module.practice')} (${qCount})</button>
+        ${hasVisual ? `<button data-tab="visualize" role="tab">${escT('module.visualize')}</button>` : ''}
+        <button data-tab="checklist" role="tab">${escT('module.checklist')} (${tx.checklist.length})</button>
       </div>
       <div id="module-tab"></div>
     `);
@@ -587,40 +652,42 @@
     const tabEl = $('#module-tab');
     const notesHtml = `
       <div class="row wrap" style="margin-bottom:14px">${sectionChips}</div>
-      ${(data.sections || []).map((s, i) => `<section class="note-section" id="sec-${App.esc(s.id)}">
+      ${(tx.sections || []).map((s, i) => `<section class="note-section" id="sec-${App.esc(s.id)}">
         <h2><span class="sidx">${i + 1}</span>${App.esc(s.heading)}</h2>
         <div class="blocks">${App.blocksHtml(s.blocks)}</div>
       </section>`).join('')}
-      <div class="section-title"><h2>Key definitions</h2></div>
+      <div class="section-title"><h2>${escT('module.definitions')}</h2></div>
       <div class="card pad"><div class="definitions gk">${(data.definitions || []).map((d) => `<div><div class="dk">${App.esc(d.term)}</div><div class="small muted">${App.inline(d.definition)}</div></div>`).join('')}</div></div>
-      <div class="section-title"><h2>Formulas to memorise</h2></div>
+      <div class="section-title"><h2>${escT('module.formulas')}</h2></div>
       <div class="card pad stack">${(data.formulas || []).map((f) => `<div><div class="row between wrap"><strong>${App.esc(f.name)}</strong></div><div class="formula">${App.inline(f.text)}</div>${f.when ? `<p class="tiny muted" style="margin:0">${App.inline(f.when)}</p>` : ''}</div>`).join('')}</div>
-      <div class="section-title"><h2>Exam tips</h2></div>
-      <div class="card pad"><ul class="small" style="margin:0;padding-left:20px">${(data.examTips || []).map((t) => `<li>${App.inline(t)}</li>`).join('')}</ul></div>
-      <div class="section-title"><h2>Common traps</h2></div>
-      <div class="card pad"><ul class="small" style="margin:0;padding-left:20px">${(data.commonTraps || []).map((t) => `<li>${App.inline(t)}</li>`).join('')}</ul></div>
-      <div class="row" style="margin-top:18px"><a class="btn primary" href="#/drill/${mid}">Now drill these ${qCount} questions ${App.icon('arrow')}</a></div>
+      <div class="section-title"><h2>${escT('module.examTips')}</h2></div>
+      <div class="card pad"><ul class="small" style="margin:0;padding-left:20px">${(tx.examTips || []).map((t) => `<li>${App.inline(t)}</li>`).join('')}</ul></div>
+      <div class="section-title"><h2>${escT('module.traps')}</h2></div>
+      <div class="card pad"><ul class="small" style="margin:0;padding-left:20px">${(tx.commonTraps || []).map((t) => `<li>${App.inline(t)}</li>`).join('')}</ul></div>
+      <div class="row" style="margin-top:18px"><a class="btn primary" href="#/drill/${mid}">${escT('module.drillNow')} ${App.icon('arrow')}</a></div>
     `;
 
     const practiceHtml = (() => {
       const qs = App.data.byModule.get(mid) || [];
       if (!qs.length) return '<p class="muted">No questions loaded for this module.</p>';
-      return `<div class="card pad stack" style="margin-bottom:14px"><div class="row between wrap"><div><h3 style="margin:0">Module question bank</h3><p class="small muted" style="margin:2px 0 0">Answer, get instant feedback, read the explanation. Progress is saved automatically on this device.</p></div><a class="btn primary sm" href="#/drill/${mid}">Start drill</a></div></div>
+      return `<div class="card pad stack" style="margin-bottom:14px"><div class="row between wrap"><div><h3 style="margin:0">${escT('module.practice')}</h3><p class="small muted" style="margin:2px 0 0">${escT('practice.subtitle')}</p></div><a class="btn primary sm" href="#/drill/${mid}">${escT('module.drill')}</a></div></div>
         ${qs.map((q, i) => {
         const a = App.store.answers[q.id];
+        const tr = window.Visual ? window.Visual.traceButtonHtml(q.id) : '';
         return `<div class="card pad" style="margin-bottom:10px">
           <div class="row between wrap">
-            <div class="row" style="gap:8px"><span class="chip accent">Q${i + 1}</span><span class="chip">${App.typeLabel(q.type)}</span><span class="chip">${q.marks} marks</span>${App.esc(q.source) ? `<span class="chip">${App.esc(q.source)}</span>` : ''}</div>
-            ${a ? (a.correct ? '<span class="chip success">Solved</span>' : '<span class="chip danger">Missed</span>') : ''}
+            <div class="row" style="gap:8px"><span class="chip accent">Q${i + 1}</span><span class="chip">${App.typeLabel(q.type)}</span><span class="chip">${q.marks} ${q.marks === 1 ? escT('common.marksOne') : escT('common.marks')}</span>${App.esc(q.source) ? `<span class="chip">${App.esc(q.source)}</span>` : ''}</div>
+            ${a ? (a.correct ? `<span class="chip success">${escT('quiz.correct')}</span>` : `<span class="chip danger">${escT('quiz.incorrect')}</span>`) : ''}
           </div>
-          <p class="small" style="margin:8px 0 0">${App.inline(q.prompt.length > 160 ? q.prompt.slice(0, 160) + '…' : q.prompt)}</p>
+          <p class="small" style="margin:8px 0 ${tr ? '8px' : '0'}">${App.inline(q.prompt.length > 160 ? q.prompt.slice(0, 160) + '…' : q.prompt)}</p>
+          ${tr ? `<div class="row">${tr}</div>` : ''}
         </div>`;
       }).join('')}`;
     })();
 
     const checklistHtml = (() => {
-      const items = data.checklist || [];
-      return `<div class="card pad stack"><div><h3 style="margin:0">Can you do all of this without notes?</h3><p class="small muted" style="margin:2px 0 0">Tick each item only when you can do it unaided. Your ticks are saved on this device.</p></div>
+      const items = tx.checklist || [];
+      return `<div class="card pad stack"><div><h3 style="margin:0">${escT('module.checklist')}</h3><p class="small muted" style="margin:2px 0 0">${escT('home.statChecklist')}</p></div>
         <div class="checklist">${items.map((c, i) => {
         const key = `${mid}:${i}`;
         const done = !!App.store.checklist[key];
@@ -628,8 +695,10 @@
       }).join('')}</div></div>`;
     })();
 
+    const visualizeHtml = window.Visual ? window.Visual.moduleTabHtml(mid) : '';
+
     const renderTab = (tab) => {
-      tabEl.innerHTML = tab === 'notes' ? notesHtml : tab === 'practice' ? practiceHtml : checklistHtml;
+      tabEl.innerHTML = tab === 'notes' ? notesHtml : tab === 'practice' ? practiceHtml : tab === 'visualize' ? visualizeHtml : checklistHtml;
       $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
       if (tab === 'notes') {
         $$('[data-scroll]', tabEl).forEach((b) => b.addEventListener('click', () => {
@@ -652,7 +721,7 @@
 
   /* ---------------------------------------------------------- views: practice */
   async function viewPractice() {
-    pageTitle('Practice');
+    pageTitle(T('practice.title'));
     const stats = App.overallStats();
     const mistakeCount = App.mistakeQuestions().length;
     const moduleCards = App.data.modules.map((m) => {
@@ -668,7 +737,7 @@
     }).join('');
 
     mount(`
-      ${header('Practice', 'Every question is auto-checked against the official answer key. Wrong answers are saved so you can replay them.')}
+      ${header(T('practice.title'), T('practice.subtitle'))}
       <div class="stat-grid" style="margin-bottom:16px">
         <div class="stat"><div class="l">Questions</div><div class="k">${stats.total}</div><div class="sub">${stats.answered} attempted</div></div>
         <div class="stat"><div class="l">Accuracy</div><div class="k">${stats.accuracy}%</div><div class="sub">${stats.correct} correct</div></div>
@@ -745,9 +814,15 @@
     return true;
   }
 
+  /* ---------------------------------------------------------- views: solve single question */
+  async function viewSolve(match) {
+    if (!window.Visual) return false;
+    return window.Visual.renderSolve(match[1]);
+  }
+
   /* ---------------------------------------------------------- views: exams */
   async function viewExams() {
-    pageTitle('Mock exams');
+    pageTitle(T('exam.title'));
     const attempts = App.store.attempts || [];
     const cards = App.data.exams.map((e) => {
       const best = attempts.filter((a) => a.examId === e.def.id).reduce((m, a) => Math.max(m, a.percent || 0), 0);
@@ -765,7 +840,7 @@
       </div>`).join('') : '<p class="small muted" style="margin:0">No attempts yet. Your results will be saved on this device.</p>';
 
     mount(`
-      ${header('Mock exams', 'Two complete papers, 120 minutes and 100 marks each, exactly like the real exam. Objective questions are auto-marked; written answers are self-assessed with the official marking rubric.')}
+      ${header(T('exam.title'), T('exam.subtitle'))}
       <div class="card pad stack" style="margin-bottom:16px">
         <h3 style="margin:0">Exam rules</h3>
         <div class="gk">
@@ -808,7 +883,7 @@
 
   /* ---------------------------------------------------------- views: cheatsheet */
   async function viewCheatsheet() {
-    pageTitle('Cheat sheet');
+    pageTitle(T('sheet.title'));
     const sheet = App.data.cheatsheet;
     if (!sheet) {
       mount(`${header('Cheat sheet')}<div class="card pad"><p class="muted">Cheat sheet data not loaded.</p></div>`);
@@ -832,7 +907,7 @@
     const nav = (sheet.sections || []).map((s) => `<button class="chip" data-go="sheet-${App.esc(s.id)}">${App.esc(s.title)}</button>`).join('');
 
     mount(`
-      ${header('One-page cheat sheet', 'Every formula, decision rule and trap from the two papers. Print it (or keep it open on your phone) for the final revision pass.')}
+      ${header(T('sheet.title'), T('sheet.subtitle'))}
       <div class="row wrap" style="margin-bottom:10px">${nav}<button class="chip" id="print-sheet">🖨 Print / save as PDF</button></div>
       ${sections}
       ${method}
@@ -848,7 +923,7 @@
 
   /* ---------------------------------------------------------- views: progress */
   async function viewProgress() {
-    pageTitle('Progress');
+    pageTitle(T('progress.title'));
     const stats = App.overallStats();
     const mods = App.topicStats();
     const attempts = App.store.attempts || [];
@@ -881,7 +956,7 @@
     </div>`).join('') : '<p class="small muted" style="margin:0">No mock exams yet. <a href="#/exam">Take one →</a></p>';
 
     mount(`
-      ${header('Your progress', 'Saved on this device only — nothing is uploaded. Clearing browser data or using another device resets it.')}
+      ${header(T('progress.title'), T('progress.subtitle'))}
       <div class="stat-grid" style="margin-bottom:16px">
         <div class="stat"><div class="l">Questions</div><div class="k">${stats.answered}<span class="muted" style="font-size:1rem">/${stats.total}</span></div><div class="sub">${App.pct(stats.answered, stats.total)}% coverage</div></div>
         <div class="stat"><div class="l">Accuracy</div><div class="k">${stats.accuracy}%</div><div class="sub">over ${stats.answered} attempts</div></div>
@@ -920,14 +995,15 @@
 
   /* ---------------------------------------------------------- views: about */
   async function viewAbout() {
-    pageTitle('About');
+    pageTitle(T('about.title'));
     mount(`
-      ${header('About this study hub', 'Built from the two official preparation papers for the final exam. Everything is on one static site, no account needed.')}
+      ${header(T('about.title'), T('about.subtitle'))}
       <div class="card pad stack">
         <h3>What is inside</h3>
         <ul class="small" style="margin:0;padding-left:20px">
           <li><strong>12 study modules</strong> — one per exam topic, each with definitions, worked examples, a formula box, exam tips and a self-check list.</li>
           <li><strong>${App.data.questions.length} questions</strong> — auto-checked MCQ, true/false, multi-step calculations, Python code output, ordering and written-answer questions with rubrics.</li>
+          <li><strong>Visual guides</strong> — watch BFS, DFS, UCS, A*, minimax and alpha-beta run step by step, with the frontier, every calculation, α/β pruning and the exam answer, plus bilingual concept cards explaining why one method is better.</li>
           <li><strong>2 full mock exams</strong> — Paper B and Paper C, 120 minutes and 100 marks each, with the published marking scheme.</li>
           <li><strong>One-page cheat sheet</strong> — all formulas and decision rules, printable.</li>
         </ul>
@@ -970,6 +1046,23 @@
     if (meta) meta.content = dark ? '#0a0f1e' : '#f4f6fb';
   }
 
+  /** Apply the current language to the static shell (nav, buttons, banner). */
+  function applyI18n() {
+    if (window.L10N) window.L10N.applyToDom(document);
+    const btn = document.getElementById('lang-toggle');
+    if (btn) {
+      btn.textContent = window.L10N && window.L10N.lang === 'es' ? 'ES' : 'EN';
+      btn.title = T('lang.switchTo');
+      btn.setAttribute('aria-label', T('lang.switchTo'));
+    }
+    const note = document.getElementById('lang-note');
+    if (note) {
+      if (window.L10N && window.L10N.lang === 'es') { note.textContent = T('lang.note'); note.hidden = false; }
+      else { note.hidden = true; }
+    }
+  }
+  App.applyI18n = applyI18n;
+
   function bindShell() {
     applyTheme();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!App.store.theme) applyTheme(); });
@@ -980,10 +1073,22 @@
       App.save();
       applyTheme();
     });
+    const langBtn = document.getElementById('lang-toggle');
+    if (langBtn) langBtn.addEventListener('click', () => {
+      if (window.Quiz && window.Quiz.isRunning && window.Quiz.isRunning()) { App.toast(T('quiz.examInProgress')); return; }
+      if (!window.L10N) return;
+      window.L10N.setLang(window.L10N.lang === 'es' ? 'en' : 'es');
+      App.store.lang = window.L10N.lang;
+      App.save();
+      applyI18n();
+      renderRoute();
+    });
   }
 
   function boot() {
+    if (window.L10N) window.L10N.init(App.store.lang || 'en');
     bindShell();
+    applyI18n();
     App.loadData()
       .then(() => {
         currentHash = normalizeHash(location.hash);

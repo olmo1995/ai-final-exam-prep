@@ -1,0 +1,52 @@
+{
+  "id": "search-astar-demo",
+  "kind": "search",
+  "method": "astar",
+  "module": "m04",
+  "title": {
+    "en": "A* — same optimal route, guided by h",
+    "es": "A* — la misma ruta óptima, guiada por h"
+  },
+  "subtitle": {
+    "en": "Same map as the UCS demo plus h: A* expands S, A, B and G instead of all five nodes",
+    "es": "El mismo mapa que la demo de UCS más h: A* expande S, A, B y G en lugar de los cinco nodos"
+  },
+  "question": {
+    "en": "Does the heuristic still return the cheapest route, and why is S–X–G not explored first?",
+    "es": "¿Sigue la heurística devolviendo la ruta más barata y por qué no se explora primero S–X–G?"
+  },
+  "assumptions": [
+    {
+      "en": "h is admissible and consistent: h(S)=6, h(A)=4, h(B)=2, h(X)=8 and h(G)=0.",
+      "es": "La heurística (heuristic) es admisible y consistente: h(S)=6, h(A)=4, h(B)=2, h(X)=8 y h(G)=0."
+    },
+    {
+      "en": "A* expands the smallest f = g + h; UCS is the special case h = 0.",
+      "es": "A* expande el menor f = g + h; UCS es el caso particular h = 0."
+    },
+    {
+      "en": "The heuristic only orders the frontier; the returned route and its cost 6 are still the true values.",
+      "es": "La heurística solo ordena la frontera (frontier); la ruta devuelta y su coste 6 siguen siendo los valores reales."
+    }
+  ],
+  "graph": {
+    "nodes": [
+      { "id": "S", "x": 100, "y": 310 },
+      { "id": "A", "x": 340, "y": 150 },
+      { "id": "B", "x": 650, "y": 130 },
+      { "id": "X", "x": 480, "y": 500 },
+      { "id": "G", "x": 900, "y": 310 }
+    ],
+    "edges": [
+      { "a": "S", "b": "G", "cost": 10 },
+      { "a": "S", "b": "A", "cost": 2 },
+      { "a": "A", "b": "B", "cost": 2 },
+      { "a": "B", "b": "G", "cost": 2 },
+      { "a": "S", "b": "X", "cost": 1 },
+      { "a": "X", "b": "G", "cost": 9 }
+    ]
+  },
+  "start": "S",
+  "goal": "G",
+  "heuristic": { "S": 6, "A": 4, "B": 2, "X": 7, "G": 0 }
+}

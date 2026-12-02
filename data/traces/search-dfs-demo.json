@@ -1,0 +1,52 @@
+{
+  "id": "search-dfs-demo",
+  "kind": "search",
+  "method": "dfs",
+  "module": "m02",
+  "title": {
+    "en": "DFS — dive deep before backtracking",
+    "es": "DFS — profundizar antes de retroceder"
+  },
+  "subtitle": {
+    "en": "The same map as BFS, but the stack commits to one branch and reaches G with 4 edges",
+    "es": "El mismo mapa que BFS, pero la pila se compromete con una rama y llega a G con 4 aristas"
+  },
+  "question": {
+    "en": "Which route does DFS reach, and why does it differ from BFS?",
+    "es": "¿A qué ruta llega DFS y por qué difiere de BFS?"
+  },
+  "assumptions": [
+    {
+      "en": "Every edge costs 1; this demo contrasts search order, not route cost.",
+      "es": "Cada arista (edge) cuesta 1; esta demo compara el orden de búsqueda, no el coste de la ruta."
+    },
+    {
+      "en": "The frontier is a LIFO stack: the neighbour pushed most recently is expanded first.",
+      "es": "La frontera (frontier) es una pila LIFO: se expande primero el vecino añadido más recientemente."
+    },
+    {
+      "en": "Alphabetical order plus the stack decides which branch is dived into first; DFS has no cost guarantee.",
+      "es": "El orden alfabético junto con la pila decide en qué rama se profundiza primero; DFS no ofrece garantía de coste."
+    }
+  ],
+  "graph": {
+    "nodes": [
+      { "id": "S", "x": 90, "y": 310 },
+      { "id": "A", "x": 290, "y": 130 },
+      { "id": "B", "x": 290, "y": 490 },
+      { "id": "C", "x": 530, "y": 490 },
+      { "id": "D", "x": 750, "y": 490 },
+      { "id": "G", "x": 900, "y": 310 }
+    ],
+    "edges": [
+      { "a": "S", "b": "A", "cost": 1 },
+      { "a": "S", "b": "B", "cost": 1 },
+      { "a": "A", "b": "G", "cost": 1 },
+      { "a": "B", "b": "C", "cost": 1 },
+      { "a": "C", "b": "D", "cost": 1 },
+      { "a": "D", "b": "G", "cost": 1 }
+    ]
+  },
+  "start": "S",
+  "goal": "G"
+}

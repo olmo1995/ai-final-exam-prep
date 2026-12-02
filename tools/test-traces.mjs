@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/**
+ * Correctness tests for the visual trace generators + trace data.
+ *   node tools/test-traces.mjs
+ * Asserts the official answer keys and the pedagogical claims of the demo traces.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const Traces = require('../assets/traces.js');
+const ROOT = process.cwd();
+const DIR = path.join(ROOT, 'data/traces');
+let pass = 0;
+const fails = [];
+const ok = (cond, name, detail = '') => {
+  if (cond) { pass++; console.log('PASS  ' + name + (detail ? ' — ' + detail : '')); }
+  else { fails.push(name + (detail ? ' — ' + detail : '')); console.log('FAIL  ' + name + (detail ? ' — ' + detail : '')); }
+};
+
+const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8'));
+const scenarios = {};
+for (const entry of index.traces) {
+  const abs = path.join(ROOT, entry.file);
+  ok(fs.existsSync(abs), 'file exists: ' + entry.id);
+  if (!fs.existsSync(abs)) continue;
+  const scn = JSON.parse(fs.readFileSync(abs, 'utf8'));
+  scenarios[entry.id] = scn;
+  ok(scn.id === entry.id, 'index/file id match: ' + entry.id);
+  ok(Object.keys(scn.heuristic || {}).length > 0 || scn.kind === 'tree' || scn.method !== 'astar', 'astar has heuristic: ' + entry.id);
+  let built;
+  try { built = Traces.build(scn); } catch (e) { ok(false, 'builds: ' + entry.id, e.message); continue; }
+  ok(Array.isArray(built.steps) && built.steps.length >= 4, 'builds with steps: ' + entry.id, built.steps ? built.steps.length + ' steps' : '');
+  ok(built.steps.every((s, i) => s.i === i), 'steps indexed: ' + entry.id);
+  ok(built.steps.every((s) => typeof s.narrationKey === 'string' && s.narrationKey.length > 0), 'every step has narrationKey: ' + entry.id);
+  ok(built.steps.every((s) => Array.isArray(s.calc)), 'every step has calc list: ' + entry.id);
+}
+
+// ---- admissibility + consistency of every A* heuristic
+function distances(scn) {
+  const adj = new Map();
+  (scn.graph.nodes || []).forEach((n) => adj.set(n.id, []));
+  (scn.graph.edges || []).forEach((e) => { adj.get(e.a).push([e.b, e.cost]); adj.get(e.b).push([e.a, e.cost]); });
+  const dist = new Map([[scn.goal, 0]]);
+  const queue = [[0, scn.goal]];
+  while (queue.length) {
+    queue.sort((a, b) => a[0] - b[0]);
+    const [d, id] = queue.shift();
+    if (dist.get(id) < d) continue;
+    for (const [to, c] of adj.get(id) || []) {
+      if (d + c < (dist.get(to) ?? Infinity)) { dist.set(to, d + c); queue.push([d + c, to]); }
+    }
+  }
+  return dist;
+}
+for (const [id, scn] of Object.entries(scenarios)) {
+  if (scn.kind !== 'search' || scn.method !== 'astar') continue;
+  const dist = distances(scn);
+  let adm = true, cons = true;
+  for (const n of scn.graph.nodes) {
+    const h = scn.heuristic[n.id];
+    if (h > dist.get(n.id)) adm = false;
+  }
+  scn.graph.edges.forEach((e) => {
+    if (scn.heuristic[e.a] > e.cost + scn.heuristic[e.b]) cons = false;
+    if (scn.heuristic[e.b] > e.cost + scn.heuristic[e.a]) cons = false;
+  });
+  ok(adm, 'admissible heuristic: ' + id);
+  ok(cons, 'consistent heuristic: ' + id);
+}
+
+const s = (id) => scenarios[id];
+const expectSearch = (id, { cost, path: p, edges, expanded, letters }) => {
+  const scn = s(id);
+  if (!scn) return ok(false, 'missing scenario ' + id);
+  const res = Traces.build(scn);
+  const a = res.answer;
+  ok(a.found === true, id + ': reaches the goal');
+  if (cost !== undefined) ok(Math.abs(a.cost - cost) < 1e-9, id + ': total cost ' + cost, 'got ' + a.cost);
+  if (p) ok(JSON.stringify(a.path) === JSON.stringify(p), id + ': path ' + p.join('–'), 'got ' + (a.path || []).join('–'));
+  if (edges !== undefined) ok(a.edges === edges, id + ': edges ' + edges, 'got ' + a.edges);
+  if (expanded !== undefined) ok(a.expanded === expanded, id + ': expanded nodes ' + expanded, 'got ' + a.expanded);
+  if (letters) {
+    const pick = res.steps.find((x) => x.kind === 'routePick');
+    const front = res.steps.find((x) => x.kind === 'frontierPick');
+    if (letters.route) ok(pick && pick.route === letters.route, id + ': route pick ' + letters.route, pick ? 'got ' + pick.route : 'no routePick step');
+    if (letters.frontier) ok(front && front.node === letters.frontier, id + ': expand first ' + letters.frontier, front ? 'got ' + front.node : 'no frontierPick step');
+  }
+};
+
+// Paper B §III.1 / Paper C §III.1 — UCS routes 8/9/7 → P3
+expectSearch('search-ucs-paper-b', { cost: 7, path: ['S', 'C', 'F', 'G'], letters: { route: 'P3' } });
+expectSearch('search-ucs-paper-c', { cost: 7, path: ['S', 'C', 'F', 'G'], letters: { route: 'P3' } });
+// Paper B §III.2 / Paper C §III.2 — A* f values, expand B first
+expectSearch('search-astar-paper-b', { cost: 7, path: ['S', 'C', 'F', 'G'], letters: { frontier: 'B' } });
+expectSearch('search-astar-paper-c', { cost: 7, path: ['S', 'C', 'F', 'G'], letters: { frontier: 'B' } });
+const astarB = s('search-astar-paper-b') && Traces.build(s('search-astar-paper-b')).steps.filter((x) => x.kind === 'frontierCalc');
+ok(!!astarB && astarB.length === 3 && astarB[0].f === 8 && astarB[1].f === 7 && astarB[2].f === 8, 'Paper B A* frontier f = 8 / 7 / 8', astarB ? astarB.map((x) => x.f).join(' / ') : '');
+const astarC = s('search-astar-paper-c') && Traces.build(s('search-astar-paper-c')).steps.filter((x) => x.kind === 'frontierCalc');
+ok(!!astarC && astarC[0].f === 9 && astarC[1].f === 7 && astarC[2].f === 8, 'Paper C A* frontier f = 9 / 7 / 8', astarC ? astarC.map((x) => x.f).join(' / ') : '');
+// demos — the contrast claims
+expectSearch('search-bfs-demo', { cost: 2, path: ['S', 'A', 'G'], edges: 2 });
+expectSearch('search-dfs-demo', { cost: 4, path: ['S', 'B', 'C', 'D', 'G'], edges: 4 });
+expectSearch('search-ucs-demo', { cost: 6, path: ['S', 'A', 'B', 'G'], expanded: 5 });
+expectSearch('search-astar-demo', { cost: 6, path: ['S', 'A', 'B', 'G'], expanded: 4 });
+
+// ---- trees
+const expectTree = (id, { value, choice, pruned }) => {
+  const scn = s(id);
+  if (!scn) return ok(false, 'missing scenario ' + id);
+  const res = Traces.build(scn);
+  ok(res.answer.value === value, id + ': root value ' + value, 'got ' + res.answer.value);
+  if (choice) ok(new RegExp(choice, 'i').test(JSON.stringify(res.answer.choice)), id + ': choice matches /' + choice + '/', 'got ' + JSON.stringify(res.answer.choice));
+  if (pruned !== undefined) ok(res.answer.pruned === pruned, id + ': pruned leaves ' + pruned, 'got ' + res.answer.pruned);
+};
+expectTree('tree-minimax-paper-b', { value: 4, choice: 'north' });
+expectTree('tree-minimax-paper-c', { value: 6, choice: 'building' });
+expectTree('tree-alphabeta-paper-b', { value: 4, choice: 'north', pruned: 1 });
+expectTree('tree-alphabeta-demo', { value: 5, pruned: 1 });
+
+// ---- comparison (arena) sanity: same map, different methods
+const ucsDemo = s('search-ucs-demo');
+if (ucsDemo) {
+  const bfs = Traces.analyze(ucsDemo, 'bfs');
+  const ucs = Traces.analyze(ucsDemo, 'ucs');
+  const astar = ucsDemo.heuristic ? Traces.analyze(ucsDemo, 'astar') : null;
+  ok(bfs.answer.cost === 10, 'arena: BFS returns the fewest-edges route with cost 10', 'got ' + bfs.answer.cost);
+  ok(ucs.answer.cost === 6, 'arena: UCS returns the cheapest route with cost 6', 'got ' + ucs.answer.cost);
+  if (astar) ok(astar.answer.expanded < ucs.answer.expanded, 'arena: A* expands fewer nodes than UCS', astar.answer.expanded + ' < ' + ucs.answer.expanded);
+}
+
+if (fails.length) {
+  console.log(`\n✗ ${fails.length} failing check(s)`);
+  fails.forEach((f) => console.log('  - ' + f));
+  process.exit(1);
+}
+console.log(`\n✓ all ${pass} trace checks passed\n`);

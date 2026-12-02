@@ -7,6 +7,7 @@
   'use strict';
 
   const App = window.App;
+  const T = (k, p) => (window.L10N ? window.L10N.t(k, p) : k);
   const Quiz = (window.Quiz = {});
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -107,7 +108,7 @@
   }
 
   function givenText(q, given) {
-    if (!hasAnswer(q, given)) return '(no answer)';
+    if (!hasAnswer(q, given)) return T('quiz.noAnswer');
     switch (q.type) {
       case 'mcq': return `${given.choice}. ${choiceText(q, given.choice)}`;
       case 'tf': return given.value ? 'True' : 'False';
@@ -199,7 +200,7 @@
         const cls = result ? (ok ? 'ok' : 'bad') : '';
         return `<div class="num-field"><label for="f-${App.esc(f.id)}">${App.inline(f.label)}</label>
           <input id="f-${App.esc(f.id)}" inputmode="decimal" autocomplete="off" data-field="${App.esc(f.id)}" value="${App.esc(val == null ? '' : val)}" class="${cls}" ${locked ? 'disabled' : ''}>
-          ${result && !ok ? `<span class="tiny muted">Correct: ${App.fmtNum(f.answer)}</span>` : ''}
+          ${result && !ok ? `<span class="tiny muted">${T('quiz.correctAnswer')}: ${App.fmtNum(f.answer)}</span>` : ''}
         </div>`;
       }).join('')}</div>`;
       if (q.conclusion) {
@@ -243,13 +244,13 @@
       </div>`;
       if (checked || given.revealed) {
         body += `<div class="feedback" style="background:var(--card);border-color:var(--border)">
-          <div class="verdict">Model answer</div>
+          <div class="verdict">${T('quiz.modelAnswer')}</div>
           <p class="expl" style="white-space:pre-wrap">${App.inline(q.modelAnswer || '')}</p>
-          <p style="font-weight:700;margin:12px 0 6px">Mark yourself against the rubric</p>
+          <p style="font-weight:700;margin:12px 0 6px">${T('quiz.markYourself')}</p>
           <div class="rubric">${rub.map((r, i) => `<label><input type="checkbox" data-rubric="${i}" ${given.rubric && given.rubric[i] ? 'checked' : ''} ${checked ? 'disabled' : ''}><span>${App.inline(r)}</span></label>`).join('')}</div>
         </div>`;
       } else {
-        body += `<div class="row" style="margin-top:10px"><button class="btn sm" id="reveal-model">${App.icon('sheet')} Reveal model answer & rubric</button></div>`;
+        body += `<div class="row" style="margin-top:10px"><button class="btn sm" id="reveal-model">${App.icon('sheet')} ${T('quiz.reveal')}</button></div>`;
       }
     }
 
@@ -257,16 +258,18 @@
   }
 
   function feedbackHtml(q, result) {
+    const traceBtn = window.Visual ? window.Visual.traceButtonHtml(q.id) : '';
     const all = result.total > 0 && result.correct === result.total;
     const partial = !all && result.correct > 0;
     const cls = all ? 'ok' : 'bad';
-    const verdict = all ? 'Correct' : partial ? `Partly correct — ${result.correct}/${result.total} parts` : 'Incorrect';
+    const verdict = all ? T('quiz.correct') : partial ? T('quiz.partly', { c: result.correct, t: result.total }) : T('quiz.incorrect');
     const steps = q.solution || q.steps || [];
     return `<div class="feedback ${cls}">
       <div class="verdict">${all ? App.icon('check') : App.icon('x')} ${verdict}</div>
-      ${q.type !== 'short' && result.total ? `<p class="small" style="margin:0 0 6px"><b>Correct answer:</b> ${App.inline(correctText(q))}</p>` : ''}
-      ${q.explanation ? `<p class="expl"><b>Why:</b> ${App.inline(q.explanation)}</p>` : ''}
-      ${steps.length ? `<div style="margin-top:8px"><b class="small">Working</b><ol class="steps">${steps.map((s) => `<li>${App.inline(s)}</li>`).join('')}</ol></div>` : ''}
+      ${q.type !== 'short' && result.total ? `<p class="small" style="margin:0 0 6px"><b>${T('quiz.correctAnswer')}:</b> ${App.inline(correctText(q))}</p>` : ''}
+      ${q.explanation ? `<p class="expl"><b>${T('quiz.why')}:</b> ${App.inline(q.explanation)}</p>` : ''}
+      ${steps.length ? `<div style="margin-top:8px"><b class="small">${T('quiz.working')}</b><ol class="steps">${steps.map((s) => `<li>${App.inline(s)}</li>`).join('')}</ol></div>` : ''}
+      ${traceBtn ? `<div class="row" style="margin-top:10px">${traceBtn}</div>` : ''}
     </div>`;
   }
 
@@ -312,7 +315,7 @@
         <span class="chip">${q.marks} mark${q.marks === 1 ? '' : 's'}</span>
         ${q.source ? `<span class="chip">${App.esc(q.source)}</span>` : ''}
         <span class="grow"></span>
-        <a class="btn ghost sm" href="${App.esc(rt.backHash)}">Exit</a>
+        <a class="btn ghost sm" href="${App.esc(rt.backHash)}">${T('common.exit')}</a>
       </div>
       <div class="progressbar" style="margin-bottom:14px"><i style="width:${App.pct(rt.index, rt.questions.length)}%"></i></div>
       <div class="qcard">
@@ -322,10 +325,10 @@
       ${checked ? feedbackHtml(q, result) : ''}
       <div class="quiz-actions">
         ${checked
-        ? `<button class="btn primary" id="next-q">${rt.index + 1 === rt.questions.length ? 'Finish drill' : 'Next question'} ${App.icon('arrow')}</button>`
+        ? `<button class="btn primary" id="next-q">${rt.index + 1 === rt.questions.length ? T('quiz.finish') : T('quiz.next')} ${App.icon('arrow')}</button>`
         : q.type === 'short' && given.revealed
-          ? `<button class="btn primary" id="save-self">Save self-assessment & next</button>`
-          : `<button class="btn primary" id="check-q">Check answer</button><button class="btn ghost" id="skip-q">Skip</button>`}
+          ? `<button class="btn primary" id="save-self">${T('quiz.saveSelf')}</button>`
+          : `<button class="btn primary" id="check-q">${T('quiz.check')}</button><button class="btn ghost" id="skip-q">${T('quiz.skip')}</button>`}
         ${!checked && q.hints && q.hints.length ? '<button class="btn ghost" id="hint-q">Hint</button>' : ''}
       </div>
       <div id="hint-box"></div>
@@ -350,7 +353,7 @@
       if (!given.revealed) { given.revealed = true; renderPractice(); return; }
       return;
     }
-    if (!hasAnswer(q, given)) { App.toast('Fill in your answer first'); return; }
+    if (!hasAnswer(q, given)) { App.toast(T('quiz.checkFirst')); return; }
     const result = grade(q, given);
     rt.checked[q.id] = result;
     App.recordAnswer(q, result.correctAll, result.score, 'practice');
@@ -435,7 +438,7 @@
     return await App.confirm(
       'Leave the exam?',
       'The timer is still running and every answer from this attempt will be lost. Leave anyway?',
-      { ok: 'Leave exam', cancel: 'Keep working', danger: true }
+      { ok: T('quiz.leaveOk'), cancel: T('quiz.keepWorking'), danger: true }
     );
   };
 
@@ -512,7 +515,7 @@
         <span class="chip">${q.marks} mark${q.marks === 1 ? '' : 's'}</span>
         <span class="grow"></span>
         <div class="exam-timer ${left <= 300 ? 'low' : ''}" id="exam-timer">${App.icon('clock')} ${examClock(left)}</div>
-        <button class="btn ghost sm" id="exit-exam">Exit</button>
+        <button class="btn ghost sm" id="exit-exam">${T('common.exit')}</button>
       </div>
       <div class="exam-layout">
         <div>
@@ -521,22 +524,22 @@
             ${questionHtml(q, given, null, { orderDisplay: rt.orderShuffle[q.id] })}
           </div>
           <div class="quiz-actions">
-            <button class="btn" id="prev-q" ${rt.index === 0 ? 'disabled' : ''}>${App.icon('back')} Previous</button>
-            <button class="btn" id="flag-q">${App.icon('flag')} ${flagged ? 'Unflag' : 'Flag for review'}</button>
+            <button class="btn" id="prev-q" ${rt.index === 0 ? 'disabled' : ''}>${App.icon('back')} ${T('common.previous')}</button>
+            <button class="btn" id="flag-q">${App.icon('flag')} ${flagged ? T('quiz.unflag') : T('quiz.flag')}</button>
             ${rt.index + 1 < rt.items.length
         ? '<button class="btn primary" id="next-q">Next ' + App.icon('arrow') + '</button>'
-        : '<button class="btn success" id="submit-q">Submit exam</button>'}
+        : '<button class="btn success" id="submit-q">' + T('quiz.submit') + '</button>'}
           </div>
         </div>
         <aside class="exam-side card pad stack">
-          <div class="row between"><strong>Question map</strong><span class="tiny muted">${answered}/${rt.items.length} answered</span></div>
+          <div class="row between"><strong>${T('quiz.questionMap')}</strong><span class="tiny muted">${T('quiz.answered', { a: answered, n: rt.items.length })}</span></div>
           <div class="qnav" id="qnav">${rt.items.map((it, i) => {
         const cls = i === rt.index ? 'current' : hasAnswer(it.q, rt.given[it.q.id]) ? 'done' : '';
         const flag = rt.flags[i] ? 'flagged' : '';
         return `<button class="${cls} ${flag}" data-jump="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
       }).join('')}</div>
-          <button class="btn primary block" id="submit-q2">Submit exam</button>
-          <p class="tiny muted" style="margin:0">Blue = answered, yellow = flagged. Unanswered questions score zero.</p>
+          <button class="btn primary block" id="submit-q2">${T('quiz.submit')}</button>
+          <p class="tiny muted" style="margin:0">${T('quiz.unansweredNote')}</p>
         </aside>
       </div>
     `;
@@ -566,8 +569,8 @@
     const unanswered = rt.items.length - answered;
     const ok = await App.confirm(
       'Submit the exam?',
-      `You answered ${answered} of ${rt.items.length} questions.${unanswered ? ` ${unanswered} unanswered question${unanswered === 1 ? '' : 's'} will score 0.` : ''} You cannot change answers after submitting.`,
-      { ok: 'Submit exam', cancel: 'Keep working' }
+      T('quiz.submitBody', { a: answered, n: rt.items.length, u: unanswered ? ' ' + T('quiz.submitUnanswered', { u: unanswered }) : '' }),
+      { ok: T('quiz.submit'), cancel: T('quiz.keepWorking') }
     );
     if (ok) finalizeExam(false);
   }
@@ -658,27 +661,27 @@
 
     view().innerHTML = `
       <div class="crumbs"><a href="#/exam">Mock exams</a> ${App.icon('arrow', 'ic')} <span>${App.esc(rt.exam.def.title)}</span></div>
-      ${auto ? '<div class="callout exam"><div class="ct">TIME IS UP</div><p>Your paper was submitted automatically. Good attempt — review every wrong answer below.</p></div>' : ''}
+      ${auto ? '<div class="callout exam"><div class="ct">' + T('quiz.timeUp') + '</div><p>' + T('quiz.timeUpBody') + '</p></div>' : ''}
       <div class="card result-hero">
         <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:800">${App.esc(rt.exam.def.title)} · result</div>
         <div class="big" id="res-score">${App.fmtNum(t.score)}<span class="of">/${t.total}</span></div>
-        <p class="muted" style="margin:6px 0 0"><span id="res-pct">${t.percent}</span>% · ${App.duration(rt.durationSec)} used · <span class="chip ${band.cls}" id="res-band">${band.label}</span></p>
-        <p class="tiny muted" style="margin:8px 0 0">${selfMarks ? `Written answers (${selfMarks} marks) are self-assessed below — tick the rubric points you covered to update your score.` : 'All questions were auto-marked.'}</p>
+        <p class="muted" style="margin:6px 0 0"><span id="res-pct">${t.percent}</span>% · ${App.duration(rt.durationSec)} ${T('quiz.used')} · <span class="chip ${band.cls}" id="res-band">${band.label}</span></p>
+        <p class="tiny muted" style="margin:8px 0 0">${selfMarks ? T('quiz.selfGradingNote', { m: selfMarks }) : T('quiz.autoMarkedNote')}</p>
       </div>
 
-      <div class="section-title"><h2>Section breakdown</h2></div>
+      <div class="section-title"><h2>${T('quiz.sectionBreakdown')}</h2></div>
       <div class="card pad" id="section-scores">
         ${sectionScores(rt).map((s, i) => `<div class="section-score"><span class="lbl">${App.esc(s.title)}</span><span class="val" id="sec-${i}">${App.fmtNum(s.score)} / ${s.total}</span></div>`).join('')}
       </div>
 
-      <div class="section-title"><h2>Review every question</h2></div>
+      <div class="section-title"><h2>${T('quiz.reviewAll')}</h2></div>
       <div class="stack" id="review-list">
         ${rt.results.map((r, i) => reviewItemHtml(r, i)).join('')}
       </div>
 
       <div class="quiz-actions" style="margin-top:18px">
-        <button class="btn primary" id="retake">Retake this paper</button>
-        <a class="btn" href="#/exam">Back to mock exams</a>
+        <button class="btn primary" id="retake">${T('quiz.retakePaper')}</button>
+        <a class="btn" href="#/exam">${T('exam.backToExams')}</a>
         ${weakEntry ? `<a class="btn" href="#/learn/${weakEntry.meta.id}">Revise ${App.esc(weakEntry.data.shortTitle || weakEntry.meta.title)}</a>` : ''}
       </div>
     `;
@@ -691,10 +694,10 @@
     const q = r.q;
     const res = r.result;
     const answered = hasAnswer(q, r.given);
-    let status = '<span class="chip">Skipped</span>';
+    let status = '<span class="chip">' + T('common.skip') + '</span>';
     if (answered) {
-      if (res.auto) status = res.correctAll ? '<span class="chip success">Correct</span>' : res.correct > 0 ? '<span class="chip warn">Partial</span>' : '<span class="chip danger">Wrong</span>';
-      else status = '<span class="chip warn">Self-assessed</span>';
+      if (res.auto) status = res.correctAll ? '<span class="chip success">' + T('quiz.correct') + '</span>' : res.correct > 0 ? '<span class="chip warn">' + T('quiz.partial') + '</span>' : '<span class="chip danger">' + T('quiz.incorrect') + '</span>';
+      else status = '<span class="chip warn">' + T('quiz.selfAssessed') + '</span>';
     }
     const cls = !answered ? 'skip' : res.auto ? (res.correctAll ? 'ok' : 'bad') : (res.score >= 0.6 ? 'ok' : 'bad');
     return `<div class="review-item ${cls}" id="rev-${i}">
@@ -704,11 +707,12 @@
       </div>
       <div class="rq">${App.inline(q.prompt)}</div>
       ${q.code ? `<pre class="code"><code>${App.esc(q.code)}</code></pre>` : ''}
-      <div class="ra" style="margin-top:6px"><b>Your answer:</b> ${App.inline(givenText(q, r.given))}</div>
-      ${res.auto ? `<div class="ra"><b>Correct answer:</b> ${App.inline(correctText(q))}</div>` : ''}
-      ${q.explanation ? `<div class="ra"><b>Why:</b> ${App.inline(q.explanation)}</div>` : ''}
-      ${!res.auto && q.modelAnswer ? `<div class="ra"><b>Model answer:</b> <span style="white-space:pre-wrap">${App.inline(q.modelAnswer)}</span></div>` : ''}
+      <div class="ra" style="margin-top:6px"><b>${T('quiz.yourAnswer')}:</b> ${App.inline(givenText(q, r.given))}</div>
+      ${res.auto ? `<div class="ra"><b>${T('quiz.correctAnswer')}:</b> ${App.inline(correctText(q))}</div>` : ''}
+      ${q.explanation ? `<div class="ra"><b>${T('quiz.why')}:</b> ${App.inline(q.explanation)}</div>` : ''}
+      ${!res.auto && q.modelAnswer ? `<div class="ra"><b>${T('quiz.modelAnswer')}:</b> <span style="white-space:pre-wrap">${App.inline(q.modelAnswer)}</span></div>` : ''}
       ${(q.solution || q.steps || []).length ? `<ol class="steps" style="margin-top:6px">${(q.solution || q.steps).map((s) => `<li>${App.inline(s)}</li>`).join('')}</ol>` : ''}
+      ${window.Visual ? `<div class="row" style="margin-top:8px">${window.Visual.traceButtonHtml(q.id)}</div>` : ''}
       ${!res.auto ? `<div class="rubric" style="margin-top:8px">${(q.rubric || []).map((rb, ri) => `<label><input type="checkbox" data-self="${i}" data-ri="${ri}" ${r.given.rubric && r.given.rubric[ri] ? 'checked' : ''}><span>${App.inline(rb)}</span></label>`).join('')}</div>` : ''}
     </div>`;
   }

@@ -1,0 +1,65 @@
+{
+  "id": "search-astar-paper-b",
+  "kind": "search",
+  "method": "astar",
+  "module": "m04",
+  "papers": ["Paper B §III.2"],
+  "questionIds": ["pb-calc-02"],
+  "title": {
+    "en": "A* — f = g + h ranks the frontier",
+    "es": "A* — f = g + h ordena la frontera"
+  },
+  "subtitle": {
+    "en": "Paper B graph with an admissible heuristic: each node shows g, h and f = g + h",
+    "es": "Grafo del Paper B con una heurística admisible: cada nodo muestra g, h y f = g + h"
+  },
+  "question": {
+    "en": "Which frontier node is expanded first, and which complete route does A* return?",
+    "es": "¿Qué nodo de la frontera se expande primero y qué ruta completa devuelve A*?"
+  },
+  "assumptions": [
+    {
+      "en": "The heuristic is admissible and consistent, so A* keeps the optimal guarantee of UCS.",
+      "es": "La heurística (heuristic) es admisible y consistente, así que A* mantiene la garantía de optimidad de UCS."
+    },
+    {
+      "en": "h(G) = 0, every h(n) underestimates the true cheapest cost from n to G, and no heuristic step is larger than the matching edge cost.",
+      "es": "h(G) = 0, cada h(n) subestima el coste real más barato de n a G y ningún salto de la heurística supera el coste de la arista correspondiente."
+    },
+    {
+      "en": "Equal f values are broken alphabetically (the paper question avoids ties).",
+      "es": "Los valores f iguales se rompen alfabéticamente (la pregunta del examen evita los empates)."
+    }
+  ],
+  "graph": {
+    "nodes": [
+      { "id": "S", "x": 90, "y": 310 },
+      { "id": "A", "x": 300, "y": 130 },
+      { "id": "B", "x": 300, "y": 310 },
+      { "id": "C", "x": 300, "y": 490 },
+      { "id": "D", "x": 590, "y": 130 },
+      { "id": "E", "x": 590, "y": 310 },
+      { "id": "F", "x": 590, "y": 490 },
+      { "id": "G", "x": 890, "y": 310 }
+    ],
+    "edges": [
+      { "a": "S", "b": "A", "cost": 2 },
+      { "a": "S", "b": "B", "cost": 1 },
+      { "a": "S", "b": "C", "cost": 3 },
+      { "a": "A", "b": "D", "cost": 3 },
+      { "a": "B", "b": "E", "cost": 4 },
+      { "a": "C", "b": "F", "cost": 2 },
+      { "a": "D", "b": "G", "cost": 3 },
+      { "a": "E", "b": "G", "cost": 4 },
+      { "a": "F", "b": "G", "cost": 2 }
+    ]
+  },
+  "start": "S",
+  "goal": "G",
+  "heuristic": { "S": 7, "A": 5, "B": 6, "C": 4, "D": 2, "E": 4, "F": 2, "G": 0 },
+  "frontierExercise": [
+    { "node": "A", "g": 3, "h": 5 },
+    { "node": "B", "g": 4, "h": 3 },
+    { "node": "C", "g": 2, "h": 6 }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "search-ucs-demo",
+  "kind": "search",
+  "method": "ucs",
+  "module": "m03",
+  "title": {
+    "en": "UCS — cheapest, not fewest edges",
+    "es": "UCS — lo más barato, no lo de menos aristas"
+  },
+  "subtitle": {
+    "en": "The direct S–G edge costs 10; the three-edge detour S–A–B–G costs 2+2+2 = 6",
+    "es": "La arista directa S–G cuesta 10; el desvío de tres aristas S–A–B–G cuesta 2+2+2 = 6"
+  },
+  "question": {
+    "en": "Is the route with the fewest edges also the cheapest route?",
+    "es": "¿La ruta con menos aristas es también la ruta más barata?"
+  },
+  "assumptions": [
+    {
+      "en": "Edge costs are travel costs, not step counts: a one-edge route can be the most expensive.",
+      "es": "Los costes de arista son costes de viaje, no recuentos de pasos: una ruta de una sola arista puede ser la más cara."
+    },
+    {
+      "en": "UCS expands the frontier node with the smallest accumulated cost g(n).",
+      "es": "UCS expande el nodo de la frontera (frontier) con el menor coste acumulado (g)."
+    },
+    {
+      "en": "S–X looks attractive because S–X costs only 1, but the complete route S–X–G costs 1 + 9 = 10.",
+      "es": "S–X parece atractiva porque S–X cuesta solo 1, pero la ruta completa S–X–G cuesta 1 + 9 = 10."
+    }
+  ],
+  "graph": {
+    "nodes": [
+      { "id": "S", "x": 100, "y": 310 },
+      { "id": "A", "x": 340, "y": 150 },
+      { "id": "B", "x": 650, "y": 130 },
+      { "id": "X", "x": 480, "y": 500 },
+      { "id": "G", "x": 900, "y": 310 }
+    ],
+    "edges": [
+      { "a": "S", "b": "G", "cost": 10 },
+      { "a": "S", "b": "A", "cost": 2 },
+      { "a": "A", "b": "B", "cost": 2 },
+      { "a": "B", "b": "G", "cost": 2 },
+      { "a": "S", "b": "X", "cost": 1 },
+      { "a": "X", "b": "G", "cost": 9 }
+    ]
+  },
+  "start": "S",
+  "goal": "G"
+}

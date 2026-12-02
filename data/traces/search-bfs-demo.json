@@ -1,0 +1,52 @@
+{
+  "id": "search-bfs-demo",
+  "kind": "search",
+  "method": "bfs",
+  "module": "m02",
+  "title": {
+    "en": "BFS — fewest edges, level by level",
+    "es": "BFS — menos aristas, nivel por nivel"
+  },
+  "subtitle": {
+    "en": "Unweighted campus map: every move costs 1, so BFS finds the route with the fewest edges",
+    "es": "Mapa del campus sin pesos: cada movimiento cuesta 1, así que BFS encuentra la ruta con menos aristas"
+  },
+  "question": {
+    "en": "Which discovered route from S to G uses the fewest edges?",
+    "es": "¿Qué ruta descubierta de S a G usa el menor número de aristas?"
+  },
+  "assumptions": [
+    {
+      "en": "Every edge costs 1, so the fewest edges is also the cheapest route.",
+      "es": "Cada arista (edge) cuesta 1, así que la ruta con menos aristas es también la más barata."
+    },
+    {
+      "en": "The frontier is a FIFO queue: nodes are expanded level by level.",
+      "es": "La frontera (frontier) es una cola FIFO: los nodos se expanden nivel por nivel."
+    },
+    {
+      "en": "Ties are broken alphabetically, and the first time the goal is reached gives the answer.",
+      "es": "Los empates se rompen alfabéticamente y la primera vez que se alcanza el objetivo da la respuesta."
+    }
+  ],
+  "graph": {
+    "nodes": [
+      { "id": "S", "x": 90, "y": 310 },
+      { "id": "A", "x": 290, "y": 130 },
+      { "id": "B", "x": 290, "y": 490 },
+      { "id": "C", "x": 530, "y": 490 },
+      { "id": "D", "x": 750, "y": 490 },
+      { "id": "G", "x": 900, "y": 310 }
+    ],
+    "edges": [
+      { "a": "S", "b": "A", "cost": 1 },
+      { "a": "S", "b": "B", "cost": 1 },
+      { "a": "A", "b": "G", "cost": 1 },
+      { "a": "B", "b": "C", "cost": 1 },
+      { "a": "C", "b": "D", "cost": 1 },
+      { "a": "D", "b": "G", "cost": 1 }
+    ]
+  },
+  "start": "S",
+  "goal": "G"
+}

@@ -1,0 +1,270 @@
+#!/usr/bin/env node
+/**
+ * Validator for the visual-learning layer.
+ *   node tools/validate-visual.mjs
+ * Exit code 0 = no errors. Warnings never fail.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const errors = [];
+const warnings = [];
+const err = (f, m) => errors.push(`${f}: ${m}`);
+const warn = (f, m) => warnings.push(`${f}: ${m}`);
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const readJson = (rel) => {
+  const abs = path.join(ROOT, rel);
+  if (!fs.existsSync(abs)) return null;
+  try { return JSON.parse(fs.readFileSync(abs, 'utf8')); } catch (e) { err(rel, `invalid JSON: ${e.message}`); return null; }
+};
+const MODULES = Array.from({ length: 12 }, (_, i) => `m${String(i + 1).padStart(2, '0')}`);
+const bi = (rel, where, v) => {
+  if (!isObj(v)) return err(rel, `${where} must be {en,es}`);
+  if (!isStr(v.en)) err(rel, `${where}.en required`);
+  if (!isStr(v.es)) err(rel, `${where}.es required`);
+};
+const biList = (rel, where, v, min = 1, max = 20) => {
+  if (!Array.isArray(v)) return err(rel, `${where} must be an array`);
+  if (v.length < min || v.length > max) err(rel, `${where} length must be ${min}–${max}`);
+  v.forEach((s, i) => (typeof s === 'string' && s.trim() ? null : err(rel, `${where}[${i}] must be a string`)));
+};
+
+// ------------------------------------------------------------------ question ids
+const qids = new Set();
+const qDir = path.join(ROOT, 'data/questions');
+if (fs.existsSync(qDir)) {
+  for (const f of fs.readdirSync(qDir).filter((x) => x.endsWith('.json'))) {
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(qDir, f), 'utf8'));
+      (d.items || []).forEach((q) => q.id && qids.add(q.id));
+    } catch (e) { /* main validator reports */ }
+  }
+}
+
+// ------------------------------------------------------------------ trace files
+const TRACE_DIR = 'data/traces';
+const traceFiles = new Set();
+const traceIds = new Map();
+if (!fs.existsSync(path.join(ROOT, TRACE_DIR))) {
+  warn(TRACE_DIR, 'directory not created yet');
+} else {
+  for (const f of fs.readdirSync(path.join(ROOT, TRACE_DIR)).filter((x) => x.endsWith('.json') && x !== 'index.json')) {
+    const rel = `${TRACE_DIR}/${f}`;
+    traceFiles.add(rel);
+    const t = readJson(rel);
+    if (!t) continue;
+    if (!isStr(t.id)) err(rel, 'id required');
+    else if (t.id !== f.replace(/\.json$/, '')) err(rel, `id "${t.id}" must equal file name`);
+    if (traceIds.has(t.id)) err(rel, `duplicate trace id "${t.id}"`);
+    if (isStr(t.id)) traceIds.set(t.id, rel);
+    if (!['search', 'tree'].includes(t.kind)) err(rel, 'kind must be "search" or "tree"');
+    if (!MODULES.includes(t.module)) err(rel, 'module must be m01…m12');
+    bi(rel, 'title', t.title);
+    bi(rel, 'subtitle', t.subtitle);
+    // Search scenarios: `goal` is the goal NODE ID (string) and `question` is the optional bilingual task text.
+    // Tree scenarios: `goal` is the bilingual task text (there is no goal node id).
+    if (t.kind === 'search') {
+      if (!isStr(t.goal)) err(rel, 'goal must be the goal node id (string)');
+      if (t.question !== undefined) bi(rel, 'question', t.question);
+    } else if (t.goal !== undefined) {
+      bi(rel, 'goal', t.goal);
+    }
+    if (t.assumptions !== undefined) {
+      if (!Array.isArray(t.assumptions)) err(rel, 'assumptions must be an array');
+      else t.assumptions.forEach((a, i) => bi(rel, `assumptions[${i}]`, a));
+    }
+    if (t.questionIds !== undefined) {
+      if (!Array.isArray(t.questionIds)) err(rel, 'questionIds must be an array');
+      else t.questionIds.forEach((qid) => { if (!qids.has(qid)) warn(rel, `questionId "${qid}" not found in data/questions`); });
+    }
+    if (t.papers !== undefined && !Array.isArray(t.papers)) err(rel, 'papers must be an array');
+
+    if (t.kind === 'search') {
+      if (!['bfs', 'dfs', 'ucs', 'astar'].includes(t.method)) err(rel, 'search method must be bfs|dfs|ucs|astar');
+      const g = t.graph;
+      if (!isObj(g) || !Array.isArray(g.nodes) || !Array.isArray(g.edges)) { err(rel, 'graph.nodes/edges required'); continue; }
+      const nodeIds = new Set();
+      g.nodes.forEach((n, i) => {
+        if (!isObj(n) || !isStr(n.id)) return err(rel, `graph.nodes[${i}].id required`);
+        if (nodeIds.has(n.id)) err(rel, `duplicate node "${n.id}"`);
+        nodeIds.add(n.id);
+        if (!isNum(n.x) || n.x < 0 || n.x > 1000) err(rel, `node ${n.id}: x must be 0–1000`);
+        if (!isNum(n.y) || n.y < 0 || n.y > 620) err(rel, `node ${n.id}: y must be 0–620`);
+      });
+      const edgeSet = new Map();
+      g.edges.forEach((e, i) => {
+        if (!isObj(e) || !isStr(e.a) || !isStr(e.b)) return err(rel, `graph.edges[${i}] needs a and b`);
+        if (!nodeIds.has(e.a) || !nodeIds.has(e.b)) err(rel, `edge ${e.a}-${e.b} references unknown node`);
+        if (e.a === e.b) err(rel, `edge ${e.a}-${e.b} is a self-loop`);
+        if (!isNum(e.cost) || e.cost <= 0) err(rel, `edge ${e.a}-${e.b}: cost must be a positive number`);
+        const k = [e.a, e.b].sort().join('|');
+        if (edgeSet.has(k)) err(rel, `duplicate edge ${e.a}-${e.b}`);
+        edgeSet.set(k, e.cost);
+      });
+      if (!nodeIds.has(t.start)) err(rel, 'start node does not exist');
+      if (!nodeIds.has(t.goal)) err(rel, 'goal node does not exist');
+      const edgeCost = (a, b) => edgeSet.get([a, b].sort().join('|'));
+      if (t.routes !== undefined) {
+        if (!Array.isArray(t.routes) || t.routes.length < 1) err(rel, 'routes must be a non-empty array');
+        else t.routes.forEach((r, ri) => {
+          if (!isObj(r) || !isStr(r.id) || !Array.isArray(r.nodes) || !Array.isArray(r.costs)) return err(rel, `routes[${ri}] needs id, nodes, costs`);
+          if (r.costs.length !== r.nodes.length - 1) err(rel, `routes[${ri}]: costs length must be nodes-1`);
+          r.nodes.forEach((n, i) => { if (!nodeIds.has(n)) err(rel, `routes[${ri}] unknown node ${n}`); });
+          r.nodes.slice(0, -1).forEach((n, i) => {
+            const c = edgeCost(n, r.nodes[i + 1]);
+            if (c === undefined) err(rel, `routes[${ri}]: edge ${n}-${r.nodes[i + 1]} does not exist`);
+            else if (isNum(r.costs[i]) && Math.abs(c - r.costs[i]) > 1e-9) err(rel, `routes[${ri}]: cost ${r.costs[i]} does not match edge cost ${c}`);
+          });
+        });
+      }
+      if (t.method === 'astar' || t.frontierExercise !== undefined) {
+        if (!isObj(t.heuristic)) err(rel, 'astar trace needs heuristic map');
+        else {
+          Object.keys(t.heuristic).forEach((k) => {
+            if (!nodeIds.has(k)) err(rel, `heuristic key "${k}" is not a node`);
+            if (!isNum(t.heuristic[k]) || t.heuristic[k] < 0) err(rel, `heuristic["${k}"] must be a non-negative number`);
+          });
+          if (isNum(t.heuristic[t.goal]) && t.heuristic[t.goal] !== 0) err(rel, 'h(goal) must be 0');
+        }
+        if (t.frontierExercise !== undefined) {
+          if (!Array.isArray(t.frontierExercise) || t.frontierExercise.length < 2) err(rel, 'frontierExercise must have ≥2 nodes');
+          else t.frontierExercise.forEach((f, i) => {
+            if (!isObj(f) || !isStr(f.node) || !isNum(f.g) || !isNum(f.h)) err(rel, `frontierExercise[${i}] needs node,g,h`);
+            else if (!nodeIds.has(f.node)) err(rel, `frontierExercise[${i}] unknown node ${f.node}`);
+          });
+        }
+      }
+    }
+
+    if (t.kind === 'tree') {
+      if (!['minimax', 'alphabeta'].includes(t.method)) err(rel, 'tree method must be minimax|alphabeta');
+      let leaves = 0;
+      const walk = (n, depth, where) => {
+        if (!isObj(n)) return err(rel, `${where} must be an object`);
+        if (n.value !== undefined) {
+          if (!Number.isInteger(n.value)) err(rel, `${where}.value must be an integer`);
+          if (n.children !== undefined) err(rel, `${where} cannot have both value and children`);
+          leaves++;
+          if (!isObj(n.label)) bi(rel, `${where}.label`, n.label);
+          return;
+        }
+        if (!Array.isArray(n.children) || n.children.length < 2 || n.children.length > 3) return err(rel, `${where}.children must have 2–3 children`);
+        bi(rel, `${where}.label`, n.label);
+        if (depth > 4) err(rel, `${where}: tree deeper than 4 levels`);
+        n.children.forEach((c, i) => walk(c, depth + 1, `${where}.children[${i}]`));
+      };
+      if (!isObj(t.tree)) err(rel, 'tree required');
+      else { walk(t.tree, 0, 'tree'); if (leaves > 16) err(rel, `too many leaves (${leaves} > 16)`); }
+    }
+  }
+}
+
+// ------------------------------------------------------------------ index
+const idx = readJson(`${TRACE_DIR}/index.json`);
+const indexIds = new Set();
+if (idx) {
+  if (!Array.isArray(idx.traces)) err(`${TRACE_DIR}/index.json`, 'traces array required');
+  else idx.traces.forEach((e, i) => {
+    const rel = `${TRACE_DIR}/index.json`;
+    if (!isObj(e) || !isStr(e.id)) return err(rel, `traces[${i}].id required`);
+    if (indexIds.has(e.id)) err(rel, `duplicate index id "${e.id}"`);
+    indexIds.add(e.id);
+    if (!isStr(e.file)) err(rel, `traces[${i}].file required`);
+    else if (!fs.existsSync(path.join(ROOT, e.file))) warn(rel, `file "${e.file}" does not exist yet`);
+    if (!MODULES.includes(e.module)) err(rel, `traces[${i}].module invalid`);
+    if (!['search', 'tree'].includes(e.kind)) err(rel, `traces[${i}].kind invalid`);
+    bi(rel, `traces[${i}].title`, e.title);
+    bi(rel, `traces[${i}].subtitle`, e.subtitle);
+    (e.questionIds || []).forEach((qid) => { if (!qids.has(qid)) warn(rel, `questionId "${qid}" not found`); });
+  });
+  for (const id of traceIds.keys()) if (!indexIds.has(id)) warn(`${TRACE_DIR}/index.json`, `trace "${id}" is missing from the index`);
+  for (const id of indexIds) if (!traceIds.has(id)) warn(`${TRACE_DIR}/index.json`, `index lists "${id}" but no file has that id`);
+}
+
+// ------------------------------------------------------------------ concepts
+const CONCEPTS = `data/visual-concepts.json`;
+const concepts = readJson(CONCEPTS);
+if (concepts) {
+  const rel = CONCEPTS;
+  if (!Array.isArray(concepts.glossary)) err(rel, 'glossary array required');
+  else concepts.glossary.forEach((g, i) => { bi(rel, `glossary[${i}].term`, g.term); bi(rel, `glossary[${i}].definition`, g.definition); });
+  const mc = concepts.methodComparison;
+  if (!isObj(mc)) err(rel, 'methodComparison required');
+  else {
+    bi(rel, 'methodComparison.title', mc.title);
+    biList(rel, 'methodComparison.head.en', mc.head && mc.head.en, 4, 6);
+    biList(rel, 'methodComparison.head.es', mc.head && mc.head.es, 4, 6);
+    if (!Array.isArray(mc.rows) || mc.rows.length !== 12) err(rel, 'methodComparison.rows must have exactly 12 rows');
+    else {
+      const order = ['BFS', 'DFS', 'UCS', 'A*', 'Minimax', 'Rules', 'Bayes', 'EU', 'Classification', 'Regression', 'Logistic', 'Q-learning'];
+      mc.rows.forEach((r, i) => {
+        if (!isObj(r)) return err(rel, `methodComparison.rows[${i}] invalid`);
+        biList(rel, `rows[${i}].cells.en`, r.cells && r.cells.en, 4, 6);
+        biList(rel, `rows[${i}].cells.es`, r.cells && r.cells.es, 4, 6);
+        if (!order.some((o) => String(r.method || '').toLowerCase().includes(o.toLowerCase()))) warn(rel, `rows[${i}].method "${r.method}" is not in the expected order`);
+      });
+      if (mc.note !== undefined) bi(rel, 'methodComparison.note', mc.note);
+    }
+  }
+  if (!Array.isArray(concepts.cards) || concepts.cards.length < 10 || concepts.cards.length > 16) err(rel, 'cards must have 10–16 entries');
+  else concepts.cards.forEach((c, i) => {
+    if (!isObj(c) || !isStr(c.id)) return err(rel, `cards[${i}].id required`);
+    bi(rel, `cards[${i}].title`, c.title);
+    bi(rel, `cards[${i}].summary`, c.summary);
+    biList(rel, `cards[${i}].bullets.en`, c.bullets && c.bullets.en, 2, 6);
+    biList(rel, `cards[${i}].bullets.es`, c.bullets && c.bullets.es, 2, 6);
+    if (!Array.isArray(c.modules)) err(rel, `cards[${i}].modules must be an array`);
+    else c.modules.forEach((m) => { if (!MODULES.includes(m)) err(rel, `cards[${i}] unknown module ${m}`); });
+    (c.traces || []).forEach((id) => { if (!indexIds.has(id) && !traceIds.has(id)) warn(rel, `cards[${i}] unknown trace "${id}"`); });
+    if (c.compare !== undefined) bi(rel, `cards[${i}].compare`, c.compare);
+  });
+}
+
+// ------------------------------------------------------------------ module ES translations
+const ES = 'data/i18n/modules.es.json';
+const es = readJson(ES);
+const course = readJson('data/course.json');
+if (!es) {
+  if (fs.existsSync(path.join(ROOT, ES))) err(ES, 'unreadable');
+} else {
+  if (!isObj(es.modules)) err(ES, 'modules object required');
+  else {
+    const fields = ['title', 'shortTitle', 'blurb', 'summary', 'sectionHeadings', 'learningGoals', 'examTips', 'commonTraps', 'checklist'];
+    for (const mid of MODULES) {
+      const tr = es.modules[mid];
+      if (!tr) { err(ES, `missing module ${mid}`); continue; }
+      const base = course && course.modules ? course.modules.find((m) => m.id === mid) : null;
+      const en = readJson(`data/modules/${mid}.json`);
+      fields.forEach((f) => {
+        const v = tr[f];
+        if (f === 'sectionHeadings') {
+          if (!Array.isArray(v) || !en || v.length !== (en.sections || []).length) err(ES, `${mid}.sectionHeadings must match sections count`);
+        } else if (['title', 'shortTitle', 'blurb', 'summary'].includes(f)) {
+          if (!isStr(v)) err(ES, `${mid}.${f} must be a string`);
+          if (f === 'title' && base && isStr(v) && v === base.title) warn(ES, `${mid}.title looks untranslated`);
+        } else {
+          const src = f === 'learningGoals' ? (en || {}).learningGoals : (en || {})[f];
+          if (!Array.isArray(v)) err(ES, `${mid}.${f} must be an array`);
+          else if (src && v.length !== src.length) err(ES, `${mid}.${f} length ${v.length} != English ${src.length}`);
+        }
+      });
+    }
+  }
+}
+
+// ------------------------------------------------------------------ report
+const uniq = (a) => [...new Set(a)];
+if (errors.length) {
+  console.log(`\n✗ ${uniq(errors).length} ERROR(s)`);
+  uniq(errors).forEach((e) => console.log('  ERROR ' + e));
+}
+if (warnings.length) {
+  console.log(`\n⚠ ${uniq(warnings).length} warning(s)`);
+  uniq(warnings).slice(0, 60).forEach((w) => console.log('  WARN  ' + w));
+  if (uniq(warnings).length > 60) console.log(`  … ${uniq(warnings).length - 60} more`);
+}
+if (!errors.length) console.log(`\n✓ visual validation passed (${warnings.length} warnings)\n`);
+process.exit(errors.length ? 1 : 0);

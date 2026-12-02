@@ -1,0 +1,53 @@
+{
+  "id": "tree-minimax-paper-c",
+  "kind": "tree",
+  "method": "minimax",
+  "module": "m05",
+  "papers": ["Paper C §III.3"],
+  "questionIds": ["pc-calc-03"],
+  "title": {
+    "en": "Minimax — pick the better worst case",
+    "es": "Minimax — elegir el mejor peor caso"
+  },
+  "subtitle": {
+    "en": "Paper C §III.3: square detour (9, 3) versus building detour (7, 6)",
+    "es": "Paper C §III.3: desvío por la plaza (9, 3) frente a desvío por el edificio (7, 6)"
+  },
+  "goal": {
+    "en": "Which route does the MAX root choose?",
+    "es": "¿Qué ruta elige la raíz MAX?"
+  },
+  "assumptions": [
+    {
+      "en": "Leaf numbers are robot utilities: higher is better.",
+      "es": "Los números de las hojas son utilidades (utility) del robot: mayor es mejor."
+    },
+    {
+      "en": "MIN selects the smallest child value and MAX selects the largest child value.",
+      "es": "MIN selecciona el menor valor de sus hijos y MAX el mayor valor de sus hijos."
+    },
+    {
+      "en": "The paper compares exactly two routes: through the square or around the teaching building.",
+      "es": "El examen compara exactamente dos rutas: por la plaza o rodeando el edificio de clases."
+    }
+  ],
+  "tree": {
+    "label": { "en": "Root — robot chooses (MAX)", "es": "Raíz — elige el robot (MAX)" },
+    "children": [
+      {
+        "label": { "en": "Square detour (MIN)", "es": "Desvío por la plaza (MIN)" },
+        "children": [
+          { "label": { "en": "Square outcome 1", "es": "Resultado plaza 1" }, "value": 9 },
+          { "label": { "en": "Square outcome 2", "es": "Resultado plaza 2" }, "value": 3 }
+        ]
+      },
+      {
+        "label": { "en": "Building detour (MIN)", "es": "Desvío por el edificio (MIN)" },
+        "children": [
+          { "label": { "en": "Building outcome 1", "es": "Resultado edificio 1" }, "value": 7 },
+          { "label": { "en": "Building outcome 2", "es": "Resultado edificio 2" }, "value": 6 }
+        ]
+      }
+    ]
+  }
+}
