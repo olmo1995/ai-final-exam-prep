@@ -99,6 +99,32 @@ const astarB = s('search-astar-paper-b') && Traces.build(s('search-astar-paper-b
 ok(!!astarB && astarB.length === 3 && astarB[0].f === 8 && astarB[1].f === 7 && astarB[2].f === 8, 'Paper B A* frontier f = 8 / 7 / 8', astarB ? astarB.map((x) => x.f).join(' / ') : '');
 const astarC = s('search-astar-paper-c') && Traces.build(s('search-astar-paper-c')).steps.filter((x) => x.kind === 'frontierCalc');
 ok(!!astarC && astarC[0].f === 9 && astarC[1].f === 7 && astarC[2].f === 8, 'Paper C A* frontier f = 9 / 7 / 8', astarC ? astarC.map((x) => x.f).join(' / ') : '');
+// A* paper traces: Part 1 and Part 2 must agree (first expansion = B, f = 6)
+const firstPop = (id) => Traces.build(s(id)).steps.filter((x) => x.kind === 'pop' && x.node !== s(id).start)[0];
+const popB = firstPop('search-astar-paper-b');
+ok(!!popB && popB.node === 'B' && popB.f === 6, 'A* Paper B: Part 2 first pop is B with f = 6', popB ? popB.node + ' f=' + popB.f : 'no pop');
+const popC = firstPop('search-astar-paper-c');
+ok(!!popC && popC.node === 'B' && popC.f === 6, 'A* Paper C: Part 2 first pop is B with f = 6', popC ? popC.node + ' f=' + popC.f : 'no pop');
+// ties are narrated in the pop step
+ok(Traces.build(s('search-astar-paper-b')).steps.some((x) => x.kind === 'pop' && x.tieIds && x.tieIds.length > 0), 'A* Paper B narrates frontier ties', '');
+ok(Traces.build(s('search-ucs-paper-b')).steps.some((x) => x.kind === 'pop' && x.tieIds && x.tieIds.length > 0), 'UCS Paper B narrates frontier ties', '');
+// no duplicated frontier entries after a relaxation; no stale duplicate at the answer step
+let dupFrontier = null;
+for (const [id, scn] of Object.entries(scenarios)) {
+  if (scn.kind !== 'search') continue;
+  const built = Traces.build(scn);
+  const bad = built.steps.find((st) => st.state && st.state.frontier && new Set(st.state.frontier.map((e) => e.id)).size !== st.state.frontier.length);
+  if (bad) { dupFrontier = id + ' step ' + (bad.i + 1); break; }
+}
+ok(!dupFrontier, 'no duplicated frontier entries in any search trace', dupFrontier || '');
+// skip narration distinguishes closed nodes from frontier nodes
+let skipKeys = new Set();
+for (const [id, scn] of Object.entries(scenarios)) {
+  if (scn.kind !== 'search') continue;
+  Traces.build(scn).steps.forEach((x) => { if (x.kind === 'skip') skipKeys.add(x.narrationKey); });
+}
+ok(skipKeys.size >= 1 && [...skipKeys].every((k) => ['trace.skip.closed', 'trace.skip.frontier'].includes(k)), 'skip steps use closed/frontier narration', [...skipKeys].join(', '));
+
 // demos — the contrast claims
 expectSearch('search-bfs-demo', { cost: 2, path: ['S', 'A', 'G'], edges: 2 });
 expectSearch('search-dfs-demo', { cost: 4, path: ['S', 'B', 'C', 'D', 'G'], edges: 4 });

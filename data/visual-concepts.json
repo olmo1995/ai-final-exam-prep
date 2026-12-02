@@ -2,105 +2,150 @@
   "version": 1,
   "glossary": [
     {
-      "term": { "en": "state", "es": "estado" },
+      "term": {
+        "en": "state",
+        "es": "estado"
+      },
       "definition": {
         "en": "The compact description of the robot and the relevant environment at one moment (battery, people, position, load); it is the input to every decision method.",
         "es": "El estado (state): la descripción compacta del robot y del entorno relevante en un momento dado (batería, personas, posición, carga); es la entrada de todo método de decisión."
       }
     },
     {
-      "term": { "en": "frontier", "es": "frontera" },
+      "term": {
+        "en": "frontier",
+        "es": "frontera"
+      },
       "definition": {
         "en": "The set of generated nodes that have not been expanded yet; a queue or stack in BFS/DFS and a priority queue ordered by g or f in UCS/A*.",
         "es": "La frontera (frontier): el conjunto de nodos generados que todavía no se han expandido; es una cola o una pila en BFS/DFS y una cola de prioridad ordenada por g o f en UCS/A*."
       }
     },
     {
-      "term": { "en": "priority queue", "es": "cola de prioridad" },
+      "term": {
+        "en": "priority queue",
+        "es": "cola de prioridad"
+      },
       "definition": {
         "en": "A frontier that always returns its smallest-key element, e.g. the smallest g in UCS or the smallest f = g + h in A*.",
         "es": "La cola de prioridad (priority queue): una frontera que siempre devuelve el elemento de menor clave, por ejemplo el menor g en UCS o el menor f = g + h en A*."
       }
     },
     {
-      "term": { "en": "heuristic", "es": "heurística" },
+      "term": {
+        "en": "heuristic",
+        "es": "heurística"
+      },
       "definition": {
         "en": "h(n), an estimate of the cheapest cost from node n to the goal; it may be wrong, but it must not overestimate if A* is to stay optimal.",
         "es": "La heurística (heuristic) h(n): una estimación del coste mínimo desde el nodo n hasta el objetivo; puede ser incorrecta, pero no debe sobreestimar si A* debe seguir siendo óptimo."
       }
     },
     {
-      "term": { "en": "admissible heuristic", "es": "heurística admisible" },
+      "term": {
+        "en": "admissible heuristic",
+        "es": "heurística admisible"
+      },
       "definition": {
         "en": "A heuristic with h(n) ≤ true cheapest remaining cost for every node; A* is optimal only under this condition.",
         "es": "La heurística admisible (admissible heuristic): una heurística con h(n) ≤ coste mínimo real restante para todo nodo; A* solo es óptimo con esta condición."
       }
     },
     {
-      "term": { "en": "minimax", "es": "minimax" },
+      "term": {
+        "en": "minimax",
+        "es": "minimax"
+      },
       "definition": {
         "en": "A decision rule for alternating MAX/MIN trees: MAX takes the maximum and MIN the minimum of the backed-up utilities, so the robot chooses its best worst case.",
         "es": "El criterio minimax: una regla de decisión para árboles alternos MAX/MIN; MAX toma el máximo y MIN el mínimo de las utilidades respaldadas (backed-up utilities), así que el robot elige su mejor peor caso."
       }
     },
     {
-      "term": { "en": "utility", "es": "utilidad" },
+      "term": {
+        "en": "utility",
+        "es": "utilidad"
+      },
       "definition": {
         "en": "The numeric payoff of a leaf outcome; higher is better for the robot.",
         "es": "La utilidad (utility): el pago numérico de un resultado u hoja; mayor es mejor para el robot."
       }
     },
     {
-      "term": { "en": "likelihood", "es": "verosimilitud" },
+      "term": {
+        "en": "likelihood",
+        "es": "verosimilitud"
+      },
       "definition": {
         "en": "P(E | H), the probability of observing evidence E when hypothesis H is true; it is supplied by the sensor model.",
         "es": "La verosimilitud (likelihood) P(E | H): la probabilidad de observar la evidencia E cuando la hipótesis H es cierta; la proporciona el modelo del sensor."
       }
     },
     {
-      "term": { "en": "posterior", "es": "probabilidad posterior" },
+      "term": {
+        "en": "posterior",
+        "es": "probabilidad posterior"
+      },
       "definition": {
         "en": "P(H | E), the updated probability of hypothesis H after observing evidence E; it is the output of Bayesian inference.",
         "es": "La probabilidad posterior (posterior) P(H | E): la probabilidad actualizada de la hipótesis H tras observar la evidencia E; es la salida de la inferencia bayesiana."
       }
     },
     {
-      "term": { "en": "expected utility", "es": "utilidad esperada" },
+      "term": {
+        "en": "expected utility",
+        "es": "utilidad esperada"
+      },
       "definition": {
         "en": "EU(a) = Σ P(o | a)·U(o), the probability-weighted average utility of action a; the robot chooses the largest EU.",
         "es": "La utilidad esperada (expected utility) EU(a) = Σ P(o | a)·U(o): la utilidad media ponderada por probabilidades de una acción a; el robot elige la EU mayor."
       }
     },
     {
-      "term": { "en": "classification", "es": "clasificación" },
+      "term": {
+        "en": "classification",
+        "es": "clasificación"
+      },
       "definition": {
         "en": "A supervised task that predicts a discrete class or label (e.g. safe/unsafe), often by outputting a class probability.",
         "es": "La clasificación (classification): una tarea supervisada que predice una clase o etiqueta discreta (por ejemplo, seguro/inseguro), a menudo mediante una probabilidad."
       }
     },
     {
-      "term": { "en": "regression", "es": "regresión" },
+      "term": {
+        "en": "regression",
+        "es": "regresión"
+      },
       "definition": {
         "en": "A supervised task that predicts a continuous number, e.g. delivery time in minutes.",
         "es": "La regresión (regression): una tarea supervisada que predice un número continuo, por ejemplo el tiempo de entrega en minutos."
       }
     },
     {
-      "term": { "en": "Q-value", "es": "valor Q" },
+      "term": {
+        "en": "Q-value",
+        "es": "valor Q"
+      },
       "definition": {
         "en": "Q(s, a), the estimated expected discounted return of taking action a in state s and then following the policy; the robot picks the largest Q.",
         "es": "El valor Q (Q-value) Q(s, a): el retorno esperado descontado de tomar la acción a en el estado s y seguir después la política; el robot elige el mayor Q."
       }
     },
     {
-      "term": { "en": "TD error", "es": "error TD" },
+      "term": {
+        "en": "TD error",
+        "es": "error TD"
+      },
       "definition": {
         "en": "target − Q(s, a) in the Q-learning update, where target = r + γ·max Q(s′, a′); a positive error raises Q.",
         "es": "El error TD (TD error): target − Q(s, a) en la actualización de Q-learning, donde target = r + γ·max Q(s′, a′); un error positivo sube Q."
       }
     },
     {
-      "term": { "en": "discount factor", "es": "factor de descuento" },
+      "term": {
+        "en": "discount factor",
+        "es": "factor de descuento"
+      },
       "definition": {
         "en": "γ in [0, 1] that weights future rewards in the return: γ = 0 ignores the future and γ = 1 keeps it undiscounted.",
         "es": "El factor de descuento (discount factor) γ en [0, 1], que pondera las recompensas futuras en el retorno: γ = 0 ignora el futuro y γ = 1 lo mantiene sin descuento."
@@ -108,94 +153,229 @@
     }
   ],
   "methodComparison": {
-    "title": { "en": "Which method should you use?", "es": "¿Qué método debes usar?" },
+    "title": {
+      "en": "Which method should you use?",
+      "es": "¿Qué método debes usar?"
+    },
     "head": {
-      "en": ["Method", "Goal", "Information used", "Guarantee", "Fails / weak when"],
-      "es": ["Método", "Objetivo", "Información que usa", "Garantía", "Falla / es débil cuando"]
+      "en": [
+        "Method",
+        "Goal",
+        "Information used",
+        "Guarantee",
+        "Fails / weak when"
+      ],
+      "es": [
+        "Método",
+        "Objetivo",
+        "Información que usa",
+        "Garantía",
+        "Falla / es débil cuando"
+      ]
     },
     "rows": [
       {
         "method": "BFS",
         "cells": {
-          "en": ["fewest edges on a unit-cost map", "FIFO queue and depth; it ignores edge costs", "fewest edges; cost-optimal only when all edge costs are equal", "edge costs differ — it can return a more expensive route with fewer edges"],
-          "es": ["menos aristas en un mapa de coste unitario", "cola FIFO (queue) y profundidad; ignora los costes de las aristas", "menos aristas; óptimo en coste solo si todos los costes son iguales", "los costes difieren: puede devolver una ruta más cara con menos aristas"]
+          "en": [
+            "fewest edges on a unit-cost map",
+            "FIFO queue and depth; it ignores edge costs",
+            "fewest edges; cost-optimal only when all edge costs are equal",
+            "edge costs differ — it can return a more expensive route with fewer edges"
+          ],
+          "es": [
+            "menos aristas en un mapa de coste unitario",
+            "cola FIFO (queue) y profundidad; ignora los costes de las aristas",
+            "menos aristas; óptimo en coste solo si todos los costes son iguales",
+            "los costes difieren: puede devolver una ruta más cara con menos aristas"
+          ]
         }
       },
       {
         "method": "DFS",
         "cells": {
-          "en": ["any path quickly with low memory", "LIFO stack and depth-first order; it ignores edge costs", "none — neither fewest edges nor lowest cost", "fewest edges or minimum cost is required; it can dive into an expensive or infinite branch"],
-          "es": ["cualquier ruta rápido y con poca memoria", "pila LIFO (stack) y orden en profundidad; ignora los costes", "ninguna: ni menos aristas ni menor coste", "se piden menos aristas o coste mínimo; puede meterse en una rama cara o infinita"]
+          "en": [
+            "any path quickly with low memory",
+            "LIFO stack and depth-first order; it ignores edge costs",
+            "none — neither fewest edges nor lowest cost",
+            "fewest edges or minimum cost is required; it can dive into an expensive or infinite branch"
+          ],
+          "es": [
+            "cualquier ruta rápido y con poca memoria",
+            "pila LIFO (stack) y orden en profundidad; ignora los costes",
+            "ninguna: ni menos aristas ni menor coste",
+            "se piden menos aristas o coste mínimo; puede meterse en una rama cara o infinita"
+          ]
         }
       },
       {
         "method": "UCS",
         "cells": {
-          "en": ["cheapest complete route", "accumulated cost g in a priority queue", "lowest total cost when every edge cost is non-negative", "negative edge costs; it uses no heuristic and may expand many nodes"],
-          "es": ["la ruta completa más barata", "coste acumulado (g) en una cola de prioridad (priority queue)", "menor coste total si todos los costes son no negativos", "costes negativos; no usa heurística y puede expandir muchos nodos"]
+          "en": [
+            "cheapest complete route",
+            "accumulated cost g in a priority queue",
+            "lowest total cost when every edge cost is non-negative",
+            "negative edge costs; it uses no heuristic and may expand many nodes"
+          ],
+          "es": [
+            "la ruta completa más barata",
+            "coste acumulado (g) en una cola de prioridad (priority queue)",
+            "menor coste total si todos los costes son no negativos",
+            "costes negativos; no usa heurística y puede expandir muchos nodos"
+          ]
         }
       },
       {
         "method": "A*",
         "cells": {
-          "en": ["cheapest route with less search", "g plus an admissible heuristic h, priority f = g + h", "optimal route when h is admissible (consistent h for graph search)", "h overestimates or is badly designed; the optimality proof depends on admissibility"],
-          "es": ["la ruta más barata con menos búsqueda", "g más una heurística (heuristic) admisible h, prioridad f = g + h", "ruta óptima si h es admisible (admissible); h consistente en búsqueda con grafo", "h sobreestima o está mal diseñada; la optimalidad depende de la admisibilidad"]
+          "en": [
+            "cheapest route with less search",
+            "g plus an admissible heuristic h, priority f = g + h",
+            "optimal route when h is admissible (consistent h for graph search)",
+            "h overestimates or is badly designed; the optimality proof depends on admissibility"
+          ],
+          "es": [
+            "la ruta más barata con menos búsqueda",
+            "g más una heurística (heuristic) admisible h, prioridad f = g + h",
+            "ruta óptima si h es admisible (admissible); h consistente en búsqueda con grafo",
+            "h sobreestima o está mal diseñada; la optimalidad depende de la admisibilidad"
+          ]
         }
       },
       {
         "method": "Minimax/alpha-beta",
         "cells": {
-          "en": ["best guaranteed outcome against an unfavourable opponent", "leaf utilities, alternating MAX/MIN levels and α/β bounds", "maximin value against an optimal adversarial opponent; alpha-beta returns the same value with fewer leaf evaluations", "the opponent is random or probabilistic (use expected utility); it assumes the worst reply"],
-          "es": ["el mejor resultado garantizado frente a un oponente desfavorable", "utilidades (utility) de las hojas, niveles MAX/MIN alternos y cotas α/β", "valor maximin frente a un oponente óptimo y adversario; la poda alfa-beta (alpha-beta pruning) da el mismo valor evaluando menos hojas", "el oponente es aleatorio o probabilístico (usa utilidad esperada, expected utility); supone la peor respuesta"]
+          "en": [
+            "best guaranteed outcome against an unfavourable opponent",
+            "leaf utilities, alternating MAX/MIN levels and α/β bounds",
+            "maximin value against an optimal adversarial opponent; alpha-beta returns the same value with fewer leaf evaluations",
+            "the opponent is random or probabilistic (use expected utility); it assumes the worst reply"
+          ],
+          "es": [
+            "el mejor resultado garantizado frente a un oponente desfavorable",
+            "utilidades (utility) de las hojas, niveles MAX/MIN alternos y cotas α/β",
+            "valor maximin frente a un oponente óptimo y adversario; la poda alfa-beta (alpha-beta pruning) da el mismo valor evaluando menos hojas",
+            "el oponente es aleatorio o probabilístico (usa utilidad esperada, expected utility); supone la peor respuesta"
+          ]
         }
       },
       {
         "method": "Rules/forward chaining",
         "cells": {
-          "en": ["decide which action or conclusion is allowed", "known facts and IF-THEN rules; program order gives priority", "deterministic and explainable action when the rule set is complete and correct", "uncertainty, learning and missing rules — every situation needs a hand-written rule"],
-          "es": ["decidir qué acción o conclusión está permitida", "hechos conocidos y reglas SI-ENTONCES; el orden del programa da la prioridad", "acción determinista y explicable si el conjunto de reglas es completo y correcto", "incertidumbre, aprendizaje y reglas que faltan: cada situación necesita una regla escrita a mano"]
+          "en": [
+            "decide which action or conclusion is allowed",
+            "known facts and IF-THEN rules; program order gives priority",
+            "deterministic and explainable action when the rule set is complete and correct",
+            "uncertainty, learning and missing rules — every situation needs a hand-written rule"
+          ],
+          "es": [
+            "decidir qué acción o conclusión está permitida",
+            "hechos conocidos y reglas SI-ENTONCES; el orden del programa da la prioridad",
+            "acción determinista y explicable si el conjunto de reglas es completo y correcto",
+            "incertidumbre, aprendizaje y reglas que faltan: cada situación necesita una regla escrita a mano"
+          ]
         }
       },
       {
         "method": "Bayes",
         "cells": {
-          "en": ["update the probability of a hidden state from evidence", "prior, likelihood and evidence (law of total probability)", "correct posterior under the stated probability model", "it cannot plan or verify a route; a wrong model gives a wrong posterior"],
-          "es": ["actualizar la probabilidad de un estado oculto con la evidencia (evidence)", "probabilidad previa (prior), verosimilitud (likelihood) y evidencia (ley de la probabilidad total)", "probabilidad posterior (posterior) correcta bajo el modelo de probabilidad indicado", "no puede planificar ni verificar una ruta; un modelo incorrecto da una posterior incorrecta"]
+          "en": [
+            "update the probability of a hidden state from evidence",
+            "prior, likelihood and evidence (law of total probability)",
+            "correct posterior under the stated probability model",
+            "it cannot plan or verify a route; a wrong model gives a wrong posterior"
+          ],
+          "es": [
+            "actualizar la probabilidad de un estado oculto con la evidencia (evidence)",
+            "probabilidad previa (prior), verosimilitud (likelihood) y evidencia (ley de la probabilidad total)",
+            "probabilidad posterior (posterior) correcta bajo el modelo de probabilidad indicado",
+            "no puede planificar ni verificar una ruta; un modelo incorrecto da una posterior incorrecta"
+          ]
         }
       },
       {
         "method": "Expected utility (EU)",
         "cells": {
-          "en": ["choose the action with the best weighted outcome", "outcome probabilities (often a posterior) and utilities", "highest expected utility under the given probabilities (risk-neutral criterion)", "the probabilities or utilities are wrong; it ignores risk and cannot find a route by itself"],
-          "es": ["elegir la acción con el mejor resultado ponderado", "probabilidades de los resultados (a menudo una posterior) y utilidades (utility)", "mayor utilidad esperada (expected utility) con las probabilidades dadas (criterio neutral al riesgo)", "las probabilidades o utilidades son incorrectas; ignora el riesgo y no encuentra una ruta por sí sola"]
+          "en": [
+            "choose the action with the best weighted outcome",
+            "outcome probabilities (often a posterior) and utilities",
+            "highest expected utility under the given probabilities (risk-neutral criterion)",
+            "the probabilities or utilities are wrong; it ignores risk and cannot find a route by itself"
+          ],
+          "es": [
+            "elegir la acción con el mejor resultado ponderado",
+            "probabilidades de los resultados (a menudo una posterior) y utilidades (utility)",
+            "mayor utilidad esperada (expected utility) con las probabilidades dadas (criterio neutral al riesgo)",
+            "las probabilidades o utilidades son incorrectas; ignora el riesgo y no encuentra una ruta por sí sola"
+          ]
         }
       },
       {
         "method": "Classification",
         "cells": {
-          "en": ["predict a discrete label or its probability", "labelled examples: features and a class label", "learned prediction only — no hard safety guarantee", "the threshold or the model is wrong; a prediction is not a plan"],
-          "es": ["predecir una etiqueta discreta o su probabilidad", "ejemplos etiquetados: características (features) y una etiqueta de clase", "solo una predicción aprendida; ninguna garantía dura de seguridad", "el umbral (threshold) o el modelo falla; una predicción no es un plan"]
+          "en": [
+            "predict a discrete label or its probability",
+            "labelled examples: features and a class label",
+            "learned prediction only — no hard safety guarantee",
+            "the threshold or the model is wrong; a prediction is not a plan"
+          ],
+          "es": [
+            "predecir una etiqueta discreta o su probabilidad",
+            "ejemplos etiquetados: características (features) y una etiqueta de clase",
+            "solo una predicción aprendida; ninguna garantía dura de seguridad",
+            "el umbral (threshold) o el modelo falla; una predicción no es un plan"
+          ]
         }
       },
       {
         "method": "Regression",
         "cells": {
-          "en": ["predict a continuous number", "labelled examples: features and a numeric target", "an estimate; comparison is valid only among routes that meet the same safety constraints", "safety constraints are not enforced; a prediction does not prove the route is reachable"],
-          "es": ["predecir un número continuo", "ejemplos etiquetados: características (features) y un objetivo numérico", "una estimación; la comparación solo vale entre rutas que cumplen las mismas restricciones de seguridad", "no impone las restricciones de seguridad; una predicción no demuestra que la ruta sea alcanzable"]
+          "en": [
+            "predict a continuous number",
+            "labelled examples: features and a numeric target",
+            "an estimate; comparison is valid only among routes that meet the same safety constraints",
+            "safety constraints are not enforced; a prediction does not prove the route is reachable"
+          ],
+          "es": [
+            "predecir un número continuo",
+            "ejemplos etiquetados: características (features) y un objetivo numérico",
+            "una estimación; la comparación solo vale entre rutas que cumplen las mismas restricciones de seguridad",
+            "no impone las restricciones de seguridad; una predicción no demuestra que la ruta sea alcanzable"
+          ]
         }
       },
       {
         "method": "Logistic regression",
         "cells": {
-          "en": ["binary classification with a probability output", "features, weights w and b, sigmoid and binary cross-entropy loss", "probability output in (0, 1) with a linear decision boundary", "the classes are not linearly separable; it still predicts, it does not plan"],
-          "es": ["clasificación binaria con salida de probabilidad", "características (features), pesos w y b, sigmoid y pérdida de entropía cruzada binaria (binary cross-entropy)", "salida de probabilidad en (0, 1) con una frontera de decisión lineal", "las clases no son separables linealmente; sigue siendo una predicción, no un plan"]
+          "en": [
+            "binary classification with a probability output",
+            "features, weights w and b, sigmoid and binary cross-entropy loss",
+            "probability output in (0, 1) with a linear decision boundary",
+            "the classes are not linearly separable; it still predicts, it does not plan"
+          ],
+          "es": [
+            "clasificación binaria con salida de probabilidad",
+            "características (features), pesos w y b, sigmoid y pérdida de entropía cruzada binaria (binary cross-entropy)",
+            "salida de probabilidad en (0, 1) con una frontera de decisión lineal",
+            "las clases no son separables linealmente; sigue siendo una predicción, no un plan"
+          ]
         }
       },
       {
         "method": "Q-learning",
         "cells": {
-          "en": ["learn which action is best from experience", "observed rewards, next state's best Q, discount γ and learning rate α; no model", "learned action values without transition probabilities", "delayed or sparse rewards and insufficient exploration leave Q-values poor"],
-          "es": ["aprender qué acción es mejor a partir de la experiencia", "recompensas (rewards) observadas, el mejor Q del estado siguiente, el factor de descuento (discount factor) γ y la tasa de aprendizaje (learning rate) α; sin modelo", "valores de acción aprendidos sin probabilidades de transición", "recompensas tardías o escasas y poca exploración dejan valores Q pobres"]
+          "en": [
+            "learn which action is best from experience",
+            "observed rewards, next state's best Q, discount γ and learning rate α; no model",
+            "learned action values without transition probabilities",
+            "delayed or sparse rewards and insufficient exploration leave Q-values poor"
+          ],
+          "es": [
+            "aprender qué acción es mejor a partir de la experiencia",
+            "recompensas (rewards) observadas, el mejor Q del estado siguiente, el factor de descuento (discount factor) γ y la tasa de aprendizaje (learning rate) α; sin modelo",
+            "valores de acción aprendidos sin probabilidades de transición",
+            "recompensas tardías o escasas y poca exploración dejan valores Q pobres"
+          ]
         }
       }
     ],
@@ -207,11 +387,33 @@
   "cards": [
     {
       "id": "six-methods-integrated",
-      "modules": ["m01", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m11"],
-      "methods": ["rules", "ucs", "astar", "minimax", "bayes", "expected-utility", "classification", "q-learning"],
+      "modules": [
+        "m01",
+        "m03",
+        "m04",
+        "m05",
+        "m06",
+        "m07",
+        "m08",
+        "m09",
+        "m11"
+      ],
+      "methods": [
+        "rules",
+        "ucs",
+        "astar",
+        "minimax",
+        "bayes",
+        "expected-utility",
+        "classification",
+        "q-learning"
+      ],
       "traces": [],
       "icon": "grid",
-      "title": { "en": "Six methods, six decision criteria", "es": "Seis métodos, seis criterios de decisión" },
+      "title": {
+        "en": "Six methods, six decision criteria",
+        "es": "Seis métodos, seis criterios de decisión"
+      },
       "summary": {
         "en": "Paper B §V.1 and Paper C §V.1 ask the same thing: for each method, name the information used and the decision criterion, one short sentence each.",
         "es": "El Paper B §V.1 y el Paper C §V.1 piden lo mismo: para cada método, nombrar la información que usa y el criterio de decisión, con una frase breve por método."
@@ -222,14 +424,14 @@
           "UCS / A* uses edge costs: expand the smallest accumulated cost g, or the smallest estimated total f = g + h.",
           "Minimax uses leaf utilities and the MIN replies; MAX chooses the move with the best worst-case backed-up value.",
           "Bayesian inference plus expected utility uses the prior, likelihood and utilities; update the posterior, then choose the largest EU.",
-          "Supervised learning predicts a safety label or time from labelled examples; Q-learning estimates Q(s, a) from rewards. Both only predict or rank, so rules and planning must still verify safety."
+          "Both produce estimates or rankings; their output still needs rules and planning to guarantee safety."
         ],
         "es": [
           "Las reglas y el encadenamiento hacia adelante (forward chaining) usan hechos conocidos y reglas SI-ENTONCES; se dispara la primera regla que coincide en el orden del programa y decide la acción permitida.",
           "UCS y A* usan los costes de las aristas: expanden el menor coste acumulado (g) o el menor coste total estimado f = g + h.",
           "Minimax usa las utilidades (utility) de las hojas y las respuestas de MIN; MAX elige la jugada con el mejor peor caso respaldado (backed-up value).",
           "La inferencia bayesiana y la utilidad esperada (expected utility) usan la probabilidad previa (prior), la verosimilitud (likelihood) y las utilidades; actualizan la probabilidad posterior (posterior) y luego eligen la EU mayor.",
-          "El aprendizaje supervisado predice una etiqueta de seguridad o un tiempo a partir de ejemplos etiquetados; el aprendizaje por refuerzo (reinforcement learning) estima Q(s, a) a partir de recompensas. Ambos solo predicen u ordenan, así que las reglas y la planificación deben verificar todavía la seguridad."
+          "Ambos producen estimaciones o rankings; su salida todavía necesita reglas y planificación para garantizar la seguridad."
         ]
       },
       "formula": "one sentence per method: information used → decision criterion (smallest g, best worst case, largest EU, largest Q)",
@@ -237,15 +439,32 @@
         "en": "In the integrated question, one mark per method is for naming the criterion: smallest g, smallest f = g + h, best worst case, largest EU, predicted label/time, largest Q. Paper C also asks why Bayesian inference alone cannot find a collision-free route.",
         "es": "En la pregunta integrada, un punto por método corresponde a nombrar el criterio: menor g, menor f = g + h, mejor peor caso, mayor EU, etiqueta o tiempo predicho y mayor Q. El Paper C pide además por qué la inferencia bayesiana por sí sola no encuentra una ruta libre de colisiones."
       },
-      "papers": ["Paper B §V.1", "Paper C §V.1", "Paper B §V.2", "Paper C §V.2"]
+      "papers": [
+        "Paper B §V.1",
+        "Paper C §V.1",
+        "Paper B §V.2",
+        "Paper C §V.2"
+      ]
     },
     {
       "id": "bfs-vs-ucs",
-      "modules": ["m02", "m03"],
-      "methods": ["bfs", "ucs"],
-      "traces": ["search-bfs-demo", "search-ucs-demo"],
+      "modules": [
+        "m02",
+        "m03"
+      ],
+      "methods": [
+        "bfs",
+        "ucs"
+      ],
+      "traces": [
+        "search-bfs-demo",
+        "search-ucs-demo"
+      ],
       "icon": "scale",
-      "title": { "en": "BFS counts edges, UCS counts cost", "es": "BFS cuenta aristas, UCS cuenta coste" },
+      "title": {
+        "en": "BFS counts edges, UCS counts cost",
+        "es": "BFS cuenta aristas, UCS cuenta coste"
+      },
       "summary": {
         "en": "BFS minimises the number of edges; UCS minimises the accumulated cost g. They agree only when every edge costs the same.",
         "es": "BFS minimiza el número de aristas; UCS minimiza el coste acumulado (g). Solo coinciden cuando todas las aristas cuestan lo mismo."
@@ -271,15 +490,36 @@
         "en": "Paper B §I.2 asks for fewest edges (BFS); Paper B §I.3 asks which frontier path with g = 6 or g = 9 is expanded first (the g = 6 path). Paper B §II.1 (BFS always cheapest) and Paper C §II.1 (DFS always cheapest) are both False.",
         "es": "El Paper B §I.2 pide el menor número de aristas (BFS); el Paper B §I.3 pregunta qué camino de la frontera, con g = 6 o g = 9, se expande antes (el de g = 6). El Paper B §II.1 (BFS siempre el más barato) y el Paper C §II.1 (DFS siempre el más barato) son falsos (False)."
       },
-      "papers": ["Paper B §I.2", "Paper B §I.3", "Paper B §II.1", "Paper C §I.2", "Paper C §I.3", "Paper C §II.1"]
+      "papers": [
+        "Paper B §I.2",
+        "Paper B §I.3",
+        "Paper B §II.1",
+        "Paper C §I.2",
+        "Paper C §I.3",
+        "Paper C §II.1"
+      ]
     },
     {
       "id": "astar-heuristic",
-      "modules": ["m03", "m04"],
-      "methods": ["astar", "ucs"],
-      "traces": ["search-ucs-demo", "search-astar-demo", "search-astar-paper-b"],
+      "modules": [
+        "m03",
+        "m04"
+      ],
+      "methods": [
+        "astar",
+        "ucs"
+      ],
+      "traces": [
+        "search-ucs-demo",
+        "search-astar-demo",
+        "search-astar-paper-b",
+        "search-astar-paper-c"
+      ],
       "icon": "search",
-      "title": { "en": "A* = UCS plus an estimate to the goal", "es": "A* = UCS más una estimación hacia el objetivo" },
+      "title": {
+        "en": "A* = UCS plus an estimate to the goal",
+        "es": "A* = UCS más una estimación hacia el objetivo"
+      },
       "summary": {
         "en": "A* orders the frontier by f = g + h — real cost already paid plus a heuristic estimate of what remains — and is optimal only if h is admissible.",
         "es": "A* ordena la frontera (frontier) por f = g + h — el coste real ya pagado más una heurística (heuristic) que estima lo que falta — y es óptimo solo si h es admisible (admissible)."
@@ -305,15 +545,33 @@
         "en": "UCS is A* with h = 0. On the demo map both find the cost-6 route S–A–B–G, but A* expands fewer nodes; Paper B §III.2 and Paper C §III.2 both answer B (f = 7).",
         "es": "UCS es A* con h = 0. En el mapa de demostración ambos encuentran la ruta de coste 6 S–A–B–G, pero A* expande menos nodos; el Paper B §III.2 y el Paper C §III.2 responden ambos B (f = 7)."
       },
-      "papers": ["Paper B §I.4", "Paper B §II.2", "Paper B §III.2", "Paper C §I.4", "Paper C §II.2", "Paper C §III.2"]
+      "papers": [
+        "Paper B §I.4",
+        "Paper B §II.2",
+        "Paper B §III.2",
+        "Paper C §I.4",
+        "Paper C §II.2",
+        "Paper C §III.2"
+      ]
     },
     {
       "id": "bfs-vs-dfs",
-      "modules": ["m02"],
-      "methods": ["bfs", "dfs"],
-      "traces": ["search-bfs-demo", "search-dfs-demo"],
+      "modules": [
+        "m02"
+      ],
+      "methods": [
+        "bfs",
+        "dfs"
+      ],
+      "traces": [
+        "search-bfs-demo",
+        "search-dfs-demo"
+      ],
       "icon": "search",
-      "title": { "en": "Queue or stack? The guarantee changes", "es": "¿Cola o pila? La garantía cambia" },
+      "title": {
+        "en": "Queue or stack? The guarantee changes",
+        "es": "¿Cola o pila? La garantía cambia"
+      },
       "summary": {
         "en": "BFS's FIFO queue explores level by level; DFS's LIFO stack dives to the end of one branch. The 'fewest edges' guarantee disappears with DFS.",
         "es": "La cola FIFO de BFS explora nivel a nivel; la pila LIFO de DFS baja hasta el final de una rama. La garantía de 'menos aristas' desaparece con DFS."
@@ -339,15 +597,30 @@
         "en": "Paper B §I.2 and Paper C §I.2 both reward BFS for 'fewest edges/moves' on a unit-cost map; no exam statement rewards DFS for cost.",
         "es": "El Paper B §I.2 y el Paper C §I.2 premian BFS por 'menos aristas/movimientos' en un mapa de coste unitario; ninguna afirmación del examen premia a DFS por el coste."
       },
-      "papers": ["Paper B §I.2", "Paper B §II.1", "Paper C §I.2", "Paper C §II.1"]
+      "papers": [
+        "Paper B §I.2",
+        "Paper B §II.1",
+        "Paper C §I.2",
+        "Paper C §II.1"
+      ]
     },
     {
       "id": "ucs-paper-routes",
-      "modules": ["m03"],
-      "methods": ["ucs"],
-      "traces": ["search-ucs-paper-b", "search-ucs-paper-c"],
+      "modules": [
+        "m03"
+      ],
+      "methods": [
+        "ucs"
+      ],
+      "traces": [
+        "search-ucs-paper-b",
+        "search-ucs-paper-c"
+      ],
       "icon": "scale",
-      "title": { "en": "UCS route totals: sum, compare, justify", "es": "Totales de ruta en UCS: sumar, comparar y justificar" },
+      "title": {
+        "en": "UCS route totals: sum, compare, justify",
+        "es": "Totales de ruta en UCS: sumar, comparar y justificar"
+      },
       "summary": {
         "en": "Both UCS route questions are solved by adding the edge costs of each complete route and choosing the lowest total: 8, 9 and 7 in both papers, with P3 as the winner.",
         "es": "Las dos preguntas de rutas de UCS se resuelven sumando los costes de cada ruta completa y eligiendo el total menor: 8, 9 y 7 en ambos exámenes, con P3 como ganadora."
@@ -358,14 +631,14 @@
           "UCS seeks the smallest total cost, so both papers choose P3 (S–C–F–G, cost 7), justified as 'the cheapest complete route among the listed candidates'.",
           "UCS is optimal only for non-negative edge costs; zero-cost edges are allowed, while a negative cost breaks the optimality proof.",
           "The goal is optimal only when it is popped from the priority queue, not when it is first generated: in the full trace a generated goal of cost 8 was replaced by one of cost 7.",
-          "Trap: the cheapest first edge does not make the cheapest route (P2 starts with cost 1 but totals 9), and a route with more edges can win (P3 has 3 edges)."
+          "In Paper B, P2 starts with the cheapest first edge (cost 1) but still totals 9; the route with more edges (P3, 3 edges) wins. Never choose a route by its first edge."
         ],
         "es": [
           "Suma cada ruta completa: el Paper B da 2 + 3 + 3 = 8, 1 + 4 + 4 = 9 y 3 + 2 + 2 = 7; el Paper C da 4 + 1 + 3 = 8, 2 + 5 + 2 = 9 y 3 + 2 + 2 = 7.",
           "UCS busca el menor coste total, así que ambos exámenes eligen P3 (S–C–F–G, coste 7), justificado como 'la ruta completa más barata entre las candidatas indicadas'.",
           "UCS es óptimo solo con costes no negativos; las aristas de coste cero están permitidas, pero un coste negativo rompe la demostración de optimalidad.",
           "El objetivo es óptimo solo cuando se saca de la cola de prioridad (priority queue), no cuando se genera por primera vez: en la traza completa, un objetivo generado con coste 8 fue sustituido por otro de coste 7.",
-          "Trampa: la primera arista más barata no hace más barata la ruta (P2 empieza con coste 1 pero suma 9), y una ruta con más aristas puede ganar (P3 tiene 3 aristas)."
+          "En el Paper B, P2 empieza con la arista más barata (coste 1) pero suma 9; la ruta con más aristas (P3, 3 aristas) gana. Nunca elijas una ruta por su primera arista."
         ]
       },
       "formula": "cost(P) = c(e1) + c(e2) + … + c(ek); UCS chooses argmin cost(P)",
@@ -373,15 +646,30 @@
         "en": "Paper B §III.1 and Paper C §III.1 have the same structure and the same answer (8 / 9 / 7 → P3); the marking scheme accepts the arithmetic without an expansion trace but asks for the reason.",
         "es": "El Paper B §III.1 y el Paper C §III.1 tienen la misma estructura y la misma respuesta (8 / 9 / 7 → P3); el baremo acepta la aritmética sin traza de expansión pero pide la razón."
       },
-      "papers": ["Paper B §I.3", "Paper B §III.1", "Paper C §I.3", "Paper C §III.1"]
+      "papers": [
+        "Paper B §I.3",
+        "Paper B §III.1",
+        "Paper C §I.3",
+        "Paper C §III.1"
+      ]
     },
     {
       "id": "minimax-worst-case",
-      "modules": ["m05"],
-      "methods": ["minimax"],
-      "traces": ["tree-minimax-paper-b", "tree-minimax-paper-c"],
+      "modules": [
+        "m05"
+      ],
+      "methods": [
+        "minimax"
+      ],
+      "traces": [
+        "tree-minimax-paper-b",
+        "tree-minimax-paper-c"
+      ],
       "icon": "tree",
-      "title": { "en": "Minimax backs up the worst case", "es": "Minimax respalda el peor caso" },
+      "title": {
+        "en": "Minimax backs up the worst case",
+        "es": "Minimax respalda el peor caso"
+      },
       "summary": {
         "en": "Minimax assumes the environment or opponent will pick the worst outcome for the robot, so the robot maximises its worst backed-up value (its maximin choice).",
         "es": "Minimax supone que el entorno o el oponente elegirá el peor resultado para el robot, así que el robot maximiza su peor valor respaldado (backed-up value): su elección maximin."
@@ -407,15 +695,33 @@
         "en": "The root value is the level guaranteed against an optimal opponent (4 in Paper B, 6 in Paper C), not the most favourable leaf (7 or 9).",
         "es": "El valor de la raíz es el nivel garantizado frente a un oponente óptimo (4 en el Paper B, 6 en el Paper C), no la hoja más favorable (7 o 9)."
       },
-      "papers": ["Paper B §I.5", "Paper B §II.3", "Paper B §III.3", "Paper C §I.5", "Paper C §II.3", "Paper C §III.3"]
+      "papers": [
+        "Paper B §I.5",
+        "Paper B §II.3",
+        "Paper B §III.3",
+        "Paper C §I.5",
+        "Paper C §II.3",
+        "Paper C §III.3"
+      ]
     },
     {
       "id": "alphabeta-same-answer",
-      "modules": ["m05"],
-      "methods": ["alphabeta", "minimax"],
-      "traces": ["tree-alphabeta-demo", "tree-alphabeta-paper-b"],
+      "modules": [
+        "m05"
+      ],
+      "methods": [
+        "alphabeta",
+        "minimax"
+      ],
+      "traces": [
+        "tree-alphabeta-demo",
+        "tree-alphabeta-paper-b"
+      ],
       "icon": "tree",
-      "title": { "en": "Alpha-beta prunes leaves, not the answer", "es": "La poda alfa-beta poda hojas, no la respuesta" },
+      "title": {
+        "en": "Alpha-beta prunes leaves, not the answer",
+        "es": "La poda alfa-beta poda hojas, no la respuesta"
+      },
       "summary": {
         "en": "Alpha-beta pruning walks the tree with α and β bounds and skips branches that cannot change the decision; the root value and chosen move stay identical to minimax.",
         "es": "La poda alfa-beta (alpha-beta pruning) recorre el árbol con cotas α y β y omite las ramas que no pueden cambiar la decisión; el valor de la raíz y la jugada elegida son idénticos a minimax."
@@ -441,15 +747,29 @@
         "en": "Minimax evaluates every leaf; alpha-beta evaluates only the leaves that can matter and returns exactly the same chosen move and root value.",
         "es": "Minimax evalúa todas las hojas; la poda alfa-beta evalúa solo las hojas que pueden importar y devuelve exactamente la misma jugada elegida y el mismo valor de raíz."
       },
-      "papers": ["Paper B §II.3", "Paper B §III.3", "Paper C §II.3", "Paper C §III.3"]
+      "papers": [
+        "Paper B §II.3",
+        "Paper B §III.3",
+        "Paper C §II.3",
+        "Paper C §III.3"
+      ]
     },
     {
       "id": "bayes-then-eu",
-      "modules": ["m07", "m08"],
-      "methods": ["bayes", "expected-utility"],
+      "modules": [
+        "m07",
+        "m08"
+      ],
+      "methods": [
+        "bayes",
+        "expected-utility"
+      ],
       "traces": [],
       "icon": "prob",
-      "title": { "en": "Bayes updates belief, expected utility decides", "es": "Bayes actualiza la creencia; la utilidad esperada decide" },
+      "title": {
+        "en": "Bayes updates belief, expected utility decides",
+        "es": "Bayes actualiza la creencia; la utilidad esperada decide"
+      },
       "summary": {
         "en": "Bayes' rule turns a prior and a likelihood into a posterior; expected utility uses that posterior to weight the utilities and choose the better route.",
         "es": "La regla de Bayes convierte una probabilidad previa (prior) y una verosimilitud (likelihood) en una probabilidad posterior (posterior); la utilidad esperada (expected utility) usa esa posterior para ponderar las utilidades y elegir la mejor ruta."
@@ -475,15 +795,27 @@
         "en": "Bayes answers 'how likely is the hidden state now?'; expected utility answers 'which action has the best weighted outcome?'. Papers B and C combine both in one 8-mark question (4 + 4).",
         "es": "Bayes responde '¿qué probabilidad tiene ahora el estado oculto?'; la utilidad esperada responde '¿qué acción tiene el mejor resultado ponderado?'. Los Papers B y C combinan ambas ideas en una pregunta de 8 puntos (4 + 4)."
       },
-      "papers": ["Paper B §III.4", "Paper C §III.4", "Paper B §V.1 (iv)", "Paper C §V.1 (iv)"]
+      "papers": [
+        "Paper B §III.4",
+        "Paper C §III.4",
+        "Paper B §V.1 (iv)",
+        "Paper C §V.1 (iv)"
+      ]
     },
     {
       "id": "bayes-cannot-plan",
-      "modules": ["m07"],
-      "methods": ["bayes"],
+      "modules": [
+        "m07"
+      ],
+      "methods": [
+        "bayes"
+      ],
       "traces": [],
       "icon": "prob",
-      "title": { "en": "Why Bayes alone cannot find a route", "es": "Por qué Bayes por sí solo no encuentra una ruta" },
+      "title": {
+        "en": "Why Bayes alone cannot find a route",
+        "es": "Por qué Bayes por sí solo no encuentra una ruta"
+      },
       "summary": {
         "en": "Bayesian inference only updates beliefs; it generates no path and checks no obstacle, reachability or collision constraint, so search, rules or a planner are still required.",
         "es": "La inferencia bayesiana solo actualiza creencias: no genera ninguna ruta ni comprueba obstáculos, alcanzabilidad o colisiones, así que la búsqueda, las reglas o un planificador siguen siendo necesarios."
@@ -509,15 +841,29 @@
         "en": "Bayes supplies a probability; UCS/A* supplies the route and a rule layer or planner verifies obstacles and collisions. Paper C §V.1 asks for exactly this boundary.",
         "es": "Bayes aporta una probabilidad; UCS/A* aporta la ruta y una capa de reglas o un planificador verifica obstáculos y colisiones. El Paper C §V.1 pide exactamente este límite."
       },
-      "papers": ["Paper B §I.8", "Paper C §I.8", "Paper B §V.1", "Paper C §V.1"]
+      "papers": [
+        "Paper B §I.8",
+        "Paper C §I.8",
+        "Paper B §V.1",
+        "Paper C §V.1"
+      ]
     },
     {
       "id": "prediction-not-plan",
-      "modules": ["m09", "m12"],
-      "methods": ["classification", "regression"],
+      "modules": [
+        "m09",
+        "m12"
+      ],
+      "methods": [
+        "classification",
+        "regression"
+      ],
       "traces": [],
       "icon": "curve",
-      "title": { "en": "A prediction is not a safety guarantee", "es": "Una predicción no es una garantía de seguridad" },
+      "title": {
+        "en": "A prediction is not a safety guarantee",
+        "es": "Una predicción no es una garantía de seguridad"
+      },
       "summary": {
         "en": "A supervised model predicts a label or a number, but it does not guarantee that the route can be executed: safety checks and planning are still required.",
         "es": "Un modelo supervisado predice una etiqueta o un número, pero no garantiza que la ruta se pueda ejecutar: las comprobaciones de seguridad y la planificación siguen siendo necesarias."
@@ -543,15 +889,29 @@
         "en": "Classification screens candidate routes with a threshold and regression ranks the survivors; neither can replace planning, obstacle checks or collision avoidance.",
         "es": "La clasificación filtra las rutas candidatas con un umbral y la regresión ordena las que sobreviven; ninguna puede sustituir a la planificación, a las comprobaciones de obstáculos ni a la evitación de colisiones."
       },
-      "papers": ["Paper B §V.2", "Paper C §V.2", "Paper C §II.4"]
+      "papers": [
+        "Paper B §V.2",
+        "Paper C §V.2",
+        "Paper C §II.4"
+      ]
     },
     {
       "id": "classification-vs-regression",
-      "modules": ["m09", "m10"],
-      "methods": ["classification", "regression", "logistic-regression"],
+      "modules": [
+        "m09",
+        "m10"
+      ],
+      "methods": [
+        "classification",
+        "regression",
+        "logistic-regression"
+      ],
       "traces": [],
       "icon": "curve",
-      "title": { "en": "Label or number? Read the target column", "es": "¿Etiqueta o número? Lee la columna objetivo" },
+      "title": {
+        "en": "Label or number? Read the target column",
+        "es": "¿Etiqueta o número? Lee la columna objetivo"
+      },
       "summary": {
         "en": "The task type is read from the target column: a discrete label is classification and a continuous number is regression.",
         "es": "El tipo de tarea se lee en la columna objetivo: una etiqueta discreta es clasificación (classification) y un número continuo es regresión (regression)."
@@ -577,15 +937,37 @@
         "en": "Paper C §II.4 is True: a supervised classification model may output the probability that a route is safe; the label is obtained by thresholding that probability.",
         "es": "El Paper C §II.4 es verdadero (True): un modelo de clasificación supervisada puede dar la probabilidad de que una ruta sea segura; la etiqueta se obtiene aplicando un umbral a esa probabilidad."
       },
-      "papers": ["Paper B §I.9", "Paper B §V.2", "Paper C §I.9", "Paper C §II.4", "Paper C §V.2"]
+      "papers": [
+        "Paper B §I.9",
+        "Paper B §V.2",
+        "Paper C §I.9",
+        "Paper C §II.4",
+        "Paper C §V.2"
+      ]
     },
     {
       "id": "rules-vs-search-vs-planning",
-      "modules": ["m06", "m02", "m03", "m04"],
-      "methods": ["rules", "bfs", "dfs", "ucs", "astar"],
-      "traces": ["search-ucs-paper-b"],
+      "modules": [
+        "m06",
+        "m02",
+        "m03",
+        "m04"
+      ],
+      "methods": [
+        "rules",
+        "bfs",
+        "dfs",
+        "ucs",
+        "astar"
+      ],
+      "traces": [
+        "search-ucs-paper-b"
+      ],
       "icon": "rule",
-      "title": { "en": "Rules, planning, search: three different jobs", "es": "Reglas, planificación y búsqueda: tres trabajos distintos" },
+      "title": {
+        "en": "Rules, planning, search: three different jobs",
+        "es": "Reglas, planificación y búsqueda: tres trabajos distintos"
+      },
       "summary": {
         "en": "Rules decide allowed actions from facts, planning orders actions by preconditions and effects, and search finds the cheapest route. The robot combines the three.",
         "es": "Las reglas deciden acciones permitidas a partir de hechos, la planificación ordena acciones con precondiciones y efectos, y la búsqueda encuentra la ruta más barata. El robot combina las tres."
@@ -611,15 +993,32 @@
         "en": "Rules are transparent and explainable but need hand-written, complete knowledge and handle no uncertainty; search optimises a route and planning orders actions into an executable plan. The robot needs all three layers.",
         "es": "Las reglas son transparentes y explicables, pero necesitan conocimiento escrito a mano y completo y no manejan la incertidumbre; la búsqueda optimiza una ruta y la planificación ordena las acciones en un plan ejecutable. El robot necesita las tres capas."
       },
-      "papers": ["Paper B §I.6", "Paper B §I.7", "Paper B §IV.1", "Paper C §I.6", "Paper C §I.7", "Paper C §IV.1"]
+      "papers": [
+        "Paper B §I.6",
+        "Paper B §I.7",
+        "Paper B §IV.1",
+        "Paper C §I.6",
+        "Paper C §I.7",
+        "Paper C §IV.1"
+      ]
     },
     {
       "id": "supervised-vs-rl",
-      "modules": ["m09", "m11"],
-      "methods": ["classification", "regression", "q-learning"],
+      "modules": [
+        "m09",
+        "m11"
+      ],
+      "methods": [
+        "classification",
+        "regression",
+        "q-learning"
+      ],
       "traces": [],
       "icon": "code",
-      "title": { "en": "Labels or rewards? Two learning signals", "es": "¿Etiquetas o recompensas? Dos señales de aprendizaje" },
+      "title": {
+        "en": "Labels or rewards? Two learning signals",
+        "es": "¿Etiquetas o recompensas? Dos señales de aprendizaje"
+      },
       "summary": {
         "en": "Supervised learning receives labelled examples; reinforcement learning learns action values Q(s, a) from rewards. They are different learning signals.",
         "es": "El aprendizaje supervisado recibe ejemplos etiquetados; el aprendizaje por refuerzo (reinforcement learning) aprende valores Q(s, a) a partir de recompensas. Son señales de aprendizaje distintas."
@@ -645,15 +1044,29 @@
         "en": "Supervised models predict safety or time from labelled history; Q-learning learns action values from reward experience. Neither one replaces search or planning for the final route.",
         "es": "Los modelos supervisados predicen seguridad o tiempo a partir de un historial etiquetado; el Q-learning aprende valores de acción a partir de la experiencia de recompensas. Ninguno sustituye a la búsqueda ni a la planificación de la ruta final."
       },
-      "papers": ["Paper B §I.10", "Paper B §II.5", "Paper B §IV.3", "Paper C §I.10", "Paper C §II.5", "Paper C §IV.3"]
+      "papers": [
+        "Paper B §I.10",
+        "Paper B §II.5",
+        "Paper B §IV.3",
+        "Paper C §I.10",
+        "Paper C §II.5",
+        "Paper C §IV.3"
+      ]
     },
     {
       "id": "logistic-update-signs",
-      "modules": ["m10"],
-      "methods": ["logistic-regression"],
+      "modules": [
+        "m10"
+      ],
+      "methods": [
+        "logistic-regression"
+      ],
       "traces": [],
       "icon": "code",
-      "title": { "en": "Logistic update: dz = p − y drives the direction", "es": "Actualización logística: dz = p − y marca la dirección" },
+      "title": {
+        "en": "Logistic update: dz = p − y drives the direction",
+        "es": "Actualización logística: dz = p − y marca la dirección"
+      },
       "summary": {
         "en": "In logistic regression dz = p − y, dw = dz·x and db = dz; the sign of dz decides whether the predicted probability p rises or falls.",
         "es": "En la regresión logística (logistic regression), dz = p − y, dw = dz·x y db = dz; el signo de dz decide si la probabilidad p sube o baja."
@@ -679,7 +1092,12 @@
         "en": "The same five-line recipe appears in both papers with different numbers and opposite directions: p decreases in Paper B (y = 0) and increases in Paper C (y = 1).",
         "es": "La misma receta de cinco líneas aparece en ambos exámenes con números distintos y direcciones opuestas: p disminuye en el Paper B (y = 0) y aumenta en el Paper C (y = 1)."
       },
-      "papers": ["Paper B §II.4", "Paper B §III.5", "Paper C §II.4", "Paper C §III.5"]
+      "papers": [
+        "Paper B §II.4",
+        "Paper B §III.5",
+        "Paper C §II.4",
+        "Paper C §III.5"
+      ]
     }
   ]
 }

@@ -322,14 +322,15 @@
       : (step.phase === 'run' && (steps[i - 1] && (steps[i - 1].phase === 'routes' || steps[i - 1].phase === 'frontier')) ? `<span class="chip accent">${esc(T('visual.phaseRun'))}</span>` : '');
     return `<div class="row between wrap" style="margin-bottom:8px"><span class="step-number">${esc(T('common.step'))} ${i + 1}</span>${phaseChip}<span class="tiny muted">${esc(T('visual.stepOf', { i: i + 1, n: steps.length }))}</span></div>
       <p class="narration">${inline(T(step.narrationKey, step.params || {}))}</p>
-      ${step.choiceI18n ? `<p class="small muted" style="margin:6px 0 0">${esc(T('visual.choice'))}: <strong>${esc(P(step.choiceI18n))}</strong></p>` : ''}`;
+      ${step.choiceI18n ? `<p class="small muted" style="margin:6px 0 0">${esc(T('visual.choice'))}: <strong>${esc(P(step.choiceI18n))}</strong></p>` : ''}
+      ${step.tieIds && step.tieIds.length ? `<p class="tiny muted" style="margin:6px 0 0">${esc(T('trace.tie', { list: step.tieIds.join(', '), n: step.node }))}</p>` : ''}`;
   }
 
   function calcHtml(step) {
     const rows = step.calc || [];
     if (!rows.length) return `<div class="tiny muted">—</div>`;
     return `<div class="calc-list">${rows.map((r) => `<div class="calc-row">
-      <span class="cl">${esc(r.label)}</span>
+      <span class="cl">${esc(r.labelKey ? T(r.labelKey) : r.label)}</span>
       <span class="ce">${inline(r.expr)}</span>
       <span class="cv">${r.value !== undefined ? '= ' + esc(fmt(r.value)) : ''}</span>
     </div>`).join('')}</div>`;
@@ -345,7 +346,7 @@
       if (st.alpha !== null && st.alpha !== undefined) parts.push(`<span class="chip">α = ${esc(fmt(st.alpha))}</span>`);
       if (st.beta !== null && st.beta !== undefined) parts.push(`<span class="chip">β = ${esc(fmt(st.beta))}</span>`);
       parts.push(`<span class="chip">${esc(T('common.step'))} ${step.i + 1}</span>`);
-      if (pruned.length) parts.push(`<span class="chip danger">${pruned.length} pruned</span>`);
+      if (pruned.length) parts.push(`<span class="chip danger">${esc(T('visual.prunedCount', { n: pruned.length }))}</span>`);
       return `<div class="row wrap" style="margin-bottom:8px">${parts.join('')}</div>
         <div class="row wrap tiny">${nodes.map((id) => {
           const label = shortLabel(nodesById(scn)[id]);
@@ -358,11 +359,11 @@
         const active = step.route === r.id;
         return `<tr class="${active ? 'active-row' : ''}"><td><b>${esc(r.id)}</b></td><td>${esc(r.nodes.join('–'))}</td><td>${esc(r.costs.join(' + '))}</td><td><b>${total}</b></td></tr>`;
       }).join('');
-      return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${esc(T('common.question'))}</th><th>${esc(T('visual.path'))}</th><th>${esc(T('visual.cost'))}</th><th>${esc(T('visual.result'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      return `<div class="tbl-wrap"><table class="tbl tbl-tight"><thead><tr><th>${esc(T('visual.route'))}</th><th>${esc(T('visual.path'))}</th><th>${esc(T('visual.cost'))}</th><th>${esc(T('visual.result'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
     if (step.phase === 'frontier') {
       const items = step.frontierExercise || [];
-      return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Node</th><th>g</th><th>h</th><th>f = g + h</th></tr></thead><tbody>${items.map((e) => {
+      return `<div class="tbl-wrap"><table class="tbl tbl-tight"><thead><tr><th>${esc(T('visual.node'))}</th><th>g</th><th>h</th><th>f = g + h</th></tr></thead><tbody>${items.map((e) => {
         const active = step.node === e.node;
         return `<tr class="${active ? 'active-row' : ''}"><td><b>${esc(e.node)}</b></td><td>${esc(fmt(e.g))}</td><td>${esc(fmt(e.h))}</td><td><b>${esc(fmt(e.f))}</b></td></tr>`;
       }).join('')}</tbody></table></div>`;
@@ -370,13 +371,14 @@
     const frontier = st.frontier || [];
     const visited = st.visited || [];
     const method = built && built.steps && built.steps[0] ? (scn.method) : scn.method;
+    const nodeH = T('visual.node');
     const cols = method === 'astar'
-      ? ['#', 'Node', 'g', 'h', 'f']
-      : method === 'ucs' ? ['#', 'Node', 'g'] : ['#', 'Node', 'depth'];
-    const rows = frontier.map((e, k) => `<tr class="${st.current === e.id ? 'active-row' : ''}"><td>${k + 1}</td><td><b>${esc(e.id)}</b></td>${method === 'astar' ? `<td>${esc(fmt(e.g))}</td><td>${esc(fmt(e.h))}</td><td><b>${esc(fmt(e.f))}</b></td>` : method === 'ucs' ? `<td><b>${esc(fmt(e.g))}</b></td>` : `<td>${esc(fmt(e.depth))}</td>`}</tr>`).join('');
+      ? [nodeH, 'g', 'h', 'f']
+      : method === 'ucs' ? [nodeH, 'g'] : [nodeH, 'depth'];
+    const rows = frontier.map((e) => `<tr class="${st.current === e.id ? 'active-row' : ''}"><td><b>${esc(e.id)}</b></td>${method === 'astar' ? `<td>${esc(fmt(e.g))}</td><td>${esc(fmt(e.h))}</td><td><b>${esc(fmt(e.f))}</b></td>` : method === 'ucs' ? `<td><b>${esc(fmt(e.g))}</b></td>` : `<td>${esc(fmt(e.depth))}</td>`}</tr>`).join('');
     const visitedChips = visited.length ? visited.map((v) => `<span class="chip${st.current === v ? ' accent' : ''}">${esc(v)}</span>`).join('') : `<span class="tiny muted">${esc(T('visual.noFrontier'))}</span>`;
     return `<div class="row between" style="margin-bottom:6px"><strong class="small">${esc(T('visual.frontier'))}</strong><span class="tiny muted">${frontier.length}</span></div>
-      ${frontier.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="tiny muted">${esc(T('visual.noFrontier'))}</p>`}
+      ${frontier.length ? `<div class="tbl-wrap"><table class="tbl tbl-tight"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="tiny muted">${esc(T('visual.noFrontier'))}</p>`}
       <div class="row between" style="margin:10px 0 6px"><strong class="small">${esc(T('visual.visited'))}</strong><span class="tiny muted">${visited.length}</span></div>
       <div class="row wrap tiny">${visitedChips}</div>`;
   }
@@ -387,24 +389,24 @@
     const routePick = idx('routePick');
     if (routePick >= 0 && i >= routePick) {
       const s = steps[routePick];
-      lines.push({ k: T('visual.result'), v: `${s.route} · ${s.total}` });
+      lines.push({ k: T('visual.partExam'), v: `${s.route} · ${s.total}` });
     }
     const frontPick = idx('frontierPick');
     if (frontPick >= 0 && i >= frontPick) {
       const s = steps[frontPick];
-      lines.push({ k: 'A*', v: `${s.node} (f = ${s.f})` });
+      lines.push({ k: T('visual.partExam'), v: `A*: ${s.node} (f = ${s.f})` });
     }
     const goal = idx('goal');
     if (goal >= 0 && i >= goal && built.answer) {
       const a = built.answer;
-      const costLine = a.method === 'bfs' ? `${a.edges} edges` : `cost ${fmt(a.cost)}`;
-      lines.push({ k: T('visual.finalPath'), v: `${(a.path || []).join('–')} · ${costLine}` });
+      const costLine = a.method === 'bfs' ? T('visual.edgesShort', { n: a.edges }) : T('visual.costShort', { v: fmt(a.cost) });
+      lines.push({ k: T('visual.partRun'), v: `${(a.path || []).join('–')} · ${costLine}` });
     }
     const treeDone = idx('treeDone');
     if (treeDone >= 0 && i >= treeDone && built.answer) {
-      lines.push({ k: T('visual.result'), v: `root = ${fmt(built.answer.value)}` });
+      lines.push({ k: T('visual.result'), v: T('visual.rootValue', { v: fmt(built.answer.value) }) });
       if (built.answer.choice) lines.push({ k: T('visual.choice'), v: P(built.answer.choice) });
-      if (built.answer.pruned) lines.push({ k: 'α–β', v: `${built.answer.pruned} pruned` });
+      if (built.answer.pruned) lines.push({ k: 'α–β', v: T('visual.prunedCount', { n: built.answer.pruned }) });
     }
     if (!lines.length) {
       return `<div class="tiny muted">${esc(T('visual.examAnswer'))}: — </div>`;
@@ -462,10 +464,7 @@
       if (routeSet.has(n.id)) cls += ' node-route';
       if (emphasized.has(n.id)) cls += ' node-emph';
       const badges = [];
-      if (step.phase === 'frontier' && step.frontierExercise) {
-        const fe = step.frontierExercise.find((x) => x.node === n.id);
-        if (fe) badges.push(`f=${fmt(fe.f)}`, `g=${fmt(fe.g)} h=${fmt(fe.h)}`);
-      } else if (known) {
+      if (known) {
         if (method === 'astar') badges.push(`g=${fmt(known.g)}`, `f=${fmt(known.f)}`);
         else if (method === 'ucs') badges.push(`g=${fmt(known.g)}`);
         else badges.push(`depth=${fmt(st.depth ? st.depth[n.id] : known.g)}`);

@@ -82,8 +82,8 @@
     "m03": {
       "title": "Búsqueda de coste uniforme (UCS)",
       "shortTitle": "Coste uniforme (UCS)",
-      "blurb": "Expansión ordenada por coste con el coste acumulado (g) g(n); comparar rutas completas y elegir la más barata.",
-      "summary": "UCS expande el nodo de la frontera con el menor coste acumulado (g) g(n), lo que la hace óptima en coste para aristas no negativas; el examen la usa para sumar rutas completas y elegir la más barata.",
+      "blurb": "Expansión ordenada por coste con el coste acumulado g(n) (g); comparar rutas completas y elegir la más barata.",
+      "summary": "UCS expande el nodo de la frontera con el menor coste acumulado g(n) (g), lo que la hace óptima en coste para aristas no negativas; el examen la usa para sumar rutas completas y elegir la más barata.",
       "sectionHeadings": [
         "Por qué existe UCS",
         "El mecanismo de UCS",
@@ -248,13 +248,13 @@
         "Explicar por qué una lectura de sensor es evidencia y no una prueba para un robot de reparto.",
         "Calcular la probabilidad marginal de una observación con la regla de la probabilidad total.",
         "Aplicar la regla de Bayes para convertir una verosimilitud en una probabilidad posterior.",
-        "Nombrar la a priori (prior), la verosimilitud, la evidencia y la posterior en un problema de examen.",
+        "Nombrar la probabilidad a priori (prior), la verosimilitud, la evidencia y la posterior en un problema de examen.",
         "Explicar lo que la inferencia bayesiana no hace: no encuentra ni verifica rutas."
       ],
       "examTips": [
         "Escribe la fórmula antes de sustituir los números: solo la línea de la probabilidad total suele dar puntos de método.",
-        "Usa la a priori complementaria P(not H) = 1 − P(H) en la segunda rama; nunca inventes una a priori extra.",
-        "Indica la interpretación con palabras (la lectura eleva la probabilidad de la a priori a la posterior).",
+        "Usa la probabilidad a priori complementaria P(not H) = 1 − P(H) en la segunda rama; nunca inventes una a priori extra.",
+        "Indica la interpretación con palabras (la lectura eleva la probabilidad a priori a la posterior).",
         "En la pregunta combinada de 8 puntos, termina la posterior exacta y llévala después a la parte de utilidad esperada."
       ],
       "commonTraps": [
@@ -307,7 +307,7 @@
         "Puedo calcular EU(outdoor) = 5.8 y EU(corridor) = 7.2 con los números de Paper B.",
         "Puedo calcular EU(outdoor) = 5 y EU(corridor) ≈ 6.667 con los números de Paper C.",
         "Puedo trazar el código de EU de Paper B y escribir su salida impresa exacta.",
-        "Puedo explicar por qué usar la a priori cambia la ruta elegida.",
+        "Puedo explicar por qué usar la probabilidad a priori cambia la ruta elegida.",
         "Puedo escribir la frase de decisión con la elección, el criterio y los números."
       ]
     },

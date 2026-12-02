@@ -7,8 +7,12 @@
       "module": "m03",
       "kind": "search",
       "method": "ucs",
-      "papers": ["Paper B §III.1"],
-      "questionIds": ["pb-calc-01"],
+      "papers": [
+        "Paper B §III.1"
+      ],
+      "questionIds": [
+        "pb-calc-01"
+      ],
       "title": {
         "en": "UCS — compare three complete routes",
         "es": "UCS — comparar tres rutas completas"
@@ -24,8 +28,12 @@
       "module": "m03",
       "kind": "search",
       "method": "ucs",
-      "papers": ["Paper C §III.1"],
-      "questionIds": ["pc-calc-01"],
+      "papers": [
+        "Paper C §III.1"
+      ],
+      "questionIds": [
+        "pc-calc-01"
+      ],
       "title": {
         "en": "UCS — the same routes, new costs",
         "es": "UCS — las mismas rutas, nuevos costes"
@@ -41,15 +49,19 @@
       "module": "m04",
       "kind": "search",
       "method": "astar",
-      "papers": ["Paper B §III.2"],
-      "questionIds": ["pb-calc-02"],
+      "papers": [
+        "Paper B §III.2"
+      ],
+      "questionIds": [
+        "pb-calc-02"
+      ],
       "title": {
         "en": "A* — f = g + h ranks the frontier",
         "es": "A* — f = g + h ordena la frontera"
       },
       "subtitle": {
-        "en": "Paper B graph with an admissible heuristic: each node shows g, h and f = g + h",
-        "es": "Grafo del Paper B con una heurística admisible: cada nodo muestra g, h y f = g + h"
+        "en": "Paper B graph with an admissible heuristic: the frontier table shows g, h and f = g + h; Part 2 runs A* on the graph",
+        "es": "Grafo del Paper B con una heurística admisible: la tabla de frontera muestra g, h y f = g + h; la Parte 2 ejecuta A* sobre el grafo"
       }
     },
     {
@@ -58,15 +70,19 @@
       "module": "m04",
       "kind": "search",
       "method": "astar",
-      "papers": ["Paper C §III.2"],
-      "questionIds": ["pc-calc-02"],
+      "papers": [
+        "Paper C §III.2"
+      ],
+      "questionIds": [
+        "pc-calc-02"
+      ],
       "title": {
         "en": "A* — rank the frontier with new g and h",
         "es": "A* — ordenar la frontera con nuevos g y h"
       },
       "subtitle": {
-        "en": "Paper C graph with an admissible heuristic: the smallest f = g + h is expanded first",
-        "es": "Grafo del Paper C con una heurística admisible: se expande primero el menor f = g + h"
+        "en": "Paper C graph with an admissible heuristic: the frontier table ranks f = g + h; Part 2 runs A* on the graph",
+        "es": "Grafo del Paper C con una heurística admisible: la tabla de frontera ordena f = g + h; la Parte 2 ejecuta A* sobre el grafo"
       }
     },
     {
@@ -135,8 +151,12 @@
       "module": "m05",
       "kind": "tree",
       "method": "minimax",
-      "papers": ["Paper B §III.3"],
-      "questionIds": ["pb-calc-03"],
+      "papers": [
+        "Paper B §III.3"
+      ],
+      "questionIds": [
+        "pb-calc-03"
+      ],
       "title": {
         "en": "Minimax — back up the worst case",
         "es": "Minimax — respaldar el peor caso"
@@ -152,8 +172,12 @@
       "module": "m05",
       "kind": "tree",
       "method": "minimax",
-      "papers": ["Paper C §III.3"],
-      "questionIds": ["pc-calc-03"],
+      "papers": [
+        "Paper C §III.3"
+      ],
+      "questionIds": [
+        "pc-calc-03"
+      ],
       "title": {
         "en": "Minimax — pick the better worst case",
         "es": "Minimax — elegir el mejor peor caso"
@@ -184,8 +208,13 @@
       "module": "m05",
       "kind": "tree",
       "method": "alphabeta",
-      "papers": ["Paper B §II.3", "Paper C §II.3"],
-      "questionIds": ["pb-calc-03"],
+      "papers": [
+        "Paper B §II.3",
+        "Paper C §II.3"
+      ],
+      "questionIds": [
+        "pb-calc-03"
+      ],
       "title": {
         "en": "Alpha-beta — the Paper B tree with bounds",
         "es": "Alpha-beta — el árbol del Paper B con cotas"

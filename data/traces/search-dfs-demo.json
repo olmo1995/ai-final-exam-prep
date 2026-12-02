@@ -25,26 +25,74 @@
       "es": "La frontera (frontier) es una pila LIFO: se expande primero el vecino añadido más recientemente."
     },
     {
-      "en": "Alphabetical order plus the stack decides which branch is dived into first; DFS has no cost guarantee.",
-      "es": "El orden alfabético junto con la pila decide en qué rama se profundiza primero; DFS no ofrece garantía de coste."
+      "en": "Neighbours are pushed in alphabetical order (A, then B), so LIFO pops B first and dives into the southern branch before the direct A-G route; DFS has no cost guarantee.",
+      "es": "Los vecinos se apilan en orden alfabético (A y luego B), así que LIFO saca B primero y se adentra en la rama sur antes que en la ruta directa A-G; DFS no ofrece garantía de coste."
     }
   ],
   "graph": {
     "nodes": [
-      { "id": "S", "x": 90, "y": 310 },
-      { "id": "A", "x": 290, "y": 130 },
-      { "id": "B", "x": 290, "y": 490 },
-      { "id": "C", "x": 530, "y": 490 },
-      { "id": "D", "x": 750, "y": 490 },
-      { "id": "G", "x": 900, "y": 310 }
+      {
+        "id": "S",
+        "x": 90,
+        "y": 310
+      },
+      {
+        "id": "A",
+        "x": 290,
+        "y": 130
+      },
+      {
+        "id": "B",
+        "x": 290,
+        "y": 490
+      },
+      {
+        "id": "C",
+        "x": 530,
+        "y": 490
+      },
+      {
+        "id": "D",
+        "x": 750,
+        "y": 490
+      },
+      {
+        "id": "G",
+        "x": 900,
+        "y": 310
+      }
     ],
     "edges": [
-      { "a": "S", "b": "A", "cost": 1 },
-      { "a": "S", "b": "B", "cost": 1 },
-      { "a": "A", "b": "G", "cost": 1 },
-      { "a": "B", "b": "C", "cost": 1 },
-      { "a": "C", "b": "D", "cost": 1 },
-      { "a": "D", "b": "G", "cost": 1 }
+      {
+        "a": "S",
+        "b": "A",
+        "cost": 1
+      },
+      {
+        "a": "S",
+        "b": "B",
+        "cost": 1
+      },
+      {
+        "a": "A",
+        "b": "G",
+        "cost": 1
+      },
+      {
+        "a": "B",
+        "b": "C",
+        "cost": 1
+      },
+      {
+        "a": "C",
+        "b": "D",
+        "cost": 1
+      },
+      {
+        "a": "D",
+        "b": "G",
+        "cost": 1
+      }
     ]
   },
   "start": "S",

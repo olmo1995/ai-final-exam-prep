@@ -652,3 +652,8 @@ pre.code .cap { color: #8fa0c9; font-family: var(--sans); font-size: .74rem; dis
 .stage-wrap { position: relative; }
 .stage-zoom-btn { position: absolute; right: 8px; top: 8px; z-index: 2; }
 
+
+/* tree text must not inherit the circle stroke */
+.tnode-group .tvalue, .tnode-group .trole { stroke: none; }
+.player-side table.tbl { min-width: 0; }
+.player-card table.tbl th, .player-card table.tbl td { padding: 7px 8px; }

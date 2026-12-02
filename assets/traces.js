@@ -140,7 +140,7 @@
         if (discovered.has(nb.to)) {
           steps.push({
             kind: 'skip', node: nb.to,
-            narrationKey: 'trace.skip', params: { m: nb.to, old: depthMap[nb.to] },
+            narrationKey: visited.includes(nb.to) ? 'trace.skip.closed' : 'trace.skip.frontier', params: { m: nb.to, old: depthMap[nb.to] },
             calc: [{ label: 'skip', expr: nb.to + ' already in frontier/visited', value: depthMap[nb.to] }],
             state: snapshotSearch({ method, scn, frontier, visited, values, depth: depthMap, path }, 'run'),
             highlight: { edges: [[e.id, nb.to]] },
@@ -217,6 +217,8 @@
     while (frontier.length) {
       frontier.sort((a, b) => (method === 'astar' ? a.f - b.f : a.g - b.g) || a.id.localeCompare(b.id));
       const e = frontier.shift();
+      const prio = (x) => (method === 'astar' ? x.f : x.g);
+      const tieIds = frontier.filter((x) => prio(x) === prio(e)).map((x) => x.id);
       if (Math.abs(e.g - (bestG[e.id] == null ? POS : bestG[e.id])) > 1e-9) {
         steps.push({
           kind: 'stale', node: e.id, old: e.g,
@@ -230,7 +232,7 @@
       visited.push(e.id);
       const popKey = method === 'astar' ? 'trace.pop.astar' : 'trace.pop.ucs';
       steps.push({
-        kind: 'pop', node: e.id, g: e.g, h: e.h, f: e.f, depth: e.depth,
+        kind: 'pop', node: e.id, g: e.g, h: e.h, f: e.f, depth: e.depth, tieIds,
         narrationKey: popKey, params: method === 'astar' ? { n: e.id, g: e.g, h: e.h, f: e.f } : { n: e.id, g: e.g },
         calc: method === 'astar'
           ? [{ label: 'f(' + e.id + ')', expr: e.g + ' + ' + e.h, value: e.f }]
@@ -245,7 +247,7 @@
         if (old != null && ng >= old - 1e-9) {
           steps.push({
             kind: 'skip', node: nb.to,
-            narrationKey: 'trace.skip', params: { m: nb.to, old: old },
+            narrationKey: visited.includes(nb.to) ? 'trace.skip.closed' : 'trace.skip.frontier', params: { m: nb.to, old: old },
             calc: [{ label: 'skip', expr: 'g(' + nb.to + ') = ' + ng + ' is not better than ' + old, value: old }],
             state: snapshotSearch({ method, scn, frontier, visited, values, depth: depthMap, path }, 'run'),
             highlight: { edges: [[e.id, nb.to]] },
@@ -253,6 +255,10 @@
           continue;
         }
         const isNew = old == null;
+        if (!isNew) {
+          const oldIdx = frontier.findIndex((x) => x.id === nb.to);
+          if (oldIdx >= 0) frontier.splice(oldIdx, 1);
+        }
         const p = e.path.concat(nb.to);
         const child = pushE(nb.to, ng, e.id, p, e.depth + 1);
         bestG[nb.to] = ng;
@@ -281,7 +287,7 @@
       steps.push({
         kind: 'goal', node: goal, g: goalEntry.g, h: 0, f: goalEntry.f,
         narrationKey: 'trace.goal', params: { n: goal, g: goalEntry.g },
-        calc: [{ label: 'total cost', expr: pathCost(g, goalEntry.path).toString(), value: goalEntry.g }],
+        calc: [{ label: 'total cost', labelKey: 'visual.totalCost', expr: pathCost(g, goalEntry.path).toString(), value: goalEntry.g }],
         state: snapshotSearch({ method, scn, frontier, visited, values, depth: depthMap, path, current: goal, goalPath: goalEntry.path }, 'run'),
         highlight: { nodes: goal, routeNodes: goalEntry.path },
       });

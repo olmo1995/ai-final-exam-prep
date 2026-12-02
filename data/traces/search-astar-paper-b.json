@@ -3,15 +3,19 @@
   "kind": "search",
   "method": "astar",
   "module": "m04",
-  "papers": ["Paper B §III.2"],
-  "questionIds": ["pb-calc-02"],
+  "papers": [
+    "Paper B §III.2"
+  ],
+  "questionIds": [
+    "pb-calc-02"
+  ],
   "title": {
     "en": "A* — f = g + h ranks the frontier",
     "es": "A* — f = g + h ordena la frontera"
   },
   "subtitle": {
-    "en": "Paper B graph with an admissible heuristic: each node shows g, h and f = g + h",
-    "es": "Grafo del Paper B con una heurística admisible: cada nodo muestra g, h y f = g + h"
+    "en": "Paper B graph with an admissible heuristic: the frontier table shows g, h and f = g + h; Part 2 runs A* on the graph",
+    "es": "Grafo del Paper B con una heurística admisible: la tabla de frontera muestra g, h y f = g + h; la Parte 2 ejecuta A* sobre el grafo"
   },
   "question": {
     "en": "Which frontier node is expanded first, and which complete route does A* return?",
@@ -29,37 +33,130 @@
     {
       "en": "Equal f values are broken alphabetically (the paper question avoids ties).",
       "es": "Los valores f iguales se rompen alfabéticamente (la pregunta del examen evita los empates)."
+    },
+    {
+      "en": "Part 1 ranks the exam question's given frontier (A g3 h5, B g4 h3, C g2 h6) - a hypothetical snapshot, not values computed from S. Part 2 runs A* on the graph with its own admissible heuristic; both parts answer the same paper question about which node is expanded first.",
+      "es": "La Parte 1 ordena la frontera dada por la pregunta del examen (A g3 h5, B g4 h3, C g2 h6): una instantánea hipotética, no valores calculados desde S. La Parte 2 ejecuta A* sobre el grafo con su propia heurística admisible; ambas partes responden a la misma pregunta del examen sobre qué nodo se expande primero."
     }
   ],
   "graph": {
     "nodes": [
-      { "id": "S", "x": 90, "y": 310 },
-      { "id": "A", "x": 300, "y": 130 },
-      { "id": "B", "x": 300, "y": 310 },
-      { "id": "C", "x": 300, "y": 490 },
-      { "id": "D", "x": 590, "y": 130 },
-      { "id": "E", "x": 590, "y": 310 },
-      { "id": "F", "x": 590, "y": 490 },
-      { "id": "G", "x": 890, "y": 310 }
+      {
+        "id": "S",
+        "x": 90,
+        "y": 310
+      },
+      {
+        "id": "A",
+        "x": 300,
+        "y": 130
+      },
+      {
+        "id": "B",
+        "x": 300,
+        "y": 310
+      },
+      {
+        "id": "C",
+        "x": 300,
+        "y": 490
+      },
+      {
+        "id": "D",
+        "x": 590,
+        "y": 130
+      },
+      {
+        "id": "E",
+        "x": 590,
+        "y": 310
+      },
+      {
+        "id": "F",
+        "x": 590,
+        "y": 490
+      },
+      {
+        "id": "G",
+        "x": 890,
+        "y": 310
+      }
     ],
     "edges": [
-      { "a": "S", "b": "A", "cost": 2 },
-      { "a": "S", "b": "B", "cost": 1 },
-      { "a": "S", "b": "C", "cost": 3 },
-      { "a": "A", "b": "D", "cost": 3 },
-      { "a": "B", "b": "E", "cost": 4 },
-      { "a": "C", "b": "F", "cost": 2 },
-      { "a": "D", "b": "G", "cost": 3 },
-      { "a": "E", "b": "G", "cost": 4 },
-      { "a": "F", "b": "G", "cost": 2 }
+      {
+        "a": "S",
+        "b": "A",
+        "cost": 2
+      },
+      {
+        "a": "S",
+        "b": "B",
+        "cost": 1
+      },
+      {
+        "a": "S",
+        "b": "C",
+        "cost": 3
+      },
+      {
+        "a": "A",
+        "b": "D",
+        "cost": 3
+      },
+      {
+        "a": "B",
+        "b": "E",
+        "cost": 4
+      },
+      {
+        "a": "C",
+        "b": "F",
+        "cost": 2
+      },
+      {
+        "a": "D",
+        "b": "G",
+        "cost": 3
+      },
+      {
+        "a": "E",
+        "b": "G",
+        "cost": 4
+      },
+      {
+        "a": "F",
+        "b": "G",
+        "cost": 2
+      }
     ]
   },
   "start": "S",
   "goal": "G",
-  "heuristic": { "S": 7, "A": 5, "B": 6, "C": 4, "D": 2, "E": 4, "F": 2, "G": 0 },
+  "heuristic": {
+    "S": 6,
+    "A": 5,
+    "B": 5,
+    "C": 4,
+    "D": 2,
+    "E": 4,
+    "F": 2,
+    "G": 0
+  },
   "frontierExercise": [
-    { "node": "A", "g": 3, "h": 5 },
-    { "node": "B", "g": 4, "h": 3 },
-    { "node": "C", "g": 2, "h": 6 }
+    {
+      "node": "A",
+      "g": 3,
+      "h": 5
+    },
+    {
+      "node": "B",
+      "g": 4,
+      "h": 3
+    },
+    {
+      "node": "C",
+      "g": 2,
+      "h": 6
+    }
   ]
 }
