@@ -1477,7 +1477,7 @@
             },
             {
               "type": "p",
-              "text": "En el examen, el «oponente» suele ser el entorno tomando un giro desfavorable, por ejemplo, la lluvia llegando a la ruta exterior. Lee la pregunta para ver de quién es el turno en cada nivel."
+              "text": "En el examen, el «oponente» suele ser el entorno que toma un giro desfavorable, por ejemplo, la lluvia llegando a la ruta exterior. Lee la pregunta para ver de quién es el turno en cada nivel."
             },
             {
               "type": "table",
@@ -2228,7 +2228,7 @@
           "definition": "El conjunto de todas las reglas que coinciden en el mismo momento; la prioridad u orden de las reglas decide cuál se dispara."
         },
         {
-          "term": "plan (plan)",
+          "term": "plan (secuencia de acciones)",
           "definition": "Una secuencia ordenada de acciones cuyas precondiciones se cumplen durante la ejecución y cuyos efectos alcanzan el objetivo."
         }
       ],

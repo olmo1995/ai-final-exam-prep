@@ -107,17 +107,17 @@
     return r === true;
   };
 
-  App.diffLabel = (d) => (d === 1 ? 'Easy' : d === 3 ? 'Hard' : 'Medium');
+  App.diffLabel = (d) => T(d === 1 ? 'difficulty.easy' : d === 3 ? 'difficulty.hard' : 'difficulty.medium');
   App.typeLabel = (t) => ({
-    mcq: 'Multiple choice', tf: 'True / False', numeric: 'Calculation',
-    'code-output': 'Code output', short: 'Written answer', order: 'Ordering',
+    mcq: T('quiz.typeMcq'), tf: T('quiz.typeTf'), numeric: T('quiz.typeNumeric'),
+    'code-output': T('quiz.typeCodeOutput'), short: T('quiz.typeShort'), order: T('quiz.typeOrder'),
   }[t] || t);
 
   App.statusChip = function (p) {
-    if (!p.answered) return '<span class="chip">Not started</span>';
-    if (p.accuracy >= 80 && p.answered >= Math.max(1, Math.ceil(p.total * 0.7))) return '<span class="chip success">Strong</span>';
-    if (p.accuracy < 50) return '<span class="chip danger">Needs work</span>';
-    return '<span class="chip warn">In progress</span>';
+    if (!p.answered) return '<span class="chip">' + T('status.notStarted') + '</span>';
+    if (p.accuracy >= 80 && p.answered >= Math.max(1, Math.ceil(p.total * 0.7))) return '<span class="chip success">' + T('status.strong') + '</span>';
+    if (p.accuracy < 50) return '<span class="chip danger">' + T('status.needsWork') + '</span>';
+    return '<span class="chip warn">' + T('status.inProgress') + '</span>';
   };
 
   /* ---------------------------------------------------------- store */
@@ -314,7 +314,7 @@
   App.topicStats = function () {
     return App.data.modules.map((m) => {
       const p = App.moduleProgress(m.meta.id);
-      return { id: m.meta.id, title: m.data.shortTitle || m.meta.title, ...p };
+      return { id: m.meta.id, title: App.moduleText(m).shortTitle, ...p };
     });
   };
 
@@ -335,42 +335,22 @@
     const mods = App.topicStats();
     const untouched = mods.find((m) => m.answered === 0);
     if (untouched) {
-      return {
-        title: 'Start with the foundations',
-        body: 'You have not opened any module yet. Read a module, then drill its questions — the early modules define the vocabulary every other topic uses.',
-        href: '#/learn/' + untouched.id, label: 'Start this module',
-      };
+      return { titleKey: 'home.rec.foundationsTitle', bodyKey: 'home.rec.foundationsBody', labelKey: 'home.rec.foundationsAction', params: {}, href: '#/learn/' + untouched.id };
     }
     const attempted = (App.store.attempts || []).length;
     const started = mods.filter((m) => m.answered > 0);
     const weakest = started.slice().sort((a, b) => a.accuracy - b.accuracy)[0];
     const overall = App.overallStats();
     if (weakest && weakest.accuracy < 60) {
-      return {
-        title: 'Fix your weakest topic',
-        body: `Your accuracy in ${weakest.title} is ${weakest.accuracy}%. Drill the questions, read the explanation after each one, then retry.`,
-        href: '#/drill/' + weakest.id, label: `Drill ${weakest.title}`,
-      };
+      return { titleKey: 'home.rec.weakestTitle', bodyKey: 'home.rec.weakestBody', labelKey: 'home.rec.weakestAction', params: { topic: weakest.title, pct: weakest.accuracy }, href: '#/drill/' + weakest.id };
     }
     if (overall.answered < overall.total * 0.5) {
-      return {
-        title: 'Build question coverage',
-        body: 'Keep working through the practice questions. Aim for at least 80% accuracy before attempting a full mock exam.',
-        href: '#/practice', label: 'Open practice',
-      };
+      return { titleKey: 'home.rec.coverageTitle', bodyKey: 'home.rec.coverageBody', labelKey: 'home.rec.coverageAction', params: {}, href: '#/practice' };
     }
     if (!attempted) {
-      return {
-        title: 'Sit your first mock exam',
-        body: 'You know the material — now practise under exam conditions with Paper B (120 minutes, 100 marks).',
-        href: '#/exam/paper-b', label: 'Start Paper B',
-      };
+      return { titleKey: 'home.rec.mockTitle', bodyKey: 'home.rec.mockBody', labelKey: 'home.rec.mockAction', params: {}, href: '#/exam/paper-b' };
     }
-    return {
-      title: 'Sit the other paper',
-      body: 'Two different papers test the same twelve topics. Simulate Paper C next, then review every wrong answer.',
-      href: '#/exam/paper-c', label: 'Start Paper C',
-    };
+    return { titleKey: 'home.rec.otherTitle', bodyKey: 'home.rec.otherBody', labelKey: 'home.rec.otherAction', params: {}, href: '#/exam/paper-c' };
   };
 
   /* ---------------------------------------------------------- content renderer */
@@ -412,7 +392,7 @@
         case 'formula':
           return `<div class="formula">${App.inline(b.text)}${b.note ? `<span class="note">${App.inline(b.note)}</span>` : ''}</div>`;
         case 'callout': {
-          const label = { exam: 'EXAM', tip: 'TIP', trap: 'TRAP', note: 'NOTE' }[b.variant] || 'NOTE';
+          const label = T('callout.' + (b.variant || 'note'));
           return `<div class="callout ${App.esc(b.variant)}"><div class="ct">${label}</div><p>${App.inline(b.text)}</p></div>`;
         }
         case 'code':
@@ -489,13 +469,13 @@
         if (result === false) matched = false;
       } catch (err) {
         console.error(err);
-        view().innerHTML = `<div class="card pad"><h2>Something went wrong</h2><p>${App.esc(err.message || String(err))}</p><a class="btn" href="#/">Back to home</a></div>`;
+        view().innerHTML = `<div class="card pad"><h2>${escT('error.somethingWrong')}</h2><p>${App.esc(err.message || String(err))}</p><a class="btn" href="#/">Back to home</a></div>`;
       }
       break;
     }
     if (!matched) {
       setActiveNav(path);
-      view().innerHTML = `<div class="card pad center stack"><h2>Page not found</h2><p class="muted">That page does not exist.</p><a class="btn primary" href="#/">Go home</a></div>`;
+      view().innerHTML = `<div class="card pad center stack"><h2>${escT('error.notFound')}</h2><p class="muted">${escT('error.notFoundBody')}</p><a class="btn primary" href="#/">Go home</a></div>`;
     }
     if (window.L10N && window.L10N.localizePhrases) window.L10N.localizePhrases(document.getElementById('view'));
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -561,11 +541,11 @@
         <h1>${escT('home.heroTitle')}</h1>
         <p>${escT('home.heroText')}</p>
         <div class="hero-facts">
-          <span class="fact">${App.data.course.exam.durationMinutes} min · ${App.data.course.exam.totalMarks} marks</span>
+          <span class="fact">${escT('home.heroMarks', { min: App.data.course.exam.durationMinutes, marks: App.data.course.exam.totalMarks })}</span>
           <span class="fact">Closed book</span>
-          <span class="fact">12 modules</span>
+          <span class="fact">${escT('home.heroModules')}</span>
           <span class="fact">${App.data.questions.length} questions</span>
-          <span class="fact">2 full papers</span>
+          <span class="fact">${escT('home.heroPapers')}</span>
         </div>
         <div class="hero-actions">
           <a class="btn primary" href="#/exam/paper-b">${App.icon('exam')} ${escT('home.startPaperB')}</a>
@@ -585,10 +565,10 @@
         <div class="row between wrap">
           <div class="row">${App.ring(App.pct(stats.answered, stats.total), App.pct(stats.answered, stats.total) + '%')}
             <div><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:800">${escT('home.recTitle')}</div>
-            <h3 style="margin:2px 0 2px">${App.esc(rec.title)}</h3>
-            <p class="small muted" style="margin:0">${App.esc(rec.body)}</p></div>
+            <h3 style="margin:2px 0 2px">${escT(rec.titleKey, rec.params)}</h3>
+            <p class="small muted" style="margin:0">${escT(rec.bodyKey, rec.params)}</p></div>
           </div>
-          <a class="btn primary" href="${rec.href}">${App.esc(rec.label)} ${App.icon('arrow')}</a>
+          <a class="btn primary" href="${rec.href}">${escT(rec.labelKey, rec.params)} ${App.icon('arrow')}</a>
         </div>
       </div>
 
@@ -675,7 +655,7 @@
     mount(`
       <div class="crumbs"><a href="#/learn">${escT('nav.learn')}</a> ${App.icon('arrow', 'ic')} <span>${escT('module.label')} ${meta.number}</span></div>
       <div class="module-head stack">
-        <div class="eyebrow">Module ${meta.number} · ${qCount} ${escT('module.questions')} · ~${Math.max(6, (tx.sections || []).length * 4)} ${escT('learn.minRead')}</div>
+        <div class="eyebrow">${escT('module.label')} ${meta.number} · ${qCount} ${escT('module.questions')} · ~${Math.max(6, (tx.sections || []).length * 4)} ${escT('learn.minRead')}</div>
         <h1 style="margin:0">${App.esc(tx.title)}</h1>
         <p class="muted" style="margin:0">${App.inline(tx.summary)}</p>
         <div class="row wrap tiny">${(data.examCoverage || []).map((c) => `<span class="chip accent">${App.esc(c)}</span>`).join('')}${App.statusChip(p)}<span class="chip">${escT('module.accuracy')} ${p.accuracy}%</span></div>
@@ -716,7 +696,7 @@
 
     const practiceHtml = (() => {
       const qs = App.data.byModule.get(mid) || [];
-      if (!qs.length) return '<p class="muted">No questions loaded for this module.</p>';
+      if (!qs.length) return `<p class="muted">${escT('practice.noQuestionsLoaded')}</p>`;
       return `<div class="card pad stack" style="margin-bottom:14px"><div class="row between wrap"><div><h3 style="margin:0">${escT('module.practice')}</h3><p class="small muted" style="margin:2px 0 0">${escT('practice.subtitle')}</p></div><a class="btn primary sm" href="#/drill/${mid}">${escT('module.drill')}</a></div></div>
         ${qs.map((q, i) => {
         const a = App.store.answers[q.id];
@@ -775,9 +755,9 @@
       const p = App.moduleProgress(m.meta.id);
       return `<div class="card pad" style="margin-bottom:10px">
         <div class="row between wrap">
-          <div><strong>${m.meta.number}. ${App.esc(m.data.shortTitle || m.meta.title)}</strong>
+          <div><strong>${m.meta.number}. ${App.esc(App.moduleText(m).shortTitle)}</strong>
           <div class="tiny muted">${p.answered}/${p.total} answered · accuracy ${p.accuracy}%</div></div>
-          <div class="row"><a class="btn sm" href="#/drill/${m.meta.id}/5">Quick 5</a><a class="btn sm primary" href="#/drill/${m.meta.id}">Drill all ${p.total}</a></div>
+          <div class="row"><a class="btn sm" href="#/drill/${m.meta.id}/5">Quick 5</a><a class="btn sm primary" href="#/drill/${m.meta.id}">${escT('module.drillAll', { n: p.total })}</a></div>
         </div>
         <div style="margin-top:8px">${App.progressbar(p.percent)}</div>
       </div>`;
@@ -786,10 +766,10 @@
     mount(`
       ${header(T('practice.title'), T('practice.subtitle'))}
       <div class="stat-grid" style="margin-bottom:16px">
-        <div class="stat"><div class="l">Questions</div><div class="k">${stats.total}</div><div class="sub">${stats.answered} attempted</div></div>
+        <div class="stat"><div class="l">${escT('practice.questionsLabel')}</div><div class="k">${stats.total}</div><div class="sub">${stats.answered} ${escT('practice.attemptedLabel')}</div></div>
         <div class="stat"><div class="l">Accuracy</div><div class="k">${stats.accuracy}%</div><div class="sub">${stats.correct} correct</div></div>
-        <div class="stat"><div class="l">Mistakes to replay</div><div class="k">${mistakeCount}</div><div class="sub">last answer wrong</div></div>
-        <div class="stat"><div class="l">Checks done</div><div class="k">${stats.checklist}</div><div class="sub">checklist items</div></div>
+        <div class="stat"><div class="l">${escT('practice.mistakesLabel')}</div><div class="k">${mistakeCount}</div><div class="sub">${escT('practice.lastWrong')}</div></div>
+        <div class="stat"><div class="l">${escT('practice.checksLabel')}</div><div class="k">${stats.checklist}</div><div class="sub">${escT('home.checklistItems')}</div></div>
       </div>
 
       <div class="section-title"><h2>Mixed drills</h2></div>
@@ -822,9 +802,9 @@
     let qs = (App.data.byModule.get(mid) || []).slice();
     qs = shuffled(qs);
     if (n) qs = qs.slice(0, Math.min(n, qs.length));
-    pageTitle(`Drill · ${entry.data.shortTitle || entry.meta.title}`);
+    pageTitle(`${escT('module.drill')} · ${App.moduleText(entry).shortTitle}`);
     if (!window.Quiz) return false;
-    window.Quiz.startPractice({ questions: qs, title: `${entry.meta.number}. ${entry.data.shortTitle || entry.meta.title}`, backHash: '#/learn/' + mid, mode: 'practice', sessionLabel: 'Module drill' });
+    window.Quiz.startPractice({ questions: qs, title: `${entry.meta.number}. ${App.moduleText(entry).shortTitle}`, backHash: '#/learn/' + mid, mode: 'practice', sessionLabel: T('practice.moduleDrill') });
     return true;
   }
 
@@ -835,25 +815,25 @@
     let backHash = '#/practice';
     let pool = [];
     if (kind === 'mixed') {
-      title = 'Mixed quick quiz';
+      title = T('practice.mixedQuiz');
       pool = shuffled(App.data.questions);
     } else if (kind === 'weak') {
       const weak = App.topicStats().filter((m) => m.answered > 0).sort((a, b) => a.accuracy - b.accuracy);
       const ids = (weak.length ? weak.slice(0, 3) : App.topicStats().slice(0, 2)).map((m) => m.id);
       pool = shuffled(App.data.questions.filter((q) => ids.includes(q.module)));
-      title = 'Weak-topic drill';
+      title = T('practice.weakDrill');
       backHash = '#/progress';
     } else {
-      title = 'Mistake replay';
+      title = T('practice.mistakeReplay');
       pool = shuffled(App.mistakeQuestions());
       backHash = '#/practice';
       if (!pool.length) {
-        mount(`${header('Mistake replay')}<div class="card pad stack"><p class="muted" style="margin:0">No mistakes saved yet. Do a practice drill or a mock exam first — wrong answers will show up here.</p><a class="btn primary" href="#/practice">Go to practice</a></div>`);
+        mount(`${header(T('practice.mistakeReplay'))}<div class="card pad stack"><p class="muted" style="margin:0">${escT('practice.noMistakes')}</p><a class="btn primary" href="#/practice">${escT('practice.goToPractice')}</a></div>`);
         return true;
       }
     }
     if (!pool.length) {
-      mount(`${header(title)}<div class="card pad stack"><p class="muted" style="margin:0">No questions available for this drill yet.</p><a class="btn primary" href="#/practice">Go to practice</a></div>`);
+      mount(`${header(title)}<div class="card pad stack"><p class="muted" style="margin:0">${escT('practice.noQuestions')}</p><a class="btn primary" href="#/practice">${escT('practice.goToPractice')}</a></div>`);
       return true;
     }
     pageTitle(title);
@@ -889,16 +869,16 @@
     mount(`
       ${header(T('exam.title'), T('exam.subtitle'))}
       <div class="card pad stack" style="margin-bottom:16px">
-        <h3 style="margin:0">Exam rules</h3>
+        <h3 style="margin:0">${escT('exam.rules')}</h3>
         <div class="gk">
-          <div class="kv-row"><b>Time</b><span>120:00 countdown. The paper submits automatically at 0:00.</span></div>
-          <div class="kv-row"><b>Open book</b><span>Closed book. Try it with no notes — that is what makes the mock useful.</span></div>
-          <div class="kv-row"><b>Marking</b><span>MCQ + True/False + calculations + code output are auto-checked. Written answers use the exam rubric self-check.</span></div>
-          <div class="kv-row"><b>Navigation</b><span>Move freely between questions, flag questions for review, submit when ready.</span></div>
+          <div class="kv-row"><b>${escT('exam.time')}</b><span>${escT('exam.timeBody')}</span></div>
+          <div class="kv-row"><b>${escT('exam.closedBook')}</b><span>${escT('exam.closedBookBody')}</span></div>
+          <div class="kv-row"><b>${escT('exam.marking')}</b><span>${escT('exam.markingBody')}</span></div>
+          <div class="kv-row"><b>${escT('exam.navigation')}</b><span>${escT('exam.navigationBody')}</span></div>
         </div>
       </div>
       <div class="stack">${cards}</div>
-      <div class="section-title"><h2>Attempt history</h2></div>
+      <div class="section-title"><h2>${escT('exam.attemptHistory')}</h2></div>
       <div class="card pad">${history}</div>
     `);
   }
@@ -911,15 +891,15 @@
     const best = attempts.reduce((m, a) => Math.max(m, a.percent || 0), 0);
     const rows = exam.sections.map((s) => `<tr><td>${App.esc(s.title)}</td><td>${s.questions.length}</td><td>${s.marks}</td></tr>`).join('');
     mount(`
-      <div class="crumbs"><a href="#/exam">Mock exams</a> ${App.icon('arrow', 'ic')} <span>${App.esc(exam.def.title)}</span></div>
+      <div class="crumbs"><a href="#/exam">${escT('exam.title')}</a> ${App.icon('arrow', 'ic')} <span>${App.esc(exam.def.title)}</span></div>
       <div class="module-head stack">
-        <div class="eyebrow">Closed book · ${exam.def.durationMinutes} minutes · ${exam.marks} marks</div>
+        <div class="eyebrow">${escT('exam.eyebrow', { minutes: exam.def.durationMinutes, marks: exam.marks })}</div>
         <h1 style="margin:0">${App.esc(exam.def.title)}</h1>
         <p class="muted" style="margin:0">${App.esc(exam.def.subtitle)}</p>
-        ${best ? `<div class="row"><span class="chip success">Your best: ${best}%</span><span class="chip">${attempts.length} attempt${attempts.length === 1 ? '' : 's'}</span></div>` : ''}
+        ${best ? `<div class="row"><span class="chip success">${escT('exam.bestScore')}: ${best}%</span><span class="chip">${attempts.length} ${escT('exam.attempts')}</span></div>` : ''}
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Section</th><th>Questions</th><th>Marks</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <div class="callout exam"><div class="ct">Before you start</div><p>Find a quiet place, keep paper and a calculator ready, and do not open your notes. The timer starts when you click Start. Answers are saved in memory for this attempt only — submit before closing the tab.</p></div>
-        <div class="row wrap"><button class="btn primary" id="start-exam">${App.icon('clock')} Start ${exam.def.durationMinutes}-minute exam</button><a class="btn" href="#/exam">Back to exams</a></div>
+        <div class="callout exam"><div class="ct">${escT('exam.beforeStart')}</div><p>${escT('exam.beforeStartBody')}</p></div>
+        <div class="row wrap"><button class="btn primary" id="start-exam">${App.icon('clock')} ${escT('exam.startTimed', { n: exam.def.durationMinutes })}</button><a class="btn" href="#/exam">${escT('exam.backToExams')}</a></div>
       </div>
     `);
     $('#start-exam').addEventListener('click', () => {
@@ -964,14 +944,14 @@
     const method = sheet.methodTable ? `<div class="section-title" id="sheet-methods"><h2>${App.esc(sheet.methodTable.title || 'Choosing the right method')}</h2></div>
       <div class="card pad"><div class="tbl-wrap"><table class="tbl"><thead><tr>${sheet.methodTable.head.map((h) => `<th>${App.esc(h)}</th>`).join('')}</tr></thead><tbody>${sheet.methodTable.rows.map((r) => `<tr>${r.map((c) => `<td>${App.inline(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
 
-    const plan = sheet.examPlan ? `<div class="section-title" id="sheet-plan"><h2>Exam-day time plan</h2></div>
+    const plan = sheet.examPlan ? `<div class="section-title" id="sheet-plan"><h2>${escT('sheet.planTitle')}</h2></div>
       <div class="card pad"><ul class="timeline">${sheet.examPlan.map((p) => `<li><span class="t">${App.esc(p.time)}</span><span>${App.inline(p.action)}</span></li>`).join('')}</ul></div>` : '';
 
     const nav = (sheet.sections || []).map((s) => `<button class="chip" data-go="sheet-${App.esc(s.id)}">${App.esc(s.title)}</button>`).join('');
 
     mount(`
       ${header(T('sheet.title'), T('sheet.subtitle'))}
-      <div class="row wrap" style="margin-bottom:10px">${nav}<button class="chip" id="print-sheet">🖨 Print / save as PDF</button></div>
+      <div class="row wrap" style="margin-bottom:10px">${nav}<button class="chip" id="print-sheet">🖨 ${escT('sheet.print')}</button></div>
       ${sections}
       ${method}
       ${plan}
@@ -1006,52 +986,52 @@
     const recentRows = recent.length ? recent.map((x) => `<div class="topic-row">
       <div class="row" style="gap:8px"><span class="chip ${x.a.correct ? 'success' : 'danger'}">${x.a.correct ? 'OK' : 'MISS'}</span><span class="small">${App.inline(x.q.prompt.slice(0, 110))}${x.q.prompt.length > 110 ? '…' : ''}</span></div>
       <span class="tiny muted">${App.esc(App.typeLabel(x.q.type))}</span>
-    </div>`).join('') : '<p class="small muted" style="margin:0">Nothing answered yet.</p>';
+    </div>`).join('') : `<p class="small muted" style="margin:0">${escT('progress.nothingAnswered')}</p>`;
 
     const mistakeRows = mistakes.length ? mistakes.map((q) => `<div class="topic-row">
       <div><span class="small">${App.inline(q.prompt.slice(0, 110))}${q.prompt.length > 110 ? '…' : ''}</span><div class="tiny muted">${App.esc(q.topic)} · ${q.marks} marks</div></div>
-      <a class="btn sm" href="#/drill/${q.module}/5">Practise</a>
+      <a class="btn sm" href="#/drill/${q.module}/5">${escT('progress.practise')}</a>
     </div>`).join('') : '<p class="small muted" style="margin:0">No mistakes saved. Keep it that way.</p>';
 
     const attemptRows = attempts.length ? attempts.slice(0, 10).map((a) => `<div class="attempt">
       <span class="badge-lg ${a.percent >= 70 ? 'ok' : a.percent >= 50 ? 'mid' : 'bad'}">${a.percent}%</span>
       <div class="grow"><strong>${App.esc(a.examTitle || a.examId)}</strong><div class="tiny muted">${App.clock(a.ts)} · ${a.score}/${a.total} marks · ${App.duration(a.durationSec || 0)}</div></div>
-    </div>`).join('') : '<p class="small muted" style="margin:0">No mock exams yet. <a href="#/exam">Take one →</a></p>';
+    </div>`).join('') : `<p class="small muted" style="margin:0">${escT('progress.noMocks')} <a href="#/exam">${escT('progress.takeOne')}</a></p>`;
 
     mount(`
       ${header(T('progress.title'), T('progress.subtitle'))}
       <div class="stat-grid" style="margin-bottom:16px">
-        <div class="stat"><div class="l">Questions</div><div class="k">${stats.answered}<span class="muted" style="font-size:1rem">/${stats.total}</span></div><div class="sub">${App.pct(stats.answered, stats.total)}% coverage</div></div>
-        <div class="stat"><div class="l">Accuracy</div><div class="k">${stats.accuracy}%</div><div class="sub">over ${stats.answered} attempts</div></div>
-        <div class="stat"><div class="l">Mocks taken</div><div class="k">${stats.attempts}</div><div class="sub">best ${stats.best}%</div></div>
-        <div class="stat"><div class="l">Checklist</div><div class="k">${stats.checklist}</div><div class="sub">of ${stats.checklistTotal} self-checks</div></div>
+        <div class="stat"><div class="l">Questions</div><div class="k">${stats.answered}<span class="muted" style="font-size:1rem">/${stats.total}</span></div><div class="sub">${escT('progress.coverage', { n: App.pct(stats.answered, stats.total) })}</div></div>
+        <div class="stat"><div class="l">Accuracy</div><div class="k">${stats.accuracy}%</div><div class="sub">${escT('progress.overAttempts', { n: stats.answered })}</div></div>
+        <div class="stat"><div class="l">Mocks taken</div><div class="k">${stats.attempts}</div><div class="sub">${escT('progress.best', { n: stats.best })}</div></div>
+        <div class="stat"><div class="l">Checklist</div><div class="k">${stats.checklist}</div><div class="sub">${escT('progress.selfChecks', { n: stats.checklistTotal })}</div></div>
       </div>
 
-      <div class="section-title"><h2>Mastery by module</h2></div>
+      <div class="section-title"><h2>${escT('progress.mastery')}</h2></div>
       <div class="card pad">${moduleRows}</div>
 
-      <div class="section-title"><h2>Replay these mistakes</h2><a class="btn sm" href="#/drill/mistakes/20">Drill mistakes</a></div>
+      <div class="section-title"><h2>${escT('progress.mistakesTitle')}</h2><a class="btn sm" href="#/drill/mistakes/20">${escT('progress.drillMistakes')}</a></div>
       <div class="card pad">${mistakeRows}</div>
 
-      <div class="section-title"><h2>Recent activity</h2></div>
+      <div class="section-title"><h2>${escT('progress.recent')}</h2></div>
       <div class="card pad">${recentRows}</div>
 
-      <div class="section-title"><h2>Mock exam attempts</h2></div>
+      <div class="section-title"><h2>${escT('progress.attemptsTitle')}</h2></div>
       <div class="card pad">${attemptRows}</div>
 
-      <div class="section-title"><h2>Reset</h2></div>
-      <div class="card pad row between wrap"><p class="small muted" style="margin:0">Delete all answers, attempts and checklist ticks on this device.</p><button class="btn sm" id="reset-progress">Reset progress</button></div>
+      <div class="section-title"><h2>${escT('progress.reset')}</h2></div>
+      <div class="card pad row between wrap"><p class="small muted" style="margin:0">${escT('progress.resetBody')}</p><button class="btn sm" id="reset-progress">${escT('progress.reset')}</button></div>
     `);
 
     $('#reset-progress').addEventListener('click', async () => {
-      const ok = await App.confirm('Reset all progress?', 'This deletes your answers, mock exam attempts and checklist ticks on this device. It cannot be undone.', { ok: 'Reset everything', danger: true, cancel: 'Keep my progress' });
+      const ok = await App.confirm(T('progress.resetTitle'), T('progress.resetBody'), { ok: T('progress.resetOk'), danger: true, cancel: T('progress.resetCancel') });
       if (!ok) return;
       App.store.answers = {};
       App.store.attempts = [];
       App.store.checklist = {};
       App.store.bookmarks = {};
       App.save();
-      App.toast('Progress reset');
+      App.toast(T('progress.resetToast'));
       renderRoute();
     });
   }
@@ -1090,11 +1070,11 @@
   function showLoadError(err) {
     console.error(err);
     mount(`<div class="card pad stack">
-      <h2 style="margin:0">Study data could not load</h2>
+      <h2 style="margin:0">${escT('error.loadFailed')}</h2>
       <p class="muted" style="margin:0">The page needs to be served over HTTP (for example GitHub Pages, or a local server). Opening <code>index.html</code> directly from disk blocks the data files.</p>
       <p class="small muted" style="margin:0">Local preview: run <code>python -m http.server 8000</code> in the repo folder, then open <code>http://localhost:8000</code>.</p>
       <p class="tiny muted" style="margin:0">${App.esc(err.message || String(err))}</p>
-      <button class="btn primary" onclick="location.reload()">Try again</button>
+      <button class="btn primary" onclick="location.reload()">${escT('error.tryAgain')}</button>
     </div>`);
   }
 

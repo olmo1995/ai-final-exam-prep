@@ -213,18 +213,18 @@
     }
 
     if (q.type === 'code-output') {
-      body += `<p class="small muted" style="margin:0 0 8px">Type each printed line, in order.</p>
+      body += `<p class="small muted" style="margin:0 0 8px">${T('quiz.codeOutputHint')}</p>
         <div class="code-input">${(q.expected || []).map((_, i) => {
         const ok = result && result.elements[i];
         const cls = result ? (ok ? 'ok' : 'bad') : '';
-        return `<input inputmode="text" autocomplete="off" data-line="${i}" placeholder="output line ${i + 1}" value="${App.esc(given.lines ? given.lines[i] : '')}" class="${cls}" ${locked ? 'disabled' : ''} style="border-color:${cls === 'ok' ? 'var(--success)' : cls === 'bad' ? 'var(--danger)' : 'var(--border-strong)'}">`;
+        return `<input inputmode="text" autocomplete="off" data-line="${i}" placeholder="${T('quiz.outputLine', { n: i + 1 })}" value="${App.esc(given.lines ? given.lines[i] : '')}" class="${cls}" ${locked ? 'disabled' : ''} style="border-color:${cls === 'ok' ? 'var(--success)' : cls === 'bad' ? 'var(--danger)' : 'var(--border-strong)'}">`;
       }).join('')}</div>`;
     }
 
     if (q.type === 'order') {
       if (!given.order) given.order = [];
       const display = opts.orderDisplay || (q.items || []).map((_, i) => i);
-      body += `<p class="small muted" style="margin:0 0 8px">Tap the items in the correct order. Tap a placed item to remove it.</p>
+      body += `<p class="small muted" style="margin:0 0 8px">${T('quiz.orderHint')}</p>
         <div class="order-list">${display.map((orig) => {
         const pos = given.order.indexOf(orig);
         const placed = pos >= 0;
@@ -240,7 +240,7 @@
     if (q.type === 'short') {
       const rub = q.rubric || [];
       body += `<div class="short-answer">
-        <textarea id="short-text" placeholder="Write your answer here…" ${checked || opts.locked ? 'disabled' : ''}>${App.esc(given.text || '')}</textarea>
+        <textarea id="short-text" placeholder="${T('quiz.shortPlaceholder')}" ${checked || opts.locked ? 'disabled' : ''}>${App.esc(given.text || '')}</textarea>
       </div>`;
       if (checked || given.revealed) {
         body += `<div class="feedback" style="background:var(--card);border-color:var(--border)">
@@ -276,7 +276,7 @@
   /* ---------------------------------------------------------- practice mode */
   Quiz.startPractice = function ({ questions, title, backHash, mode, sessionLabel }) {
     if (!questions || !questions.length) {
-      App.toast('No questions in this drill');
+      App.toast(T('practice.noQuestions'));
       return;
     }
     Quiz.cleanup();
@@ -310,9 +310,9 @@
 
     view().innerHTML = `
       <div class="quiz-top">
-        <span class="qcount">Question ${rt.index + 1} of ${rt.questions.length}</span>
+        <span class="qcount">${T('common.question')} ${rt.index + 1} ${T('common.of')} ${rt.questions.length}</span>
         <span class="chip">${App.typeLabel(q.type)}</span>
-        <span class="chip">${q.marks} mark${q.marks === 1 ? '' : 's'}</span>
+        <span class="chip">${q.marks} ${q.marks === 1 ? T('common.marksOne') : T('common.marks')}</span>
         ${q.source ? `<span class="chip">${App.esc(q.source)}</span>` : ''}
         <span class="grow"></span>
         <a class="btn ghost sm" href="${App.esc(rt.backHash)}">${T('common.exit')}</a>
@@ -329,7 +329,7 @@
         : q.type === 'short' && given.revealed
           ? `<button class="btn primary" id="save-self">${T('quiz.saveSelf')}</button>`
           : `<button class="btn primary" id="check-q">${T('quiz.check')}</button><button class="btn ghost" id="skip-q">${T('quiz.skip')}</button>`}
-        ${!checked && q.hints && q.hints.length ? '<button class="btn ghost" id="hint-q">Hint</button>' : ''}
+        ${!checked && q.hints && q.hints.length ? '<button class="btn ghost" id="hint-q">' + T('quiz.hint') + '</button>' : ''}
       </div>
       <div id="hint-box"></div>
     `;
@@ -342,9 +342,10 @@
     if (skip) skip.addEventListener('click', () => { rt.index += 1; renderPractice(); window.scrollTo({ top: 0 }); });
     const hint = $('#hint-q');
     if (hint) hint.addEventListener('click', () => {
-      $('#hint-box').innerHTML = `<div class="callout tip"><div class="ct">HINT</div><p>${(q.hints || []).map(App.inline).join(' · ')}</p></div>`;
+      $('#hint-box').innerHTML = `<div class="callout tip"><div class="ct">${T('quiz.hintLabel')}</div><p>${(q.hints || []).map(App.inline).join(' · ')}</p></div>`;
       hint.remove();
     });
+    if (window.L10N) window.L10N.localizePhrases(view());
   }
 
   function checkPractice(q, given) {
@@ -383,31 +384,31 @@
     const pct = marksTotal ? Math.round((marksEarned / marksTotal) * 100) : 0;
 
     view().innerHTML = `
-      <div class="crumbs"><a href="${App.esc(rt.backHash)}">Back</a> ${App.icon('arrow', 'ic')} <span>${App.esc(rt.title)}</span></div>
+      <div class="crumbs"><a href="${App.esc(rt.backHash)}">${T('common.back')}</a> ${App.icon('arrow', 'ic')} <span>${App.esc(rt.title)}</span></div>
       <div class="card result-hero">
-        <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:800">${App.esc(rt.sessionLabel)} complete</div>
+        <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:800">${App.esc(rt.sessionLabel)} ${T('quiz.complete')}</div>
         <div class="big">${pct}%</div>
-        <p class="muted" style="margin:6px 0 0">${full.length} of ${rt.questions.length} questions fully correct · ${App.fmtNum(marksEarned)}/${marksTotal} marks</p>
+        <p class="muted" style="margin:6px 0 0">${T('quiz.summaryLine', { c: full.length, t: rt.questions.length, e: App.fmtNum(marksEarned), m: marksTotal })}</p>
         <div class="row center" style="justify-content:center;margin-top:12px;flex-wrap:wrap">
-          ${attempted.length ? `<span class="chip success">${full.length} correct</span>` : ''}
-          ${missed.length ? `<span class="chip danger">${missed.length} to review</span>` : ''}
-          <span class="chip">${App.duration((Date.now() - rt.startedAt) / 1000)} spent</span>
+          ${attempted.length ? `<span class="chip success">${T('quiz.correctCount', { n: full.length })}</span>` : ''}
+          ${missed.length ? `<span class="chip danger">${T('quiz.toReview', { n: missed.length })}</span>` : ''}
+          <span class="chip">${T('quiz.timeSpent', { t: App.duration((Date.now() - rt.startedAt) / 1000) })}</span>
         </div>
       </div>
-      <div class="section-title"><h2>Question breakdown</h2></div>
+      <div class="section-title"><h2>${T('quiz.questionBreakdown')}</h2></div>
       <div class="card pad">
         ${results.map((r, i) => `<div class="topic-row">
           <div class="row" style="gap:8px">
-            ${r.result ? (r.result.correctAll ? '<span class="chip success">Correct</span>' : r.result.correct > 0 || r.result.score > 0 ? '<span class="chip warn">Partial</span>' : '<span class="chip danger">Wrong</span>') : '<span class="chip">Skipped</span>'}
+            ${r.result ? (r.result.correctAll ? '<span class="chip success">Correct</span>' : r.result.correct > 0 || r.result.score > 0 ? '<span class="chip warn">' + T('quiz.partialChip') + '</span>' : '<span class="chip danger">' + T('quiz.wrongChip') + '</span>') : '<span class="chip">' + T('common.skip') + '</span>'}
             <span class="small">${App.esc(String(i + 1))}. ${App.inline(r.q.prompt.slice(0, 100))}${r.q.prompt.length > 100 ? '…' : ''}</span>
           </div>
-          <span class="tiny muted">${r.q.marks} marks</span>
+          <span class="tiny muted">${r.q.marks} ${T('common.marks')}</span>
         </div>`).join('')}
       </div>
       <div class="quiz-actions" style="margin-top:16px">
-        ${missed.length ? `<button class="btn primary" id="retry-missed">Retry ${missed.length} missed</button>` : ''}
-        <button class="btn" id="retry-all">Retry all ${rt.questions.length}</button>
-        <a class="btn" href="${App.esc(rt.backHash)}">Done</a>
+        ${missed.length ? `<button class="btn primary" id="retry-missed">${T('quiz.retryMissed', { n: missed.length })}</button>` : ''}
+        <button class="btn" id="retry-all">${T('quiz.retryAll', { n: rt.questions.length })}</button>
+        <a class="btn" href="${App.esc(rt.backHash)}">${T('common.done')}</a>
       </div>
     `;
     const retryMissed = $('#retry-missed');
@@ -417,6 +418,7 @@
     $('#retry-all').addEventListener('click', () => {
       Quiz.startPractice({ questions: rt.questions, title: rt.title, backHash: rt.backHash, sessionLabel: rt.sessionLabel });
     });
+    if (window.L10N) window.L10N.localizePhrases(view());
   }
 
   /* ---------------------------------------------------------- exam mode */
@@ -510,9 +512,9 @@
 
     view().innerHTML = `
       <div class="quiz-top">
-        <span class="qcount">Question ${rt.index + 1} of ${rt.items.length}</span>
+        <span class="qcount">${T('common.question')} ${rt.index + 1} ${T('common.of')} ${rt.items.length}</span>
         <span class="chip accent">${App.esc(item.section.title)}</span>
-        <span class="chip">${q.marks} mark${q.marks === 1 ? '' : 's'}</span>
+        <span class="chip">${q.marks} ${q.marks === 1 ? T('common.marksOne') : T('common.marks')}</span>
         <span class="grow"></span>
         <div class="exam-timer ${left <= 300 ? 'low' : ''}" id="exam-timer">${App.icon('clock')} ${examClock(left)}</div>
         <button class="btn ghost sm" id="exit-exam">${T('common.exit')}</button>
@@ -536,7 +538,7 @@
           <div class="qnav" id="qnav">${rt.items.map((it, i) => {
         const cls = i === rt.index ? 'current' : hasAnswer(it.q, rt.given[it.q.id]) ? 'done' : '';
         const flag = rt.flags[i] ? 'flagged' : '';
-        return `<button class="${cls} ${flag}" data-jump="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+        return `<button class="${cls} ${flag}" data-jump="${i}" aria-label="${T('common.question')} ${i + 1}">${i + 1}</button>`;
       }).join('')}</div>
           <button class="btn primary block" id="submit-q2">${T('quiz.submit')}</button>
           <p class="tiny muted" style="margin:0">${T('quiz.unansweredNote')}</p>
@@ -560,6 +562,7 @@
     if (submit) submit.addEventListener('click', requestSubmit);
     const submit2 = $('#submit-q2');
     if (submit2) submit2.addEventListener('click', requestSubmit);
+    if (window.L10N) window.L10N.localizePhrases(view());
   }
 
   async function requestSubmit() {
@@ -635,10 +638,10 @@
   }
 
   function gradeBand(percent) {
-    if (percent >= 85) return { label: 'Excellent', cls: 'success' };
-    if (percent >= 70) return { label: 'Strong pass', cls: 'success' };
-    if (percent >= 50) return { label: 'Pass', cls: 'warn' };
-    return { label: 'Needs work', cls: 'danger' };
+    if (percent >= 85) return { label: T('quiz.bandExcellent'), cls: 'success' };
+    if (percent >= 70) return { label: T('quiz.bandStrongPass'), cls: 'success' };
+    if (percent >= 50) return { label: T('quiz.bandPass'), cls: 'warn' };
+    return { label: T('quiz.bandNeedsWork'), cls: 'danger' };
   }
 
   function renderExamResults(auto) {
@@ -660,7 +663,7 @@
     const weakEntry = weakMod ? App.data.modulesById.get(weakMod) : null;
 
     view().innerHTML = `
-      <div class="crumbs"><a href="#/exam">Mock exams</a> ${App.icon('arrow', 'ic')} <span>${App.esc(rt.exam.def.title)}</span></div>
+      <div class="crumbs"><a href="#/exam">${T('exam.title')}</a> ${App.icon('arrow', 'ic')} <span>${App.esc(rt.exam.def.title)}</span></div>
       ${auto ? '<div class="callout exam"><div class="ct">' + T('quiz.timeUp') + '</div><p>' + T('quiz.timeUpBody') + '</p></div>' : ''}
       <div class="card result-hero">
         <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:800">${App.esc(rt.exam.def.title)} · result</div>
@@ -682,12 +685,13 @@
       <div class="quiz-actions" style="margin-top:18px">
         <button class="btn primary" id="retake">${T('quiz.retakePaper')}</button>
         <a class="btn" href="#/exam">${T('exam.backToExams')}</a>
-        ${weakEntry ? `<a class="btn" href="#/learn/${weakEntry.meta.id}">Revise ${App.esc(weakEntry.data.shortTitle || weakEntry.meta.title)}</a>` : ''}
+        ${weakEntry ? `<a class="btn" href="#/learn/${weakEntry.meta.id}">Revise ${App.esc(App.moduleText ? App.moduleText(weakEntry).shortTitle : (weakEntry.data.shortTitle || weakEntry.meta.title))}</a>` : ''}
       </div>
     `;
     wireReview(rt);
     const retake = $('#retake');
     if (retake) retake.addEventListener('click', () => Quiz.startExam(rt.exam));
+    if (window.L10N) window.L10N.localizePhrases(view());
   }
 
   function reviewItemHtml(r, i) {
@@ -702,7 +706,7 @@
     const cls = !answered ? 'skip' : res.auto ? (res.correctAll ? 'ok' : 'bad') : (res.score >= 0.6 ? 'ok' : 'bad');
     return `<div class="review-item ${cls}" id="rev-${i}">
       <div class="row between wrap" style="gap:8px;margin-bottom:6px">
-        <div class="row wrap" style="gap:6px"><b>Q${i + 1}</b><span class="chip">${App.typeLabel(q.type)}</span><span class="chip">${q.marks} marks</span>${status}</div>
+        <div class="row wrap" style="gap:6px"><b>Q${i + 1}</b><span class="chip">${App.typeLabel(q.type)}</span><span class="chip">${q.marks} ${T('common.marks')}</span>${status}</div>
         <span class="tiny muted">${App.esc(q.topic)}</span>
       </div>
       <div class="rq">${App.inline(q.prompt)}</div>

@@ -82,8 +82,8 @@
     "m03": {
       "title": "Búsqueda de coste uniforme (UCS)",
       "shortTitle": "Coste uniforme (UCS)",
-      "blurb": "Expansión ordenada por coste con el coste acumulado g(n) (g); comparar rutas completas y elegir la más barata.",
-      "summary": "UCS expande el nodo de la frontera con el menor coste acumulado g(n) (g), lo que la hace óptima en coste para aristas no negativas; el examen la usa para sumar rutas completas y elegir la más barata.",
+      "blurb": "Expansión ordenada por coste con el coste acumulado g(n); comparar rutas completas y elegir la más barata.",
+      "summary": "UCS expande el nodo de la frontera con el menor coste acumulado g(n), lo que la hace óptima en coste para aristas no negativas; el examen la usa para sumar rutas completas y elegir la más barata.",
       "sectionHeadings": [
         "Por qué existe UCS",
         "El mecanismo de UCS",
@@ -355,7 +355,7 @@
       "title": "Regresión logística y descenso de gradiente (gradient descent)",
       "shortTitle": "Regresión logística",
       "blurb": "sigmoid, entropía cruzada binaria (binary cross-entropy), dz = p − y y una actualización de parámetros al estilo del examen.",
-      "summary": "Convertir una suma ponderada en una probabilidad de clase 1 con la sigmoid y después dar un paso de descenso de gradiente (gradient descent): dz = p − y, dw = dz·x, db = dz, actualizar w y b, y decir si p sube o baja.",
+      "summary": "Convertir una suma ponderada en una probabilidad de clase 1 con la sigmoide y después dar un paso de descenso de gradiente (gradient descent): dz = p − y, dw = dz·x, db = dz, actualizar w y b, y decir si p sube o baja.",
       "sectionHeadings": [
         "De la suma ponderada a la probabilidad",
         "Pérdida: entropía cruzada binaria",
@@ -367,7 +367,7 @@
       "learningGoals": [
         "Calcular el logit z = w·x + b y la probabilidad p = sigmoid(z).",
         "Explicar cómo la pérdida de entropía cruzada binaria recompensa las predicciones correctas y con confianza.",
-        "Deducir dz = p − y con la regla de la cadena para la sigmoid más la entropía cruzada.",
+        "Deducir dz = p − y con la regla de la cadena para la sigmoide más la entropía cruzada.",
         "Realizar un paso de descenso de gradiente e indicar si p para la misma x aumenta o disminuye.",
         "Evitar los errores de signo, de factor x y de orden que cuestan puntos de método."
       ],
@@ -417,7 +417,7 @@
         "Escribe primero la línea del objetivo: r + γ × next_best. Ahí están la mayoría de los puntos.",
         "Calcula el error TD de forma explícita y multiplícalo después por α; no te saltes la aritmética.",
         "Indica si Q sube o baja y por qué: un error TD positivo significa que el valor era demasiado bajo.",
-        "Para las preguntas de salida, mantén un decimal en el objetivo y decimales exactos en Q: 6.0 2.625 y 4.0 3.5."
+        "Para las preguntas de salida, mantén un decimal en el target y decimales exactos en Q: 6.0 2.625 y 4.0 3.5."
       ],
       "commonTraps": [
         "Usar la Q actual en lugar de la mejor Q del siguiente estado en el objetivo.",

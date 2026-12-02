@@ -702,7 +702,8 @@
         "Paper C §I.5",
         "Paper C §II.3",
         "Paper C §III.3"
-      ]
+      ],
+      "formulaEs": "MAX: α = max(α, valor de hijo); MIN: β = min(β, valor de hijo); podar cuando α ≥ β"
     },
     {
       "id": "alphabeta-same-answer",
@@ -849,7 +850,8 @@
         "Paper C §I.8",
         "Paper B §V.1",
         "Paper C §V.1"
-      ]
+      ],
+      "formulaEs": "Salida de Bayes: P(H | E); la ruta todavía necesita búsqueda (UCS/A*) y planificación"
     },
     {
       "id": "prediction-not-plan",
@@ -1006,7 +1008,8 @@
         "Paper C §I.6",
         "Paper C §I.7",
         "Paper C §IV.1"
-      ]
+      ],
+      "formulaEs": "regla: SI condiciones ENTONCES acción/conclusión; planificación: precondiciones + efectos"
     },
     {
       "id": "supervised-vs-rl",

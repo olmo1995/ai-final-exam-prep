@@ -85,7 +85,7 @@
       <div class="concept-head">${methodChip((card.methods || [])[0] || 'ucs')}<span class="small muted">${esc((card.papers || []).join(' · '))}</span></div>
       <h3>${esc(P(card.title))}</h3>
       <p class="small">${inline(P(card.summary))}</p>
-      ${card.formula ? `<div class="formula small">${inline(card.formula)}</div>` : ''}
+      ${(L10N.lang === 'es' && card.formulaEs) || card.formula ? `<div class="formula small">${inline(L10N.lang === 'es' && card.formulaEs ? card.formulaEs : card.formula)}</div>` : ''}
       <ul class="small">${bullets.map((b) => `<li>${inline(b)}</li>`).join('')}</ul>
       ${card.compare ? `<p class="tiny compare">${inline(P(card.compare))}</p>` : ''}
       ${traces.length ? `<div class="row wrap tiny">${traces.map((tr) => `<a class="chip accent" href="#/visual/${esc(tr.id)}">${esc(P(tr.title))}</a>`).join('')}</div>` : ''}

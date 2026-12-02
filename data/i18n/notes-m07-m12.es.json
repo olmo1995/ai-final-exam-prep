@@ -5,637 +5,1892 @@
       "sections": [
         {
           "blocks": [
-            {"type": "p", "text": "El robot nunca ve el mundo directamente; ve lecturas de sensores. Un sensor de calzada mojada o una alarma de obstáculo es evidencia con error, no una prueba. La inferencia bayesiana convierte una observación en una probabilidad actualizada del estado oculto."},
-            {"type": "list", "items": [
-              "Estado oculto (hipótesis): lluvia o sin lluvia; obstáculo o sin obstáculo; calzada bloqueada o despejada.",
-              "Evidencia (observación): calzada mojada o seca; alarma o sin alarma.",
-              "El examen da la probabilidad a priori (prior) P(state) y el modelo del sensor P(evidence | state).",
-              "El examen pide P(state | evidence): la probabilidad a posteriori (posterior) que el robot debe creer tras la lectura."
-            ]},
-            {"type": "keyval", "title": "Las cuatro probabilidades", "items": [
-              {"k": "probabilidad a priori P(H)", "v": "creencia en la hipótesis antes de ver la evidencia"},
-              {"k": "verosimilitud (likelihood) P(E | H)", "v": "probabilidad de que el sensor informe E cuando H es cierto; se da en el enunciado"},
-              {"k": "evidencia P(E)", "v": "probabilidad total de la observación sobre todos los estados; es el normalizador"},
-              {"k": "probabilidad a posteriori P(H | E)", "v": "creencia actualizada tras E; es la respuesta que quiere el examen"}
-            ]},
-            {"type": "p", "text": "La probabilidad condicional restringe el espacio muestral: P(A | B) = P(A and B) / P(B) cuando P(B) > 0. La regla de Bayes es esta misma definición escrita en dos órdenes y reordenada para despejar la condicional invertida."},
-            {"type": "callout", "title": "Dato de examen", "text": "En Paper B, la alarma de obstáculo que «indica que puede haber un obstáculo delante» es evidencia; la inferencia bayesiana actualiza directamente P(obstacle). No entrena los pesos de una red, no planifica la ruta más corta ni calcula la velocidad."}
+            {
+              "type": "p",
+              "text": "El robot nunca ve el mundo directamente; ve lecturas de sensores. Un sensor de calzada mojada o una alarma de obstáculo es evidencia con error, no una prueba. La inferencia bayesiana convierte una observación en una probabilidad actualizada del estado oculto."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Estado oculto (hipótesis): lluvia o sin lluvia; obstáculo o sin obstáculo; calzada bloqueada o despejada.",
+                "Evidencia (observación): calzada mojada o seca; alarma o sin alarma.",
+                "El examen da la probabilidad a priori (prior) P(state) y el modelo del sensor P(evidence | state).",
+                "El examen pide P(state | evidence): la probabilidad a posteriori (posterior) que el robot debe creer tras la lectura."
+              ]
+            },
+            {
+              "type": "keyval",
+              "title": "Las cuatro probabilidades",
+              "items": [
+                {
+                  "k": "probabilidad a priori P(H)",
+                  "v": "creencia en la hipótesis antes de ver la evidencia"
+                },
+                {
+                  "k": "verosimilitud (likelihood) P(E | H)",
+                  "v": "probabilidad de que el sensor informe E cuando H es cierto; se da en el enunciado"
+                },
+                {
+                  "k": "evidencia P(E)",
+                  "v": "probabilidad total de la observación sobre todos los estados; es el normalizador"
+                },
+                {
+                  "k": "probabilidad a posteriori P(H | E)",
+                  "v": "creencia actualizada tras E; es la respuesta que quiere el examen"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "La probabilidad condicional restringe el espacio muestral: P(A | B) = P(A and B) / P(B) cuando P(B) > 0. La regla de Bayes es esta misma definición escrita en dos órdenes y reordenada para despejar la condicional invertida."
+            },
+            {
+              "type": "callout",
+              "title": "Dato de examen",
+              "text": "En Paper B, la alarma de obstáculo que «indica que puede haber un obstáculo delante» es evidencia; la inferencia bayesiana actualiza directamente P(obstacle). No entrena los pesos de una red, no planifica la ruta más corta ni calcula la velocidad."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "El enunciado nunca da P(E) directamente. Da la verosimilitud (likelihood) de cada estado posible, así que hay que ponderar cada verosimilitud por su probabilidad a priori y sumar: esa es la ley de la probabilidad total."},
-            {"type": "formula", "text": "P(E) = P(E | H)·P(H) + P(E | not H)·P(not H)", "note": "La probabilidad a priori del complemento es P(not H) = 1 − P(H); úsala en el segundo término."},
-            {"type": "steps", "title": "Calcular P(evidence) en cuatro pasos", "items": [
-              "Enumera las hipótesis (lluvia / sin lluvia).",
-              "Copia las dos verosimilitudes del enunciado.",
-              "Multiplica cada verosimilitud por su propia probabilidad a priori.",
-              "Suma los dos productos: la suma es P(E), el denominador de la regla de Bayes."
-            ]},
-            {"type": "example", "title": "Ejemplo resuelto: la evidencia", "body": "Paper B §III.4: P(rain) = 0.30, P(wet | rain) = 0.70, P(wet | no rain) = 0.20. P(wet) = 0.70 × 0.30 + 0.20 × 0.70 = 0.21 + 0.14 = 0.35. El 0.70 del segundo término es P(no rain) = 1 − 0.30; olvidarlo es el fallo que más puntos cuesta."},
-            {"type": "callout", "title": "Trampa: solo la rama de la lluvia", "text": "Responder P(wet) = 0.21 usa un solo mundo. La evidencia debe sumarse sobre los dos mundos, así que la rama sin lluvia siempre contribuye también. Comprueba que los dos productos de las ramas suman el valor que pones en el denominador."},
-            {"type": "callout", "title": "Presentación que da puntos", "text": "Escribe P(wet) = 0.70 × 0.30 + 0.20 × 0.70 y luego = 0.21 + 0.14 = 0.35 en líneas separadas. El 0.21 queda visible como numerador de Bayes y el examinador puede seguir el método aunque falle la suma final."}
+            {
+              "type": "p",
+              "text": "El enunciado nunca da P(E) directamente. Da la verosimilitud (likelihood) de cada estado posible, así que hay que ponderar cada verosimilitud por su probabilidad a priori y sumar: esa es la ley de la probabilidad total."
+            },
+            {
+              "type": "formula",
+              "text": "P(E) = P(E | H)·P(H) + P(E | not H)·P(not H)",
+              "note": "La probabilidad a priori del complemento es P(not H) = 1 − P(H); úsala en el segundo término."
+            },
+            {
+              "type": "steps",
+              "title": "Calcular P(evidence) en cuatro pasos",
+              "items": [
+                "Enumera las hipótesis (lluvia / sin lluvia).",
+                "Copia las dos verosimilitudes del enunciado.",
+                "Multiplica cada verosimilitud por su propia probabilidad a priori.",
+                "Suma los dos productos: la suma es P(E), el denominador de la regla de Bayes."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: la evidencia",
+              "body": "Paper B §III.4: P(rain) = 0.30, P(wet | rain) = 0.70, P(wet | no rain) = 0.20. P(wet) = 0.70 × 0.30 + 0.20 × 0.70 = 0.21 + 0.14 = 0.35. El 0.70 del segundo término es P(no rain) = 1 − 0.30; olvidarlo es el fallo que más puntos cuesta."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: solo la rama de la lluvia",
+              "text": "Responder P(wet) = 0.21 usa un solo mundo. La evidencia debe sumarse sobre los dos mundos, así que la rama sin lluvia siempre contribuye también. Comprueba que los dos productos de las ramas suman el valor que pones en el denominador."
+            },
+            {
+              "type": "callout",
+              "title": "Presentación que da puntos",
+              "text": "Escribe P(wet) = 0.70 × 0.30 + 0.20 × 0.70 y luego = 0.21 + 0.14 = 0.35 en líneas separadas. El 0.21 queda visible como numerador de Bayes y el examinador puede seguir el método aunque falle la suma final."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "formula", "text": "P(H | E) = P(E | H)·P(H) / P(E)", "note": "Numerador = verosimilitud × probabilidad a priori. Denominador = probabilidad total de la evidencia."},
-            {"type": "keyval", "items": [
-              {"k": "numerador", "v": "la parte de la tasa de evidencia que explica la hipótesis H"},
-              {"k": "denominador", "v": "P(E); hace que las probabilidades a posteriori de todos los estados sumen 1"},
-              {"k": "atajo", "v": "la probabilidad a posteriori es proporcional a verosimilitud × probabilidad a priori"},
-              {"k": "inversión", "v": "la regla de Bayes intercambia las dos condicionales: P(E | H) pasa a P(H | E)"}
-            ]},
-            {"type": "steps", "title": "Una pregunta de Bayes en cuatro líneas", "items": [
-              "Escribe P(H | E) = P(E | H)·P(H) / P(E).",
-              "Calcula P(E) con la regla de la probabilidad total.",
-              "Sustituye numerador y denominador, y luego simplifica o divide.",
-              "Comprueba con el complemento: P(not H | E) = 1 − P(H | E)."
-            ]},
-            {"type": "example", "title": "Ejemplo resuelto: probabilidad a posteriori de Paper B", "body": "P(rain | wet) = (0.70 × 0.30) / 0.35 = 0.21 / 0.35 = 0.60. Complemento: P(no rain | wet) = 1 − 0.60 = 0.40. Interpretación: la lectura de calzada mojada sube P(rain) de la probabilidad a priori 0.30 a la probabilidad a posteriori 0.60, así que ahora llover es más probable que no llover, pero queda un 40 % de probabilidad de que no llueva."},
-            {"type": "callout", "title": "Patrón de puntuación", "text": "Una parte de Bayes de 4 puntos pide la línea de probabilidad total, el cociente y el decimal. Escribe 0.21 / 0.35 antes de 0.60: los puntos de método sobreviven a un fallo aritmético, y Paper C acepta formas exactas como 2/3."}
+            {
+              "type": "formula",
+              "text": "P(H | E) = P(E | H)·P(H) / P(E)",
+              "note": "Numerador = verosimilitud × probabilidad a priori. Denominador = probabilidad total de la evidencia."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "numerador",
+                  "v": "la parte de la tasa de evidencia que explica la hipótesis H"
+                },
+                {
+                  "k": "denominador",
+                  "v": "P(E); hace que las probabilidades a posteriori de todos los estados sumen 1"
+                },
+                {
+                  "k": "atajo",
+                  "v": "la probabilidad a posteriori es proporcional a verosimilitud × probabilidad a priori"
+                },
+                {
+                  "k": "inversión",
+                  "v": "la regla de Bayes intercambia las dos condicionales: P(E | H) pasa a P(H | E)"
+                }
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Una pregunta de Bayes en cuatro líneas",
+              "items": [
+                "Escribe P(H | E) = P(E | H)·P(H) / P(E).",
+                "Calcula P(E) con la regla de la probabilidad total.",
+                "Sustituye numerador y denominador, y luego simplifica o divide.",
+                "Comprueba con el complemento: P(not H | E) = 1 − P(H | E)."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: probabilidad a posteriori de Paper B",
+              "body": "P(rain | wet) = (0.70 × 0.30) / 0.35 = 0.21 / 0.35 = 0.60. Complemento: P(no rain | wet) = 1 − 0.60 = 0.40. Interpretación: la lectura de calzada mojada sube P(rain) de la probabilidad a priori 0.30 a la probabilidad a posteriori 0.60, así que ahora llover es más probable que no llover, pero queda un 40 % de probabilidad de que no llueva."
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de puntuación",
+              "text": "Una parte de Bayes de 4 puntos pide la línea de probabilidad total, el cociente y el decimal. Escribe 0.21 / 0.35 antes de 0.60: los puntos de método sobreviven a un fallo aritmético, y Paper C acepta formas exactas como 2/3."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Ejemplo resuelto: probabilidad a posteriori de Paper C", "body": "Paper C §III.4: P(rain) = 0.40, P(wet | rain) = 0.75, P(wet | no rain) = 0.25. P(wet) = 0.75 × 0.40 + 0.25 × 0.60 = 0.30 + 0.15 = 0.45. P(rain | wet) = 0.30 / 0.45 = 2/3 ≈ 0.667. Comprobación: P(no rain | wet) = 0.15 / 0.45 = 1/3 ≈ 0.333, y 2/3 + 1/3 = 1."},
-            {"type": "table", "head": ["Paper", "P(calzada mojada)", "P(lluvia | calzada mojada)", "Se usa después para"], "rows": [
-              ["B", "0.35", "0.21 / 0.35 = 0.60", "EU con p = 0.60"],
-              ["C", "0.45", "0.30 / 0.45 = 2/3 ≈ 0.667", "EU con p = 2/3"]
-            ]},
-            {"type": "callout", "title": "Conserva la fracción exacta", "text": "Ambos exámenes combinan Bayes y la utilidad esperada (expected utility) en una sola pregunta de 8 puntos (4 + 4). Resuelve primero la probabilidad a posteriori de forma exacta, sustitúyela después en las líneas de la utilidad esperada y redondea solo al final."},
-            {"type": "p", "text": "Leer la respuesta hacia atrás vale un punto: di con palabras qué ha cambiado. «La lectura de mojado aumenta P(rain) de 0.40 a aproximadamente 0.67» es la interpretación que espera el solucionario."}
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: probabilidad a posteriori de Paper C",
+              "body": "Paper C §III.4: P(rain) = 0.40, P(wet | rain) = 0.75, P(wet | no rain) = 0.25. P(wet) = 0.75 × 0.40 + 0.25 × 0.60 = 0.30 + 0.15 = 0.45. P(rain | wet) = 0.30 / 0.45 = 2/3 ≈ 0.667. Comprobación: P(no rain | wet) = 0.15 / 0.45 = 1/3 ≈ 0.333, y 2/3 + 1/3 = 1."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Paper",
+                "P(calzada mojada)",
+                "P(lluvia | calzada mojada)",
+                "Se usa después para"
+              ],
+              "rows": [
+                [
+                  "B",
+                  "0.35",
+                  "0.21 / 0.35 = 0.60",
+                  "EU con p = 0.60"
+                ],
+                [
+                  "C",
+                  "0.45",
+                  "0.30 / 0.45 = 2/3 ≈ 0.667",
+                  "EU con p = 2/3"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Conserva la fracción exacta",
+              "text": "Ambos exámenes combinan Bayes y la utilidad esperada (expected utility) en una sola pregunta de 8 puntos (4 + 4). Resuelve primero la probabilidad a posteriori de forma exacta, sustitúyela después en las líneas de la utilidad esperada y redondea solo al final."
+            },
+            {
+              "type": "p",
+              "text": "Leer la respuesta hacia atrás vale un punto: di con palabras qué ha cambiado. «La lectura de mojado aumenta P(rain) de 0.40 a aproximadamente 0.67» es la interpretación que espera el solucionario."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "La inferencia bayesiana actualiza probabilidades. Esa es toda su salida, y conocer este límite vale puntos en la pregunta integrada (Paper C §V.1 pregunta exactamente por qué la inferencia bayesiana por sí sola no encuentra una ruta libre de colisiones)."},
-            {"type": "list", "items": [
-              "Sí puede: actualizar P(obstacle), P(rain) o P(road blocked) tras una lectura de sensor.",
-              "Sí puede: proporcionar la probabilidad a posteriori a una comparación de utilidad esperada (módulo m08).",
-              "No puede: encontrar la ruta más corta; eso es la búsqueda UCS o A* (módulos m03, m04).",
-              "No puede: garantizar una ruta sin colisiones; el planificador y las restricciones de seguridad deben ejecutarse igualmente."
-            ]},
-            {"type": "table", "head": ["La pregunta pide", "Bayes da", "Aún se necesita"], "rows": [
-              ["¿Cuál es P(state | evidence)?", "la probabilidad a posteriori", "nada más"],
-              ["¿Qué ruta se debe tomar?", "ninguna ruta", "UCS / A* más utilidad esperada"],
-              ["¿Es seguro ejecutar la ruta?", "una creencia sobre el estado", "reglas, planificador, comprobaciones de restricciones"]
-            ]},
-            {"type": "callout", "title": "Trampa: la verosimilitud no es la probabilidad a posteriori", "text": "Escribir P(wet | rain) = 0.70 como respuesta a P(rain | wet) es incorrecto. Las dos condicionales solo coinciden en casos simétricos especiales. La respuesta del examen debe ser la condicional invertida calculada con la regla de Bayes."},
-            {"type": "callout", "title": "Respuesta integrada de una frase", "text": "La inferencia bayesiana actualiza la probabilidad de un estado oculto a partir de la evidencia, pero no busca una ruta ni comprueba restricciones de colisión; para eso todavía se necesitan métodos de planificación y búsqueda."}
+            {
+              "type": "p",
+              "text": "La inferencia bayesiana actualiza probabilidades. Esa es toda su salida, y conocer este límite vale puntos en la pregunta integrada (Paper C §V.1 pregunta exactamente por qué la inferencia bayesiana por sí sola no encuentra una ruta libre de colisiones)."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Sí puede: actualizar P(obstacle), P(rain) o P(road blocked) tras una lectura de sensor.",
+                "Sí puede: proporcionar la probabilidad a posteriori a una comparación de utilidad esperada (módulo m08).",
+                "No puede: encontrar la ruta más corta; eso es la búsqueda UCS o A* (módulos m03, m04).",
+                "No puede: garantizar una ruta sin colisiones; el planificador y las restricciones de seguridad deben ejecutarse igualmente."
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "La pregunta pide",
+                "Bayes da",
+                "Aún se necesita"
+              ],
+              "rows": [
+                [
+                  "¿Cuál es P(state | evidence)?",
+                  "la probabilidad a posteriori",
+                  "nada más"
+                ],
+                [
+                  "¿Qué ruta se debe tomar?",
+                  "ninguna ruta",
+                  "UCS / A* más utilidad esperada"
+                ],
+                [
+                  "¿Es seguro ejecutar la ruta?",
+                  "una creencia sobre el estado",
+                  "reglas, planificador, comprobaciones de restricciones"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: la verosimilitud no es la probabilidad a posteriori",
+              "text": "Escribir P(wet | rain) = 0.70 como respuesta a P(rain | wet) es incorrecto. Las dos condicionales solo coinciden en casos simétricos especiales. La respuesta del examen debe ser la condicional invertida calculada con la regla de Bayes."
+            },
+            {
+              "type": "callout",
+              "title": "Respuesta integrada de una frase",
+              "text": "La inferencia bayesiana actualiza la probabilidad de un estado oculto a partir de la evidencia, pero no busca una ruta ni comprueba restricciones de colisión; para eso todavía se necesitan métodos de planificación y búsqueda."
+            }
           ]
         }
       ],
       "definitions": [
-        {"term": "conditional probability P(A | B) (probabilidad condicional)", "definition": "La probabilidad de A dado que se sabe que B es cierto; P(A | B) = P(A and B) / P(B) para P(B) > 0."},
-        {"term": "prior probability P(H) (probabilidad a priori)", "definition": "La probabilidad de una hipótesis antes de observar la nueva evidencia."},
-        {"term": "likelihood P(E | H) (verosimilitud)", "definition": "La probabilidad de observar la evidencia E cuando la hipótesis H es cierta, proporcionada por el modelo del sensor."},
-        {"term": "evidence P(E) (evidencia)", "definition": "La probabilidad total de la observación sobre todas las hipótesis, calculada con la regla de la probabilidad total; normaliza la probabilidad a posteriori."},
-        {"term": "posterior probability P(H | E) (probabilidad a posteriori)", "definition": "La probabilidad actualizada de la hipótesis H tras observar la evidencia E; es la salida de la inferencia bayesiana."},
-        {"term": "Bayesian inference (inferencia bayesiana)", "definition": "Actualizar una distribución de probabilidad sobre estados ocultos usando la regla de Bayes y una nueva observación."}
+        {
+          "term": "conditional probability P(A | B) (probabilidad condicional)",
+          "definition": "La probabilidad de A dado que se sabe que B es cierto; P(A | B) = P(A and B) / P(B) para P(B) > 0."
+        },
+        {
+          "term": "prior probability P(H) (probabilidad a priori)",
+          "definition": "La probabilidad de una hipótesis antes de observar la nueva evidencia."
+        },
+        {
+          "term": "likelihood P(E | H) (verosimilitud)",
+          "definition": "La probabilidad de observar la evidencia E cuando la hipótesis H es cierta, proporcionada por el modelo del sensor."
+        },
+        {
+          "term": "evidence P(E) (evidencia)",
+          "definition": "La probabilidad total de la observación sobre todas las hipótesis, calculada con la regla de la probabilidad total; normaliza la probabilidad a posteriori."
+        },
+        {
+          "term": "posterior probability P(H | E) (probabilidad a posteriori)",
+          "definition": "La probabilidad actualizada de la hipótesis H tras observar la evidencia E; es la salida de la inferencia bayesiana."
+        },
+        {
+          "term": "Bayesian inference (inferencia bayesiana)",
+          "definition": "Actualizar una distribución de probabilidad sobre estados ocultos usando la regla de Bayes y una nueva observación."
+        }
       ],
       "formulas": [
-        {"name": "Regla de Bayes", "when": "Úsala cuando el enunciado da probabilidades a priori y verosimilitudes y pide la condicional invertida."},
-        {"name": "Probabilidad total", "when": "Úsala primero, para construir el denominador de la regla de Bayes."},
-        {"name": "Complemento", "when": "Úsala para comprobar que las dos probabilidades a posteriori suman 1."},
-        {"name": "Regla del producto", "when": "El numerador de la regla de Bayes escrito como probabilidad conjunta."}
+        {
+          "name": "Regla de Bayes",
+          "when": "Úsala cuando el enunciado da probabilidades a priori y verosimilitudes y pide la condicional invertida."
+        },
+        {
+          "name": "Probabilidad total",
+          "when": "Úsala primero, para construir el denominador de la regla de Bayes."
+        },
+        {
+          "name": "Complemento",
+          "when": "Úsala para comprobar que las dos probabilidades a posteriori suman 1."
+        },
+        {
+          "name": "Regla del producto",
+          "when": "El numerador de la regla de Bayes escrito como probabilidad conjunta."
+        }
       ]
     },
     "m08": {
       "sections": [
         {
           "blocks": [
-            {"type": "p", "text": "Una ruta no es un único resultado. La ruta exterior puede ser soleada y agradable, o lluviosa y lenta. Para comparar acciones, el robot pondera la utilidad de cada resultado según su probabilidad: esa media es la utilidad esperada (EU)."},
-            {"type": "p", "text": "El caso de examen es siempre el mismo patrón: una tabla de probabilidades (lluvia / sol, o bloqueada / despejada) y una tabla de utilidades para dos o tres acciones. La EU reduce cada fila a un número y después el robot elige el mayor."},
-            {"type": "keyval", "items": [
-              {"k": "acción a", "v": "una elección que el robot puede hacer: ruta exterior, pasillo cubierto, detenerse, desvío"},
-              {"k": "resultado o", "v": "un estado del mundo que puede seguir a la acción: lluvia, sol, bloqueado, despejado"},
-              {"k": "U(o)", "v": "utilidad numérica del resultado: mayor es mejor para el robot"},
-              {"k": "EU(a)", "v": "utilidad media ponderada por probabilidad de la acción a"},
-              {"k": "regla de decisión", "v": "elegir la acción con la máxima utilidad esperada"}
-            ]},
-            {"type": "callout", "title": "Supuesto", "text": "El curso usa el criterio de EU neutral al riesgo: una probabilidad del 50 % de 10 vale lo mismo que un 5 seguro. No añadas varianza, márgenes de seguridad ni aversión a las pérdidas salvo que el enunciado lo pida."}
+            {
+              "type": "p",
+              "text": "Una ruta no es un único resultado. La ruta exterior puede ser soleada y agradable, o lluviosa y lenta. Para comparar acciones, el robot pondera la utilidad de cada resultado según su probabilidad: esa media es la utilidad esperada (EU)."
+            },
+            {
+              "type": "p",
+              "text": "El caso de examen es siempre el mismo patrón: una tabla de probabilidades (lluvia / sol, o bloqueada / despejada) y una tabla de utilidades para dos o tres acciones. La EU reduce cada fila a un número y después el robot elige el mayor."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "acción a",
+                  "v": "una elección que el robot puede hacer: ruta exterior, pasillo cubierto, detenerse, desvío"
+                },
+                {
+                  "k": "resultado o",
+                  "v": "un estado del mundo que puede seguir a la acción: lluvia, sol, bloqueado, despejado"
+                },
+                {
+                  "k": "U(o)",
+                  "v": "utilidad numérica del resultado: mayor es mejor para el robot"
+                },
+                {
+                  "k": "EU(a)",
+                  "v": "utilidad media ponderada por probabilidad de la acción a"
+                },
+                {
+                  "k": "regla de decisión",
+                  "v": "elegir la acción con la máxima utilidad esperada"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Supuesto",
+              "text": "El curso usa el criterio de EU neutral al riesgo: una probabilidad del 50 % de 10 vale lo mismo que un 5 seguro. No añadas varianza, márgenes de seguridad ni aversión a las pérdidas salvo que el enunciado lo pida."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "formula", "text": "EU(a) = Σ_o P(o | evidence, a)·U(o)", "note": "Suma sobre todos los resultados posibles de esa acción; las probabilidades deben sumar 1."},
-            {"type": "formula", "text": "EU(a) = p·U(o1) + (1 − p)·U(o2)", "note": "Forma de dos resultados usada en los dos exámenes: p es la probabilidad del primer resultado."},
-            {"type": "steps", "title": "Cómo responder una pregunta de EU", "items": [
-              "Enumera las acciones que se comparan.",
-              "Escribe la probabilidad de cada resultado; usa la probabilidad a posteriori de la regla de Bayes cuando el enunciado dé evidencia de sensores.",
-              "Lee las utilidades de la tabla dada; mantén las columnas de lluvia y sol emparejadas con las probabilidades correctas.",
-              "Multiplica cada utilidad por su probabilidad y suma, para cada acción.",
-              "Elige la acción con la EU más alta y escribe una frase que empiece por «Elegir ... porque ...»."
-            ]},
-            {"type": "p", "text": "Comprobaciones de sentido: la EU debe estar entre la utilidad menor y la mayor de esa fila. Las dos probabilidades deben sumar 1, así que p y 1 − p son los únicos pesos que necesitas."},
-            {"type": "callout", "title": "Trampa: probabilidades desactualizadas", "text": "Cuando el enunciado empieza con una lectura de sensor, los pesos son la probabilidad a posteriori de la regla de Bayes, no la probabilidad a priori sin actualizar. Usar aquí la probabilidad a priori responde en silencio a otra pregunta y pierde los puntos de método."}
+            {
+              "type": "formula",
+              "text": "EU(a) = Σ_o P(o | evidence, a)·U(o)",
+              "note": "Suma sobre todos los resultados posibles de esa acción; las probabilidades deben sumar 1."
+            },
+            {
+              "type": "formula",
+              "text": "EU(a) = p·U(o1) + (1 − p)·U(o2)",
+              "note": "Forma de dos resultados usada en los dos exámenes: p es la probabilidad del primer resultado."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo responder una pregunta de EU",
+              "items": [
+                "Enumera las acciones que se comparan.",
+                "Escribe la probabilidad de cada resultado; usa la probabilidad a posteriori de la regla de Bayes cuando el enunciado dé evidencia de sensores.",
+                "Lee las utilidades de la tabla dada; mantén las columnas de lluvia y sol emparejadas con las probabilidades correctas.",
+                "Multiplica cada utilidad por su probabilidad y suma, para cada acción.",
+                "Elige la acción con la EU más alta y escribe una frase que empiece por «Elegir ... porque ...»."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Comprobaciones de sentido: la EU debe estar entre la utilidad menor y la mayor de esa fila. Las dos probabilidades deben sumar 1, así que p y 1 − p son los únicos pesos que necesitas."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: probabilidades desactualizadas",
+              "text": "Cuando el enunciado empieza con una lectura de sensor, los pesos son la probabilidad a posteriori de la regla de Bayes, no la probabilidad a priori sin actualizar. Usar aquí la probabilidad a priori responde en silencio a otra pregunta y pierde los puntos de método."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Ejemplo resuelto: elección de ruta en Paper B", "body": "De §III.4, la lectura de calzada mojada da la probabilidad a posteriori P(rain) = 0.60, así que P(sunny) = 0.40. Utilidades de la ruta exterior: lluvia 3, sol 10. Utilidades del pasillo: lluvia 8, sol 6. EU(outdoor) = 0.60 × 3 + 0.40 × 10 = 1.8 + 4.0 = 5.8. EU(corridor) = 0.60 × 8 + 0.40 × 6 = 4.8 + 2.4 = 7.2. Elige el pasillo cubierto porque 7.2 > 5.8."},
-            {"type": "table", "head": ["Acción", "P(lluvia) × U(lluvia)", "P(sol) × U(sol)", "EU"], "rows": [
-              ["exterior", "0.60 × 3 = 1.8", "0.40 × 10 = 4.0", "5.8"],
-              ["pasillo", "0.60 × 8 = 4.8", "0.40 × 6 = 2.4", "7.2"]
-            ]},
-            {"type": "callout", "title": "Patrón de puntuación", "text": "La parte de EU de la pregunta de 8 puntos vale 4 puntos: 2 por los dos valores de EU con los productos visibles, 1 por la comparación y 1 por nombrar la ruta. Muestra siempre las dos líneas de multiplicación."},
-            {"type": "p", "text": "Fíjate en el compromiso que evalúa la pregunta: la ruta exterior tiene el mejor resultado individual (10 con sol), pero el pasillo es mejor en promedio porque ahora la lluvia es probable (0.60). La EU trata de medias, no de los mejores casos."}
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: elección de ruta en Paper B",
+              "body": "De §III.4, la lectura de calzada mojada da la probabilidad a posteriori P(rain) = 0.60, así que P(sunny) = 0.40. Utilidades de la ruta exterior: lluvia 3, sol 10. Utilidades del pasillo: lluvia 8, sol 6. EU(outdoor) = 0.60 × 3 + 0.40 × 10 = 1.8 + 4.0 = 5.8. EU(corridor) = 0.60 × 8 + 0.40 × 6 = 4.8 + 2.4 = 7.2. Elige el pasillo cubierto porque 7.2 > 5.8."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Acción",
+                "P(lluvia) × U(lluvia)",
+                "P(sol) × U(sol)",
+                "EU"
+              ],
+              "rows": [
+                [
+                  "exterior",
+                  "0.60 × 3 = 1.8",
+                  "0.40 × 10 = 4.0",
+                  "5.8"
+                ],
+                [
+                  "pasillo",
+                  "0.60 × 8 = 4.8",
+                  "0.40 × 6 = 2.4",
+                  "7.2"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de puntuación",
+              "text": "La parte de EU de la pregunta de 8 puntos vale 4 puntos: 2 por los dos valores de EU con los productos visibles, 1 por la comparación y 1 por nombrar la ruta. Muestra siempre las dos líneas de multiplicación."
+            },
+            {
+              "type": "p",
+              "text": "Fíjate en el compromiso que evalúa la pregunta: la ruta exterior tiene el mejor resultado individual (10 con sol), pero el pasillo es mejor en promedio porque ahora la lluvia es probable (0.60). La EU trata de medias, no de los mejores casos."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Ejemplo resuelto: elección de ruta en Paper C", "body": "De §III.4, P(rain | wet) = 2/3, así que P(sunny) = 1/3. Utilidades de la ruta exterior: lluvia 3, sol 9. Utilidades del pasillo: lluvia 7, sol 6. EU(outdoor) = (2/3) × 3 + (1/3) × 9 = 2 + 3 = 5. EU(corridor) = (2/3) × 7 + (1/3) × 6 = 14/3 + 2 = 20/3 ≈ 6.667. Elige el pasillo cubierto porque 20/3 ≈ 6.667 > 5."},
-            {"type": "table", "head": ["Paper", "P(rain) a posteriori", "EU(outdoor)", "EU(corridor)", "Elegir"], "rows": [
-              ["B", "0.60", "5.8", "7.2", "pasillo"],
-              ["C", "2/3 ≈ 0.667", "5", "20/3 ≈ 6.667", "pasillo"]
-            ]},
-            {"type": "callout", "title": "Las fracciones valen", "text": "Con p = 2/3, conservar las fracciones da EU exactas; la solución oficial también muestra 5 y 20/3 ≈ 6.667. Se acepta cualquiera de las dos formas, pero la comparación debe nombrar el pasillo."},
-            {"type": "p", "text": "Los dos exámenes llegan a la misma decisión cualitativa con números distintos. Aprende el patrón, no los dígitos: calcula la probabilidad a posteriori, sustitúyela en las dos filas, compara y nombra la ruta."}
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: elección de ruta en Paper C",
+              "body": "De §III.4, P(rain | wet) = 2/3, así que P(sunny) = 1/3. Utilidades de la ruta exterior: lluvia 3, sol 9. Utilidades del pasillo: lluvia 7, sol 6. EU(outdoor) = (2/3) × 3 + (1/3) × 9 = 2 + 3 = 5. EU(corridor) = (2/3) × 7 + (1/3) × 6 = 14/3 + 2 = 20/3 ≈ 6.667. Elige el pasillo cubierto porque 20/3 ≈ 6.667 > 5."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Paper",
+                "P(rain) a posteriori",
+                "EU(outdoor)",
+                "EU(corridor)",
+                "Elegir"
+              ],
+              "rows": [
+                [
+                  "B",
+                  "0.60",
+                  "5.8",
+                  "7.2",
+                  "pasillo"
+                ],
+                [
+                  "C",
+                  "2/3 ≈ 0.667",
+                  "5",
+                  "20/3 ≈ 6.667",
+                  "pasillo"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Las fracciones valen",
+              "text": "Con p = 2/3, conservar las fracciones da EU exactas; la solución oficial también muestra 5 y 20/3 ≈ 6.667. Se acepta cualquiera de las dos formas, pero la comparación debe nombrar el pasillo."
+            },
+            {
+              "type": "p",
+              "text": "Los dos exámenes llegan a la misma decisión cualitativa con números distintos. Aprende el patrón, no los dígitos: calcula la probabilidad a posteriori, sustitúyela en las dos filas, compara y nombra la ruta."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "code", "caption": "Paper B §IV.2: calcula las dos utilidades esperadas"},
-            {"type": "steps", "title": "Traza las dos llamadas", "items": [
-              "p_rain es un valor global 0.6, visible dentro de EU porque no se reasigna.",
-              "Función envoltorio: el diccionario utility también es global; EU(a) lee la fila del argumento a.",
-              "EU(\"outdoor\") = 0.6 × 3 + (1 − 0.6) × 10 = 1.8 + 4.0 = 5.8.",
-              "EU(\"corridor\") = 0.6 × 8 + 0.4 × 6 = 4.8 + 2.4 = 7.2.",
-              "print con una coma pone los dos valores en una línea separados por un espacio: 5.8 7.2."
-            ]},
-            {"type": "example", "title": "Salida esperada y decisión", "body": "Salida impresa: 5.8 7.2. La EU más alta es 7.2 para el pasillo, así que elige el pasillo cubierto. En la respuesta del examen di los dos números en orden y después la elección: «EU(outdoor) = 5.8; EU(corridor) = 7.2; elegir pasillo»."},
-            {"type": "callout", "title": "Trampa: el formato de impresión", "text": "La coma de print(a, b) es un espacio, no un salto de línea, y Python imprime 5.8 en lugar de 5.80. Escribe exactamente 5.8 7.2 en una línea; una tabla de dos líneas no es la salida impresa."}
+            {
+              "type": "code",
+              "caption": "Paper B §IV.2: calcula las dos utilidades esperadas"
+            },
+            {
+              "type": "steps",
+              "title": "Traza las dos llamadas",
+              "items": [
+                "p_rain es un valor global 0.6, visible dentro de EU porque no se reasigna.",
+                "Función envoltorio: el diccionario utility también es global; EU(a) lee la fila del argumento a.",
+                "EU(\"outdoor\") = 0.6 × 3 + (1 − 0.6) × 10 = 1.8 + 4.0 = 5.8.",
+                "EU(\"corridor\") = 0.6 × 8 + 0.4 × 6 = 4.8 + 2.4 = 7.2.",
+                "print con una coma pone los dos valores en una línea separados por un espacio: 5.8 7.2."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Salida esperada y decisión",
+              "body": "Salida impresa: 5.8 7.2. La EU más alta es 7.2 para el pasillo, así que elige el pasillo cubierto. En la respuesta del examen di los dos números en orden y después la elección: «EU(outdoor) = 5.8; EU(corridor) = 7.2; elegir pasillo»."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: el formato de impresión",
+              "text": "La coma de print(a, b) es un espacio, no un salto de línea, y Python imprime 5.8 en lugar de 5.80. Escribe exactamente 5.8 7.2 en una línea; una tabla de dos líneas no es la salida impresa."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Contraejemplo: usar la probabilidad a priori", "body": "Supón que un estudiante se salta Bayes y usa directamente la probabilidad a priori de Paper B P(rain) = 0.30. Entonces EU(outdoor) = 0.30 × 3 + 0.70 × 10 = 0.9 + 7.0 = 7.9 y EU(corridor) = 0.30 × 8 + 0.70 × 6 = 2.4 + 4.2 = 6.6, así que se elegiría la ruta exterior. Es lo contrario de la respuesta correcta; la evidencia de calzada mojada debe subir primero P(rain) a 0.60."},
-            {"type": "callout", "title": "Trampa: el mejor caso no es la mejor acción", "text": "La mejor utilidad del pasillo (8 o 7) es menor que la mejor de la ruta exterior (10 o 9), y aun así gana en EU. No elijas la acción con la mayor utilidad individual; elige la mayor utilidad esperada."},
-            {"type": "list", "items": [
-              "Mezclar filas: multiplicar probabilidades de la ruta exterior por utilidades del pasillo.",
-              "Perder una probabilidad: olvidar (1 − p) o usar dos probabilidades que suman más de 1.",
-              "Parar tras calcular los números en lugar de indicar la ruta elegida y el motivo.",
-              "Leer la probabilidad a posteriori como porcentaje (0.6 no es 0.6 %, y 0.60 y 0.6 son el mismo número)."
-            ]},
-            {"type": "p", "text": "La frase de decisión que espera el examinador: «Elige el pasillo cubierto porque tiene la utilidad esperada más alta (7.2 frente a 5.8) dada la probabilidad de lluvia actualizada». Tres partes: elección, criterio y evidencia."}
+            {
+              "type": "example",
+              "title": "Contraejemplo: usar la probabilidad a priori",
+              "body": "Supón que un estudiante se salta Bayes y usa directamente la probabilidad a priori de Paper B P(rain) = 0.30. Entonces EU(outdoor) = 0.30 × 3 + 0.70 × 10 = 0.9 + 7.0 = 7.9 y EU(corridor) = 0.30 × 8 + 0.70 × 6 = 2.4 + 4.2 = 6.6, así que se elegiría la ruta exterior. Es lo contrario de la respuesta correcta; la evidencia de calzada mojada debe subir primero P(rain) a 0.60."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: el mejor caso no es la mejor acción",
+              "text": "La mejor utilidad del pasillo (8 o 7) es menor que la mejor de la ruta exterior (10 o 9), y aun así gana en EU. No elijas la acción con la mayor utilidad individual; elige la mayor utilidad esperada."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Mezclar filas: multiplicar probabilidades de la ruta exterior por utilidades del pasillo.",
+                "Perder una probabilidad: olvidar (1 − p) o usar dos probabilidades que suman más de 1.",
+                "Parar tras calcular los números en lugar de indicar la ruta elegida y el motivo.",
+                "Leer la probabilidad a posteriori como porcentaje (0.6 no es 0.6 %, y 0.60 y 0.6 son el mismo número)."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "La frase de decisión que espera el examinador: «Elige el pasillo cubierto porque tiene la utilidad esperada más alta (7.2 frente a 5.8) dada la probabilidad de lluvia actualizada». Tres partes: elección, criterio y evidencia."
+            }
           ]
         }
       ],
       "definitions": [
-        {"term": "expected utility EU(a) (utilidad esperada)", "definition": "La media ponderada por probabilidad de las utilidades de todos los resultados que pueden seguir a la acción a."},
-        {"term": "utility U(o) (utilidad)", "definition": "Una puntuación numérica de un resultado; más alta significa más deseable para el robot."},
-        {"term": "action (decision alternative) (acción)", "definition": "Una de las opciones que el robot puede elegir, como la ruta exterior, el pasillo cubierto o detenerse."},
-        {"term": "outcome (resultado)", "definition": "Un estado del mundo que puede ocurrir tras una acción, como lluvia o calzada soleada."},
-        {"term": "posterior probability (probabilidad a posteriori)", "definition": "Una probabilidad actualizada por la evidencia, usada como peso en los cálculos de EU tras una lectura de sensor."},
-        {"term": "risk-neutral decision maker (decisor neutral ante el riesgo)", "definition": "Un agente que compara acciones solo por la utilidad esperada, ignorando la varianza y las preferencias de riesgo."}
+        {
+          "term": "expected utility EU(a) (utilidad esperada)",
+          "definition": "La media ponderada por probabilidad de las utilidades de todos los resultados que pueden seguir a la acción a."
+        },
+        {
+          "term": "utility U(o) (utilidad)",
+          "definition": "Una puntuación numérica de un resultado; más alta significa más deseable para el robot."
+        },
+        {
+          "term": "action (decision alternative) (acción)",
+          "definition": "Una de las opciones que el robot puede elegir, como la ruta exterior, el pasillo cubierto o detenerse."
+        },
+        {
+          "term": "outcome (resultado)",
+          "definition": "Un estado del mundo que puede ocurrir tras una acción, como lluvia o calzada soleada."
+        },
+        {
+          "term": "posterior probability (probabilidad a posteriori)",
+          "definition": "Una probabilidad actualizada por la evidencia, usada como peso en los cálculos de EU tras una lectura de sensor."
+        },
+        {
+          "term": "risk-neutral decision maker (decisor neutral ante el riesgo)",
+          "definition": "Un agente que compara acciones solo por la utilidad esperada, ignorando la varianza y las preferencias de riesgo."
+        }
       ],
       "formulas": [
-        {"name": "Utilidad esperada", "when": "Úsala siempre que las acciones tengan varios resultados posibles con probabilidades conocidas."},
-        {"name": "EU de dos resultados", "when": "Úsala cuando el enunciado da una probabilidad p para el primer resultado."},
-        {"name": "Regla de decisión", "when": "Úsala como última línea de toda pregunta de EU."}
+        {
+          "name": "Utilidad esperada",
+          "when": "Úsala siempre que las acciones tengan varios resultados posibles con probabilidades conocidas."
+        },
+        {
+          "name": "EU de dos resultados",
+          "when": "Úsala cuando el enunciado da una probabilidad p para el primer resultado."
+        },
+        {
+          "name": "Regla de decisión",
+          "when": "Úsala como última línea de toda pregunta de EU."
+        }
       ]
     },
     "m09": {
       "sections": [
         {
           "blocks": [
-            {"type": "p", "text": "El aprendizaje supervisado aprende de ejemplos etiquetados. Cada fila tiene características de entrada x y una etiqueta objetivo y conocida; el entrenamiento encuentra los parámetros w, b para que la predicción del modelo se acerque a y en filas nuevas y no vistas."},
-            {"type": "table", "head": ["Ruta", "Longitud (km)", "Clima", "Congestión", "Tiempo (min)", "Etiqueta de seguridad"], "rows": [
-              ["r1", "2.0", "sol", "baja", "12", "sí"],
-              ["r2", "1.5", "lluvia", "alta", "19", "no"],
-              ["r3", "2.4", "sol", "media", "14", "sí"],
-              ["r4", "1.2", "lluvia", "baja", "16", "sí"]
-            ]},
-            {"type": "keyval", "items": [
-              {"k": "características x", "v": "las columnas de entrada: longitud de la ruta, clima, índice de congestión"},
-              {"k": "etiqueta y", "v": "el objetivo: una clase de seguridad (sí / no) o un número (minutos)"},
-              {"k": "conjunto de entrenamiento", "v": "filas históricas etiquetadas usadas para ajustar los parámetros"},
-              {"k": "modelo", "v": "la función de características a predicción, definida por los parámetros aprendidos"},
-              {"k": "conjunto de prueba", "v": "filas no vistas usadas para comprobar que el modelo generaliza"}
-            ]},
-            {"type": "p", "text": "El conjunto de datos de la pregunta integrada es exactamente esta tabla: longitud de la ruta, clima, índice de congestión, tiempo de entrega real y etiquetas de seguridad. El tipo de tarea se lee en la columna de la etiqueta, nunca en las columnas de entrada."},
-            {"type": "callout", "title": "Enunciado del examen", "text": "Paper B §V.2 y Paper C §V.2 dan el mismo conjunto de datos y preguntan tres cosas: el tipo de tarea para la seguridad, el tipo de tarea para el tiempo y los tres pasos entre las muestras de entrenamiento y las actualizaciones de parámetros. Los dos primeros puntos son simplemente nombrar bien la tarea."}
+            {
+              "type": "p",
+              "text": "El aprendizaje supervisado aprende de ejemplos etiquetados. Cada fila tiene características de entrada x y una etiqueta objetivo y conocida; el entrenamiento encuentra los parámetros w, b para que la predicción del modelo se acerque a y en filas nuevas y no vistas."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Ruta",
+                "Longitud (km)",
+                "Clima",
+                "Congestión",
+                "Tiempo (min)",
+                "Etiqueta de seguridad"
+              ],
+              "rows": [
+                [
+                  "r1",
+                  "2.0",
+                  "sol",
+                  "baja",
+                  "12",
+                  "sí"
+                ],
+                [
+                  "r2",
+                  "1.5",
+                  "lluvia",
+                  "alta",
+                  "19",
+                  "no"
+                ],
+                [
+                  "r3",
+                  "2.4",
+                  "sol",
+                  "media",
+                  "14",
+                  "sí"
+                ],
+                [
+                  "r4",
+                  "1.2",
+                  "lluvia",
+                  "baja",
+                  "16",
+                  "sí"
+                ]
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "características x",
+                  "v": "las columnas de entrada: longitud de la ruta, clima, índice de congestión"
+                },
+                {
+                  "k": "etiqueta y",
+                  "v": "el objetivo: una clase de seguridad (sí / no) o un número (minutos)"
+                },
+                {
+                  "k": "conjunto de entrenamiento",
+                  "v": "filas históricas etiquetadas usadas para ajustar los parámetros"
+                },
+                {
+                  "k": "modelo",
+                  "v": "la función de características a predicción, definida por los parámetros aprendidos"
+                },
+                {
+                  "k": "conjunto de prueba",
+                  "v": "filas no vistas usadas para comprobar que el modelo generaliza"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "El conjunto de datos de la pregunta integrada es exactamente esta tabla: longitud de la ruta, clima, índice de congestión, tiempo de entrega real y etiquetas de seguridad. El tipo de tarea se lee en la columna de la etiqueta, nunca en las columnas de entrada."
+            },
+            {
+              "type": "callout",
+              "title": "Enunciado del examen",
+              "text": "Paper B §V.2 y Paper C §V.2 dan el mismo conjunto de datos y preguntan tres cosas: el tipo de tarea para la seguridad, el tipo de tarea para el tiempo y los tres pasos entre las muestras de entrenamiento y las actualizaciones de parámetros. Los dos primeros puntos son simplemente nombrar bien la tarea."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Una tarea de clasificación predice una clase discreta. «¿Es segura esta ruta?» es clasificación binaria: las dos clases son segura y no segura. El modelo puede dar la clase directamente o una probabilidad que se convierte en clase mediante un umbral."},
-            {"type": "table", "head": ["Aspecto", "Clasificación", "Regresión"], "rows": [
-              ["Salida", "una etiqueta de clase (o la probabilidad de la clase)", "un número real"],
-              ["Ejemplo del examen", "ruta segura / no segura", "tiempo de entrega en minutos"],
-              ["Pérdida típica", "entropía cruzada binaria (binary cross-entropy) o error 0-1", "error cuadrático"],
-              ["Uso en la decisión", "filtrar rutas: pasar / rechazar", "ordenar las rutas restantes: un tiempo menor es mejor"]
-            ]},
-            {"type": "formula", "text": "predecir segura si P(safe | x) ≥ umbral; en caso contrario, no segura", "note": "El umbral es una regla de decisión sobre la salida del modelo, no forma parte del modelo aprendido."},
-            {"type": "p", "text": "La salida de probabilidad es más útil que la etiqueta desnuda: el robot puede exigir un umbral más estricto cerca de peatones, o usar la probabilidad como puntuación de seguridad al elegir entre rutas ya seguras."},
-            {"type": "callout", "title": "Respuesta de examen para la seguridad", "text": "Predecir si una ruta es segura es clasificación binaria. Su salida es una probabilidad de seguridad (o una etiqueta); compárala con un umbral o úsala como puntuación de seguridad para filtrar rutas candidatas. Paper C §II.4 también es cierto porque un modelo de clasificación puede dar esa probabilidad."}
+            {
+              "type": "p",
+              "text": "Una tarea de clasificación predice una clase discreta. «¿Es segura esta ruta?» es clasificación binaria: las dos clases son segura y no segura. El modelo puede dar la clase directamente o una probabilidad que se convierte en clase mediante un umbral."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Aspecto",
+                "Clasificación",
+                "Regresión"
+              ],
+              "rows": [
+                [
+                  "Salida",
+                  "una etiqueta de clase (o la probabilidad de la clase)",
+                  "un número real"
+                ],
+                [
+                  "Ejemplo del examen",
+                  "ruta segura / no segura",
+                  "tiempo de entrega en minutos"
+                ],
+                [
+                  "Pérdida típica",
+                  "entropía cruzada binaria (binary cross-entropy) o error 0-1",
+                  "error cuadrático"
+                ],
+                [
+                  "Uso en la decisión",
+                  "filtrar rutas: pasar / rechazar",
+                  "ordenar las rutas restantes: un tiempo menor es mejor"
+                ]
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "predecir segura si P(safe | x) ≥ umbral; en caso contrario, no segura",
+              "note": "El umbral es una regla de decisión sobre la salida del modelo, no forma parte del modelo aprendido."
+            },
+            {
+              "type": "p",
+              "text": "La salida de probabilidad es más útil que la etiqueta desnuda: el robot puede exigir un umbral más estricto cerca de peatones, o usar la probabilidad como puntuación de seguridad al elegir entre rutas ya seguras."
+            },
+            {
+              "type": "callout",
+              "title": "Respuesta de examen para la seguridad",
+              "text": "Predecir si una ruta es segura es clasificación binaria. Su salida es una probabilidad de seguridad (o una etiqueta); compárala con un umbral o úsala como puntuación de seguridad para filtrar rutas candidatas. Paper C §II.4 también es cierto porque un modelo de clasificación puede dar esa probabilidad."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Una tarea de regresión predice un número continuo. «Duración de la entrega en minutos» es regresión (Paper B §I.9, Paper C §I.9). El modelo da los minutos estimados y el robot compara rutas con esa estimación."},
-            {"type": "p", "text": "La comparación solo es válida después de la seguridad. El examen dice «suponiendo que ambas rutas cumplen las mismas restricciones de seguridad»; entonces gana el tiempo predicho menor. De forma equivalente, puntuación = −tiempo predicho y se elige la puntuación mayor."},
-            {"type": "formula", "text": "score(route) = −predicted_time; elegir la ruta con puntuación máxima = tiempo predicho mínimo", "when": "Solo entre candidatas que pasan el mismo filtro de seguridad."},
-            {"type": "example", "title": "Ejemplo resuelto: filtrar y después ordenar", "body": "Tres rutas candidatas: R1 predice 12.5 min con P(safe) = 0.85; R2 predice 10.0 min con P(safe) = 0.55; R3 predice 14.0 min con P(safe) = 0.90. Umbral = 0.60. Paso 1, filtrar: R2 se rechaza porque 0.55 < 0.60. Paso 2, ordenar las supervivientes: R1 = 12.5 min, R3 = 14.0 min, así que elige R1. Respuesta final: R1, porque es la ruta segura con el tiempo predicho menor (12.5 < 14.0)."},
-            {"type": "callout", "title": "Trampa: la más rápida a cualquier precio", "text": "Elegir el tiempo predicho menor es incorrecto si las candidatas no pasan ambas las restricciones de seguridad. El examen añade a propósito «suponiendo que ambas rutas cumplen las mismas restricciones de seguridad»; sin esa condición la comparación no es válida."}
+            {
+              "type": "p",
+              "text": "Una tarea de regresión predice un número continuo. «Duración de la entrega en minutos» es regresión (Paper B §I.9, Paper C §I.9). El modelo da los minutos estimados y el robot compara rutas con esa estimación."
+            },
+            {
+              "type": "p",
+              "text": "La comparación solo es válida después de la seguridad. El examen dice «suponiendo que ambas rutas cumplen las mismas restricciones de seguridad»; entonces gana el tiempo predicho menor. De forma equivalente, puntuación = −tiempo predicho y se elige la puntuación mayor."
+            },
+            {
+              "type": "formula",
+              "text": "score(route) = −predicted_time; elegir la ruta con puntuación máxima = tiempo predicho mínimo",
+              "when": "Solo entre candidatas que pasan el mismo filtro de seguridad."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: filtrar y después ordenar",
+              "body": "Tres rutas candidatas: R1 predice 12.5 min con P(safe) = 0.85; R2 predice 10.0 min con P(safe) = 0.55; R3 predice 14.0 min con P(safe) = 0.90. Umbral = 0.60. Paso 1, filtrar: R2 se rechaza porque 0.55 < 0.60. Paso 2, ordenar las supervivientes: R1 = 12.5 min, R3 = 14.0 min, así que elige R1. Respuesta final: R1, porque es la ruta segura con el tiempo predicho menor (12.5 < 14.0)."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: la más rápida a cualquier precio",
+              "text": "Elegir el tiempo predicho menor es incorrecto si las candidatas no pasan ambas las restricciones de seguridad. El examen añade a propósito «suponiendo que ambas rutas cumplen las mismas restricciones de seguridad»; sin esa condición la comparación no es válida."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Entre las muestras de entrenamiento y los parámetros actualizados, el aprendizaje supervisado con descenso de gradiente realiza cuatro pasos. El examen pide exactamente esta cadena, así que memoriza el orden y una frase por paso."},
-            {"type": "steps", "title": "Bucle de entrenamiento (la respuesta de 3 puntos)", "items": [
-              "Predicción hacia delante: calcula la salida del modelo (probabilidad de clase o estimación numérica) para la entrada x.",
-              "Cálculo de la pérdida: compara la predicción con la etiqueta verdadera y usando una pérdida como la entropía cruzada o el error cuadrático.",
-              "Cálculo del gradiente: deriva la pérdida respecto a cada parámetro.",
-              "Actualización de parámetros: mueve cada parámetro un paso pequeño contra el gradiente, escalado por la tasa de aprendizaje (learning rate) η."
-            ]},
-            {"type": "formula", "text": "y_hat = f(x; w, b)  →  L(y_hat, y)  →  dw = ∂L/∂w, db = ∂L/∂b  →  w ← w − η·dw, b ← b − η·db", "note": "Una pasada de esta cadena es un paso de entrenamiento; repítela sobre el conjunto de datos durante varias épocas."},
-            {"type": "p", "text": "Fuera del bucle, el pipeline también recoge y limpia los datos etiquetados y evalúa el modelo entrenado en un conjunto de prueba reservado. La pregunta de tres pasos del examen se refiere solo a la cadena interna."},
-            {"type": "callout", "title": "El orden importa", "text": "Formulación aceptable: predicción hacia delante → cálculo de la pérdida → cálculo del gradiente → actualización de parámetros. No puedes calcular el gradiente antes de la pérdida, ni actualizar antes del gradiente: el orden es el punto."}
+            {
+              "type": "p",
+              "text": "Entre las muestras de entrenamiento y los parámetros actualizados, el aprendizaje supervisado con descenso de gradiente realiza cuatro pasos. El examen pide exactamente esta cadena, así que memoriza el orden y una frase por paso."
+            },
+            {
+              "type": "steps",
+              "title": "Bucle de entrenamiento (la respuesta de 3 puntos)",
+              "items": [
+                "Predicción hacia delante: calcula la salida del modelo (probabilidad de clase o estimación numérica) para la entrada x.",
+                "Cálculo de la pérdida: compara la predicción con la etiqueta verdadera y usando una pérdida como la entropía cruzada o el error cuadrático.",
+                "Cálculo del gradiente: deriva la pérdida respecto a cada parámetro.",
+                "Actualización de parámetros: mueve cada parámetro un paso pequeño contra el gradiente, escalado por la tasa de aprendizaje (learning rate) η."
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "y_hat = f(x; w, b)  →  L(y_hat, y)  →  dw = ∂L/∂w, db = ∂L/∂b  →  w ← w − η·dw, b ← b − η·db",
+              "note": "Una pasada de esta cadena es un paso de entrenamiento; repítela sobre el conjunto de datos durante varias épocas."
+            },
+            {
+              "type": "p",
+              "text": "Fuera del bucle, el pipeline también recoge y limpia los datos etiquetados y evalúa el modelo entrenado en un conjunto de prueba reservado. La pregunta de tres pasos del examen se refiere solo a la cadena interna."
+            },
+            {
+              "type": "callout",
+              "title": "El orden importa",
+              "text": "Formulación aceptable: predicción hacia delante → cálculo de la pérdida → cálculo del gradiente → actualización de parámetros. No puedes calcular el gradiente antes de la pérdida, ni actualizar antes del gradiente: el orden es el punto."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "list", "items": [
-              "La salida de clasificación filtra candidatas: la probabilidad de seguridad por debajo del umbral se rechaza.",
-              "La salida de regresión ordena las supervivientes: entre las rutas que pasan la seguridad, prefiere el tiempo predicho menor.",
-              "Una predicción es evidencia para una decisión; la regla de decisión (umbral, comparación) la convierte en acción.",
-              "La ruta final todavía necesita planificación y comprobaciones de restricciones: alcanzabilidad, holgura ante obstáculos y ausencia de colisión con otros robots."
-            ]},
-            {"type": "table", "head": ["Tarea", "Predice", "Uso en la decisión del robot", "No puede garantizar"], "rows": [
-              ["Clasificación", "P(route safe)", "filtrar rutas con un umbral", "una ruta sin colisiones"],
-              ["Regresión", "minutos de la ruta", "ordenar las rutas seguras por tiempo", "que la ruta sea alcanzable o ejecutable"],
-              ["Ambas juntas", "puntuación de seguridad y tiempo", "filtrar y después comparar", "dinámica del tráfico, fallos, retrasos"]
-            ]},
-            {"type": "callout", "title": "Trampa: una predicción no es un plan", "text": "El tiempo predicho más corto no significa que la ruta se pueda ejecutar: el modelo aprendió de filas históricas y puede equivocarse con un obstáculo nuevo, un pasillo bloqueado o una persona en movimiento. Las reglas, la búsqueda y las comprobaciones de seguridad deben ejecutarse igualmente antes de moverse."},
-            {"type": "p", "text": "Respuesta modelo para la última parte: el modelo predice a partir de regularidades históricas, pero las predicciones no imponen restricciones duras; la evitación de obstáculos, la alcanzabilidad y la comprobación de colisiones son pasos separados de planificación y basados en reglas."}
+            {
+              "type": "list",
+              "items": [
+                "La salida de clasificación filtra candidatas: la probabilidad de seguridad por debajo del umbral se rechaza.",
+                "La salida de regresión ordena las supervivientes: entre las rutas que pasan la seguridad, prefiere el tiempo predicho menor.",
+                "Una predicción es evidencia para una decisión; la regla de decisión (umbral, comparación) la convierte en acción.",
+                "La ruta final todavía necesita planificación y comprobaciones de restricciones: alcanzabilidad, holgura ante obstáculos y ausencia de colisión con otros robots."
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Tarea",
+                "Predice",
+                "Uso en la decisión del robot",
+                "No puede garantizar"
+              ],
+              "rows": [
+                [
+                  "Clasificación",
+                  "P(route safe)",
+                  "filtrar rutas con un umbral",
+                  "una ruta sin colisiones"
+                ],
+                [
+                  "Regresión",
+                  "minutos de la ruta",
+                  "ordenar las rutas seguras por tiempo",
+                  "que la ruta sea alcanzable o ejecutable"
+                ],
+                [
+                  "Ambas juntas",
+                  "puntuación de seguridad y tiempo",
+                  "filtrar y después comparar",
+                  "dinámica del tráfico, fallos, retrasos"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: una predicción no es un plan",
+              "text": "El tiempo predicho más corto no significa que la ruta se pueda ejecutar: el modelo aprendió de filas históricas y puede equivocarse con un obstáculo nuevo, un pasillo bloqueado o una persona en movimiento. Las reglas, la búsqueda y las comprobaciones de seguridad deben ejecutarse igualmente antes de moverse."
+            },
+            {
+              "type": "p",
+              "text": "Respuesta modelo para la última parte: el modelo predice a partir de regularidades históricas, pero las predicciones no imponen restricciones duras; la evitación de obstáculos, la alcanzabilidad y la comprobación de colisiones son pasos separados de planificación y basados en reglas."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Un modelo puede ajustarse a las filas de entrenamiento y aun así fallar en rutas nuevas. El rendimiento en el conjunto de prueba, y no la precisión de entrenamiento, estima lo útil que será la predicción en la ruta no vista del examen."},
-            {"type": "list", "items": [
-              "Sobreajuste (overfitting): memoriza los datos de entrenamiento, incluido su ruido; el error de entrenamiento es bajo pero el de prueba es alto.",
-              "Subajuste: el modelo es demasiado simple, así que pierde patrones reales y es malo en ambos conjuntos.",
-              "Cambio de distribución: el campus cambia (edificio nuevo, clima nuevo), así que las filas etiquetadas de ayer ya no coinciden con hoy.",
-              "Ruido en las etiquetas: algunas etiquetas históricas de seguridad son incorrectas, así que el modelo aprende los errores."
-            ]},
-            {"type": "callout", "title": "Responde lo justo", "text": "El examen solo necesita un motivo por el que las predicciones no son garantías. Usa «aprende de datos históricos etiquetados limitados, así que puede equivocarse en situaciones nuevas; las restricciones duras de seguridad deben comprobarse por separado»."},
-            {"type": "callout", "title": "Respuesta segura de una frase", "text": "Para la parte de «por qué no es una garantía»: «El modelo aprende de rutas históricas etiquetadas limitadas y puede equivocarse en una situación nueva, así que las restricciones duras de seguridad, como la holgura ante obstáculos y la evitación de colisiones, deben seguir comprobándose con reglas o con un planificador»."}
+            {
+              "type": "p",
+              "text": "Un modelo puede ajustarse a las filas de entrenamiento y aun así fallar en rutas nuevas. El rendimiento en el conjunto de prueba, y no la precisión de entrenamiento, estima lo útil que será la predicción en la ruta no vista del examen."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Sobreajuste (overfitting): memoriza los datos de entrenamiento, incluido su ruido; el error de entrenamiento es bajo pero el de prueba es alto.",
+                "Subajuste: el modelo es demasiado simple, así que pierde patrones reales y es malo en ambos conjuntos.",
+                "Cambio de distribución: el campus cambia (edificio nuevo, clima nuevo), así que las filas etiquetadas de ayer ya no coinciden con hoy.",
+                "Ruido en las etiquetas: algunas etiquetas históricas de seguridad son incorrectas, así que el modelo aprende los errores."
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Responde lo justo",
+              "text": "El examen solo necesita un motivo por el que las predicciones no son garantías. Usa «aprende de datos históricos etiquetados limitados, así que puede equivocarse en situaciones nuevas; las restricciones duras de seguridad deben comprobarse por separado»."
+            },
+            {
+              "type": "callout",
+              "title": "Respuesta segura de una frase",
+              "text": "Para la parte de «por qué no es una garantía»: «El modelo aprende de rutas históricas etiquetadas limitadas y puede equivocarse en una situación nueva, así que las restricciones duras de seguridad, como la holgura ante obstáculos y la evitación de colisiones, deben seguir comprobándose con reglas o con un planificador»."
+            }
           ]
         }
       ],
       "definitions": [
-        {"term": "supervised learning (aprendizaje supervisado)", "definition": "Aprender una correspondencia de características de entrada a etiqueta objetivo ajustando parámetros con ejemplos de entrenamiento etiquetados."},
-        {"term": "feature (característica)", "definition": "Una variable de entrada que describe el ejemplo, como la longitud de la ruta, el clima o el índice de congestión."},
-        {"term": "label (etiqueta)", "definition": "El valor objetivo conocido de un ejemplo de entrenamiento: una clase para clasificación o un número para regresión."},
-        {"term": "classification (clasificación)", "definition": "Una tarea supervisada que predice una clase discreta, como segura o no segura, opcionalmente con una probabilidad de clase."},
-        {"term": "regression (regresión)", "definition": "Una tarea supervisada que predice un valor numérico continuo, como el tiempo de entrega en minutos."},
-        {"term": "training set and test set (conjunto de entrenamiento y de prueba)", "definition": "Filas etiquetadas usadas para ajustar los parámetros, y filas no vistas separadas usadas para estimar el rendimiento en casos nuevos."},
-        {"term": "overfitting (sobreajuste)", "definition": "Ajustar los datos de entrenamiento demasiado de cerca, incluido el ruido, de modo que el rendimiento en ejemplos nuevos es peor que el de entrenamiento."}
+        {
+          "term": "supervised learning (aprendizaje supervisado)",
+          "definition": "Aprender una correspondencia de características de entrada a etiqueta objetivo ajustando parámetros con ejemplos de entrenamiento etiquetados."
+        },
+        {
+          "term": "feature (característica)",
+          "definition": "Una variable de entrada que describe el ejemplo, como la longitud de la ruta, el clima o el índice de congestión."
+        },
+        {
+          "term": "label (etiqueta)",
+          "definition": "El valor objetivo conocido de un ejemplo de entrenamiento: una clase para clasificación o un número para regresión."
+        },
+        {
+          "term": "classification (clasificación)",
+          "definition": "Una tarea supervisada que predice una clase discreta, como segura o no segura, opcionalmente con una probabilidad de clase."
+        },
+        {
+          "term": "regression (regresión)",
+          "definition": "Una tarea supervisada que predice un valor numérico continuo, como el tiempo de entrega en minutos."
+        },
+        {
+          "term": "training set and test set (conjunto de entrenamiento y de prueba)",
+          "definition": "Filas etiquetadas usadas para ajustar los parámetros, y filas no vistas separadas usadas para estimar el rendimiento en casos nuevos."
+        },
+        {
+          "term": "overfitting (sobreajuste)",
+          "definition": "Ajustar los datos de entrenamiento demasiado de cerca, incluido el ruido, de modo que el rendimiento en ejemplos nuevos es peor que el de entrenamiento."
+        }
       ],
       "formulas": [
-        {"name": "Decisión por umbral", "when": "Convertir una probabilidad de clasificación en una decisión de filtrado de rutas."},
-        {"name": "Comparación de regresión", "when": "Comparar rutas que ya cumplen las mismas restricciones de seguridad."},
-        {"name": "Actualización del entrenamiento", "when": "El paso de actualización de parámetros al final de cada iteración de entrenamiento."}
+        {
+          "name": "Decisión por umbral",
+          "when": "Convertir una probabilidad de clasificación en una decisión de filtrado de rutas."
+        },
+        {
+          "name": "Comparación de regresión",
+          "when": "Comparar rutas que ya cumplen las mismas restricciones de seguridad."
+        },
+        {
+          "name": "Actualización del entrenamiento",
+          "when": "El paso de actualización de parámetros al final de cada iteración de entrenamiento."
+        }
       ]
     },
     "m10": {
       "sections": [
         {
           "blocks": [
-            {"type": "p", "text": "La regresión logística es un clasificador binario. Multiplica la entrada por un peso, suma un sesgo y pasa el resultado por la sigmoide para que la salida sea una probabilidad de la clase 1 (por ejemplo, P(route safe))."},
-            {"type": "formula", "text": "z = w·x + b,  p = sigmoid(z) = 1 / (1 + e^(−z))", "note": "z se llama logit; p está siempre estrictamente entre 0 y 1."},
-            {"type": "keyval", "items": [
-              {"k": "x", "v": "la característica de entrada de este ejemplo (Paper B: x = 4; Paper C: x = 2)"},
-              {"k": "w", "v": "el peso; parámetro aprendido que escala la entrada"},
-              {"k": "b", "v": "el sesgo; desplaza la frontera con independencia de x"},
-              {"k": "z", "v": "la puntuación lineal antes de la sigmoide: z = w·x + b"},
-              {"k": "p", "v": "probabilidad predicha de la clase 1; la probabilidad de la clase 0 es 1 − p"}
-            ]},
-            {"type": "table", "head": ["z", "−2", "−1", "0", "1", "2"], "rows": [
-              ["p = sigmoid(z)", "0.119", "0.269", "0.5", "0.731", "0.881"]
-            ]},
-            {"type": "callout", "title": "Umbral", "text": "La frontera de decisión es z = 0, es decir, p = 0.5. Con p ≈ 0.646 el modelo predeciría la clase 1 con umbral 0.5. El examen da el valor de la sigmoide que necesitas (p = sigmoid(0.4) ≈ 0.599 en Paper B, sigmoid(0.6) ≈ 0.646 en Paper C)."}
+            {
+              "type": "p",
+              "text": "La regresión logística es un clasificador binario. Multiplica la entrada por un peso, suma un sesgo y pasa el resultado por la sigmoide para que la salida sea una probabilidad de la clase 1 (por ejemplo, P(route safe))."
+            },
+            {
+              "type": "formula",
+              "text": "z = w·x + b,  p = sigmoid(z) = 1 / (1 + e^(−z))",
+              "note": "z se llama logit; p está siempre estrictamente entre 0 y 1."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "x",
+                  "v": "la característica de entrada de este ejemplo (Paper B: x = 4; Paper C: x = 2)"
+                },
+                {
+                  "k": "w",
+                  "v": "el peso; parámetro aprendido que escala la entrada"
+                },
+                {
+                  "k": "b",
+                  "v": "el sesgo; desplaza la frontera con independencia de x"
+                },
+                {
+                  "k": "z",
+                  "v": "la puntuación lineal antes de la sigmoide: z = w·x + b"
+                },
+                {
+                  "k": "p",
+                  "v": "probabilidad predicha de la clase 1; la probabilidad de la clase 0 es 1 − p"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "z",
+                "−2",
+                "−1",
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  "p = sigmoid(z)",
+                  "0.119",
+                  "0.269",
+                  "0.5",
+                  "0.731",
+                  "0.881"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Umbral",
+              "text": "La frontera de decisión es z = 0, es decir, p = 0.5. Con p ≈ 0.646 el modelo predeciría la clase 1 con umbral 0.5. El examen da el valor de la sigmoide que necesitas (p = sigmoid(0.4) ≈ 0.599 en Paper B, sigmoid(0.6) ≈ 0.646 en Paper C)."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "El entrenamiento necesita una pérdida que diga cuánto se equivoca p respecto a la etiqueta verdadera y, que vale 0 o 1. Para eso, la entropía cruzada binaria (binary cross-entropy) usa solo el término que importa: −ln p cuando y = 1, y −ln(1 − p) cuando y = 0."},
-            {"type": "formula", "text": "L = −[ y·ln p + (1 − y)·ln(1 − p) ]", "note": "y = 1 conserva −ln p; y = 0 conserva −ln(1 − p)."},
-            {"type": "example", "title": "Ejemplo resuelto: un valor de pérdida", "body": "Paper B: y = 0 y p ≈ 0.599. L = −[0·ln 0.599 + 1·ln(1 − 0.599)] = −ln 0.401 ≈ 0.914. Paper C: y = 1 y p ≈ 0.646. L = −[1·ln 0.646 + 0] = −ln 0.646 ≈ 0.437. Una predicción muy confiada pero errónea (p cerca de 0 cuando y = 1, o p cerca de 1 cuando y = 0) tiene una pérdida enorme."},
-            {"type": "p", "text": "El examen no pide el valor de la pérdida, pero la pérdida explica el gradiente: su derivada respecto a p produce el término de error limpio p − y en la sección siguiente."},
-            {"type": "callout", "title": "Por qué sigmoide más BCE", "text": "El par se elige para que el p(1 − p) de la derivada de la sigmoide se cancele exactamente con el p(1 − p) del denominador de la derivada de la pérdida. Esa cancelación es lo que deja dz = p − y."}
+            {
+              "type": "p",
+              "text": "El entrenamiento necesita una pérdida que diga cuánto se equivoca p respecto a la etiqueta verdadera y, que vale 0 o 1. Para eso, la entropía cruzada binaria (binary cross-entropy) usa solo el término que importa: −ln p cuando y = 1, y −ln(1 − p) cuando y = 0."
+            },
+            {
+              "type": "formula",
+              "text": "L = −[ y·ln p + (1 − y)·ln(1 − p) ]",
+              "note": "y = 1 conserva −ln p; y = 0 conserva −ln(1 − p)."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: un valor de pérdida",
+              "body": "Paper B: y = 0 y p ≈ 0.599. L = −[0·ln 0.599 + 1·ln(1 − 0.599)] = −ln 0.401 ≈ 0.914. Paper C: y = 1 y p ≈ 0.646. L = −[1·ln 0.646 + 0] = −ln 0.646 ≈ 0.437. Una predicción muy confiada pero errónea (p cerca de 0 cuando y = 1, o p cerca de 1 cuando y = 0) tiene una pérdida enorme."
+            },
+            {
+              "type": "p",
+              "text": "El examen no pide el valor de la pérdida, pero la pérdida explica el gradiente: su derivada respecto a p produce el término de error limpio p − y en la sección siguiente."
+            },
+            {
+              "type": "callout",
+              "title": "Por qué sigmoide más BCE",
+              "text": "El par se elige para que el p(1 − p) de la derivada de la sigmoide se cancele exactamente con el p(1 − p) del denominador de la derivada de la pérdida. Esa cancelación es lo que deja dz = p − y."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Necesitamos el gradiente respecto a w y b. La cadena es: L depende de p, p depende de z, y z depende de w y b. Deriva un eslabón cada vez y después multiplica."},
-            {"type": "formula", "text": "dL/dp = −y/p + (1 − y)/(1 − p) = (p − y) / (p(1 − p))", "note": "Combina las dos fracciones sobre el denominador común p(1 − p)."},
-            {"type": "formula", "text": "dp/dz = σ(z)(1 − σ(z)) = p(1 − p)", "note": "La derivada estándar de la sigmoide; memorízala."},
-            {"type": "formula", "text": "dz := dL/dz = dL/dp × dp/dz = (p − y)/(p(1 − p)) × p(1 − p) = p − y", "note": "Los factores p(1 − p) se cancelan y queda el error de predicción."},
-            {"type": "steps", "title": "Cuatro líneas que dan todos los puntos de método", "items": [
-              "Escribe la pérdida L = −[y ln p + (1 − y) ln(1 − p)].",
-              "Deriva respecto a p: dL/dp = (p − y)/(p(1 − p)).",
-              "Multiplica por la derivada de la sigmoide dp/dz = p(1 − p) para obtener dL/dz = p − y = dz.",
-              "Concluye: dz es el error de predicción en el espacio de probabilidad, positivo cuando p sobreestima y."
-            ]},
-            {"type": "callout", "title": "Por qué este es el truco completo", "text": "El examen proporciona dz = p − y. No necesitas volver a deducirlo, pero debes usarlo correctamente: resta la etiqueta a la probabilidad (p − y, no y − p) y conserva el signo para la actualización."}
+            {
+              "type": "p",
+              "text": "Necesitamos el gradiente respecto a w y b. La cadena es: L depende de p, p depende de z, y z depende de w y b. Deriva un eslabón cada vez y después multiplica."
+            },
+            {
+              "type": "formula",
+              "text": "dL/dp = −y/p + (1 − y)/(1 − p) = (p − y) / (p(1 − p))",
+              "note": "Combina las dos fracciones sobre el denominador común p(1 − p)."
+            },
+            {
+              "type": "formula",
+              "text": "dp/dz = σ(z)(1 − σ(z)) = p(1 − p)",
+              "note": "La derivada estándar de la sigmoide; memorízala."
+            },
+            {
+              "type": "formula",
+              "text": "dz := dL/dz = dL/dp × dp/dz = (p − y)/(p(1 − p)) × p(1 − p) = p − y",
+              "note": "Los factores p(1 − p) se cancelan y queda el error de predicción."
+            },
+            {
+              "type": "steps",
+              "title": "Cuatro líneas que dan todos los puntos de método",
+              "items": [
+                "Escribe la pérdida L = −[y ln p + (1 − y) ln(1 − p)].",
+                "Deriva respecto a p: dL/dp = (p − y)/(p(1 − p)).",
+                "Multiplica por la derivada de la sigmoide dp/dz = p(1 − p) para obtener dL/dz = p − y = dz.",
+                "Concluye: dz es el error de predicción en el espacio de probabilidad, positivo cuando p sobreestima y."
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Por qué este es el truco completo",
+              "text": "El examen proporciona dz = p − y. No necesitas volver a deducirlo, pero debes usarlo correctamente: resta la etiqueta a la probabilidad (p − y, no y − p) y conserva el signo para la actualización."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "formula", "text": "z = w·x + b  →  dz/dw = x, dz/db = 1", "note": "Para un ejemplo, x es un número, así que la derivada de z respecto a w es ese número."},
-            {"type": "formula", "text": "dw = dL/dw = dz × x,  db = dL/db = dz × 1 = dz", "note": "El gradiente del peso es el error escalado por la entrada; el gradiente del sesgo es el error mismo."},
-            {"type": "p", "text": "Interpretación: si x = 4, un cambio unitario en w cambia z cuatro veces más que un cambio unitario en b, así que el gradiente del peso es cuatro veces mayor para el mismo error. Con x = 2 (Paper C), dw es el doble de dz."},
-            {"type": "callout", "title": "Trampa: olvidar la entrada", "text": "Escribir dw = dz omite el factor x y pierde puntos. dw = dz × x siempre. Usa además la x del ejemplo actual, no la de uno anterior, y no multipliques db por x."}
+            {
+              "type": "formula",
+              "text": "z = w·x + b  →  dz/dw = x, dz/db = 1",
+              "note": "Para un ejemplo, x es un número, así que la derivada de z respecto a w es ese número."
+            },
+            {
+              "type": "formula",
+              "text": "dw = dL/dw = dz × x,  db = dL/db = dz × 1 = dz",
+              "note": "El gradiente del peso es el error escalado por la entrada; el gradiente del sesgo es el error mismo."
+            },
+            {
+              "type": "p",
+              "text": "Interpretación: si x = 4, un cambio unitario en w cambia z cuatro veces más que un cambio unitario en b, así que el gradiente del peso es cuatro veces mayor para el mismo error. Con x = 2 (Paper C), dw es el doble de dz."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: olvidar la entrada",
+              "text": "Escribir dw = dz omite el factor x y pierde puntos. dw = dz × x siempre. Usa además la x del ejemplo actual, no la de uno anterior, y no multipliques db por x."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "formula", "text": "w_new = w − η·dw,  b_new = b − η·db", "note": "η es la tasa de aprendizaje; el signo menos mueve los parámetros cuesta abajo en la pérdida."},
-            {"type": "steps", "title": "Un paso de examen en cinco líneas", "items": [
-              "Calcula z = w·x + b y usa la aproximación p = sigmoid(z) dada.",
-              "Calcula dz = p − y.",
-              "Calcula dw = dz × x y db = dz.",
-              "Calcula w_new = w − η·dw y b_new = b − η·db, conservando los signos.",
-              "Responde a la pregunta de dirección con un motivo: compara dz con 0, o recalcula z con los parámetros nuevos."
-            ]},
-            {"type": "keyval", "items": [
-              {"k": "dz = p − y", "v": "positivo significa que p es demasiado alta, así que z debe disminuir"},
-              {"k": "dw = dz·x", "v": "gradiente del peso; lleva tanto el error como el tamaño de la entrada"},
-              {"k": "db = dz", "v": "gradiente del sesgo; es igual al error bruto"},
-              {"k": "η", "v": "tamaño del paso: los pasos pequeños son lentos, los grandes pueden pasarse"}
-            ]},
-            {"type": "callout", "title": "La frase de la dirección", "text": "Si y = 1, entonces p < 1, así que dz < 0; restar η·dz suma a w y b, z sube y p para la misma x aumenta. Si y = 0, entonces p > 0, dz > 0, la actualización baja z, así que p disminuye. Escribe este motivo, no solo «p cambia»."}
+            {
+              "type": "formula",
+              "text": "w_new = w − η·dw,  b_new = b − η·db",
+              "note": "η es la tasa de aprendizaje; el signo menos mueve los parámetros cuesta abajo en la pérdida."
+            },
+            {
+              "type": "steps",
+              "title": "Un paso de examen en cinco líneas",
+              "items": [
+                "Calcula z = w·x + b y usa la aproximación p = sigmoid(z) dada.",
+                "Calcula dz = p − y.",
+                "Calcula dw = dz × x y db = dz.",
+                "Calcula w_new = w − η·dw y b_new = b − η·db, conservando los signos.",
+                "Responde a la pregunta de dirección con un motivo: compara dz con 0, o recalcula z con los parámetros nuevos."
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "dz = p − y",
+                  "v": "positivo significa que p es demasiado alta, así que z debe disminuir"
+                },
+                {
+                  "k": "dw = dz·x",
+                  "v": "gradiente del peso; lleva tanto el error como el tamaño de la entrada"
+                },
+                {
+                  "k": "db = dz",
+                  "v": "gradiente del sesgo; es igual al error bruto"
+                },
+                {
+                  "k": "η",
+                  "v": "tamaño del paso: los pasos pequeños son lentos, los grandes pueden pasarse"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "La frase de la dirección",
+              "text": "Si y = 1, entonces p < 1, así que dz < 0; restar η·dz suma a w y b, z sube y p para la misma x aumenta. Si y = 0, entonces p > 0, dz > 0, la actualización baja z, así que p disminuye. Escribe este motivo, no solo «p cambia»."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Ejemplo resuelto: Paper B §III.5 (y = 0)", "body": "Dados w = 0.1, b = 0, η = 0.1, x = 4, y = 0 y p = sigmoid(0.4) ≈ 0.599. dz = 0.599 − 0 = 0.599. dw = 0.599 × 4 = 2.396. db = 0.599. w_new = 0.1 − 0.1 × 2.396 = 0.1 − 0.2396 = −0.1396. b_new = 0 − 0.1 × 0.599 = −0.0599. Comprobación: z nueva = 4 × (−0.1396) + (−0.0599) = −0.6183, y sigmoid(−0.6183) ≈ 0.350 < 0.599, así que p para x = 4 disminuye. La etiqueta es 0, así que la actualización debía empujar p hacia abajo."},
-            {"type": "example", "title": "Ejemplo resuelto: Paper C §III.5 (y = 1)", "body": "Dados w = 0.3, b = 0, η = 0.1, x = 2, y = 1 y p = sigmoid(0.6) ≈ 0.646. dz = 0.646 − 1 = −0.354. dw = −0.354 × 2 = −0.708. db = −0.354. w_new = 0.3 − 0.1 × (−0.708) = 0.3 + 0.0708 = 0.3708. b_new = 0 + 0.0354 = 0.0354. Comprobación: z nueva = 2 × 0.3708 + 0.0354 = 0.777, y sigmoid(0.777) ≈ 0.685 > 0.646, así que p para x = 2 aumenta porque la etiqueta es 1."},
-            {"type": "table", "head": ["Paper", "p", "dz = p − y", "dw = dz·x", "db", "w_new", "b_new", "dirección de p"], "rows": [
-              ["B", "0.599", "0.599", "2.396", "0.599", "−0.1396", "−0.0599", "disminuye"],
-              ["C", "0.646", "−0.354", "−0.708", "−0.354", "0.3708", "0.0354", "aumenta"]
-            ]},
-            {"type": "callout", "title": "Trampa: errores de signo", "text": "La actualización es w_new = w − η·dw, así que un dw negativo aumenta w. Si la dirección de p contradice el signo de y (y = 1 pero p baja), cometiste un error de signo en algún sitio: revisa primero dz y después el signo menos."},
-            {"type": "p", "text": "Por último, lee el enunciado del examen: pide «calcular dz, dw, db, w_new, b_new y decir si p aumenta o disminuye». Da cinco líneas etiquetadas más la frase de dirección; eso coincide uno a uno con la solución."}
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper B §III.5 (y = 0)",
+              "body": "Dados w = 0.1, b = 0, η = 0.1, x = 4, y = 0 y p = sigmoid(0.4) ≈ 0.599. dz = 0.599 − 0 = 0.599. dw = 0.599 × 4 = 2.396. db = 0.599. w_new = 0.1 − 0.1 × 2.396 = 0.1 − 0.2396 = −0.1396. b_new = 0 − 0.1 × 0.599 = −0.0599. Comprobación: z nueva = 4 × (−0.1396) + (−0.0599) = −0.6183, y sigmoid(−0.6183) ≈ 0.350 < 0.599, así que p para x = 4 disminuye. La etiqueta es 0, así que la actualización debía empujar p hacia abajo."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper C §III.5 (y = 1)",
+              "body": "Dados w = 0.3, b = 0, η = 0.1, x = 2, y = 1 y p = sigmoid(0.6) ≈ 0.646. dz = 0.646 − 1 = −0.354. dw = −0.354 × 2 = −0.708. db = −0.354. w_new = 0.3 − 0.1 × (−0.708) = 0.3 + 0.0708 = 0.3708. b_new = 0 + 0.0354 = 0.0354. Comprobación: z nueva = 2 × 0.3708 + 0.0354 = 0.777, y sigmoid(0.777) ≈ 0.685 > 0.646, así que p para x = 2 aumenta porque la etiqueta es 1."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Paper",
+                "p",
+                "dz = p − y",
+                "dw = dz·x",
+                "db",
+                "w_new",
+                "b_new",
+                "dirección de p"
+              ],
+              "rows": [
+                [
+                  "B",
+                  "0.599",
+                  "0.599",
+                  "2.396",
+                  "0.599",
+                  "−0.1396",
+                  "−0.0599",
+                  "disminuye"
+                ],
+                [
+                  "C",
+                  "0.646",
+                  "−0.354",
+                  "−0.708",
+                  "−0.354",
+                  "0.3708",
+                  "0.0354",
+                  "aumenta"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: errores de signo",
+              "text": "La actualización es w_new = w − η·dw, así que un dw negativo aumenta w. Si la dirección de p contradice el signo de y (y = 1 pero p baja), cometiste un error de signo en algún sitio: revisa primero dz y después el signo menos."
+            },
+            {
+              "type": "p",
+              "text": "Por último, lee el enunciado del examen: pide «calcular dz, dw, db, w_new, b_new y decir si p aumenta o disminuye». Da cinco líneas etiquetadas más la frase de dirección; eso coincide uno a uno con la solución."
+            }
           ]
         }
       ],
       "definitions": [
-        {"term": "logistic regression (regresión logística)", "definition": "Un modelo de clasificación binaria que calcula z = w·x + b y lo pasa por la sigmoide para obtener una probabilidad de la clase 1."},
-        {"term": "logit z (logit)", "definition": "La puntuación lineal w·x + b antes de la sigmoide; la frontera de decisión es z = 0."},
-        {"term": "sigmoid function (función sigmoide)", "definition": "σ(z) = 1/(1 + e^(−z)), una función creciente y suave con rango (0, 1) y derivada σ(z)(1 − σ(z))."},
-        {"term": "binary cross-entropy (entropía cruzada binaria)", "definition": "La pérdida L = −[y·ln p + (1 − y)·ln(1 − p)] que penaliza una probabilidad baja en la clase verdadera."},
-        {"term": "gradient descent (descenso de gradiente)", "definition": "Un método de optimización iterativo que cambia cada parámetro un paso pequeño en sentido opuesto a su gradiente: w ← w − η·dw."},
-        {"term": "learning rate η (tasa de aprendizaje)", "definition": "El tamaño de paso positivo que escala cada actualización de parámetro."},
-        {"term": "error term dz (término de error)", "definition": "La derivada dL/dz de la entropía cruzada binaria a través de la sigmoide; se simplifica a dz = p − y."}
+        {
+          "term": "logistic regression (regresión logística)",
+          "definition": "Un modelo de clasificación binaria que calcula z = w·x + b y lo pasa por la sigmoide para obtener una probabilidad de la clase 1."
+        },
+        {
+          "term": "logit z (puntuación lineal)",
+          "definition": "La puntuación lineal w·x + b antes de la sigmoide; la frontera de decisión es z = 0."
+        },
+        {
+          "term": "sigmoid function (función sigmoide)",
+          "definition": "σ(z) = 1/(1 + e^(−z)), una función creciente y suave con rango (0, 1) y derivada σ(z)(1 − σ(z))."
+        },
+        {
+          "term": "binary cross-entropy (entropía cruzada binaria)",
+          "definition": "La pérdida L = −[y·ln p + (1 − y)·ln(1 − p)] que penaliza una probabilidad baja en la clase verdadera."
+        },
+        {
+          "term": "gradient descent (descenso de gradiente)",
+          "definition": "Un método de optimización iterativo que cambia cada parámetro un paso pequeño en sentido opuesto a su gradiente: w ← w − η·dw."
+        },
+        {
+          "term": "learning rate η (tasa de aprendizaje)",
+          "definition": "El tamaño de paso positivo que escala cada actualización de parámetro."
+        },
+        {
+          "term": "error term dz (término de error)",
+          "definition": "La derivada dL/dz de la entropía cruzada binaria a través de la sigmoide; se simplifica a dz = p − y."
+        }
       ],
       "formulas": [
-        {"name": "Modelo logístico", "when": "Paso hacia delante para un ejemplo."},
-        {"name": "Derivada de la sigmoide", "when": "Necesaria para la deducción con la regla de la cadena."},
-        {"name": "Entropía cruzada binaria", "when": "La pérdida cuyo gradiente da dz = p − y."},
-        {"name": "Término de error", "when": "Tras el paso hacia delante y la pérdida; predice que p sube si y = 1 y baja si y = 0."},
-        {"name": "Un paso de descenso de gradiente", "when": "El cálculo exacto que aparece en §III.5 de ambos exámenes."}
+        {
+          "name": "Modelo logístico",
+          "when": "Paso hacia delante para un ejemplo."
+        },
+        {
+          "name": "Derivada de la sigmoide",
+          "when": "Necesaria para la deducción con la regla de la cadena."
+        },
+        {
+          "name": "Entropía cruzada binaria",
+          "when": "La pérdida cuyo gradiente da dz = p − y."
+        },
+        {
+          "name": "Término de error",
+          "when": "Tras el paso hacia delante y la pérdida; predice que p sube si y = 1 y baja si y = 0."
+        },
+        {
+          "name": "Un paso de descenso de gradiente",
+          "when": "El cálculo exacto que aparece en §III.5 de ambos exámenes."
+        }
       ]
     },
     "m11": {
       "sections": [
         {
           "blocks": [
-            {"type": "p", "text": "En el aprendizaje por refuerzo (reinforcement learning, RL), al robot no se le dice la acción correcta. Actúa, observa una recompensa y el siguiente estado, y mejora sus valores de acción a partir de esa experiencia. La retroalimentación es retardada y parcial, a diferencia de un conjunto de datos etiquetado."},
-            {"type": "table", "head": ["Marco", "Qué se da", "Qué se aprende", "Se usa para"], "rows": [
-              ["Aprendizaje supervisado", "características más etiquetas correctas", "una correspondencia a etiquetas o números", "predecir seguridad o tiempo"],
-              ["Aprendizaje por refuerzo", "estados, acciones, recompensas, estados siguientes", "valores de acción Q(s, a) o una política", "elegir acciones a lo largo del tiempo"],
-              ["Búsqueda (UCS / A*)", "un mapa con costes", "la ruta más barata para el objetivo actual", "planificación de rutas"]
-            ]},
-            {"type": "keyval", "items": [
-              {"k": "estado s", "v": "la situación del robot, por ejemplo una intersección de pasillo con batería baja"},
-              {"k": "acción a", "v": "una elección en ese estado, por ejemplo cargar, esperar, moverse"},
-              {"k": "recompensa r", "v": "la retroalimentación numérica inmediata tras la acción"},
-              {"k": "política π", "v": "la regla que elige una acción en cada estado"},
-              {"k": "Q(s, a)", "v": "retorno descontado esperado estimado de tomar a en s y seguir después la política"}
-            ]},
-            {"type": "callout", "title": "Libre de modelo (model-free)", "text": "Q-learning no necesita modelo: actualiza a partir de muestras experimentadas (s, a, r, s') y no necesita las probabilidades de transición entre estados. Paper B §II.5 dice que Q-learning debe conocer todas las probabilidades de transición; esa afirmación es falsa."}
+            {
+              "type": "p",
+              "text": "En el aprendizaje por refuerzo (reinforcement learning, RL), al robot no se le dice la acción correcta. Actúa, observa una recompensa y el siguiente estado, y mejora sus valores de acción a partir de esa experiencia. La retroalimentación es retardada y parcial, a diferencia de un conjunto de datos etiquetado."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Marco",
+                "Qué se da",
+                "Qué se aprende",
+                "Se usa para"
+              ],
+              "rows": [
+                [
+                  "Aprendizaje supervisado",
+                  "características más etiquetas correctas",
+                  "una correspondencia a etiquetas o números",
+                  "predecir seguridad o tiempo"
+                ],
+                [
+                  "Aprendizaje por refuerzo",
+                  "estados, acciones, recompensas, estados siguientes",
+                  "valores de acción Q(s, a) o una política",
+                  "elegir acciones a lo largo del tiempo"
+                ],
+                [
+                  "Búsqueda (UCS / A*)",
+                  "un mapa con costes",
+                  "la ruta más barata para el objetivo actual",
+                  "planificación de rutas"
+                ]
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "estado s",
+                  "v": "la situación del robot, por ejemplo una intersección de pasillo con batería baja"
+                },
+                {
+                  "k": "acción a",
+                  "v": "una elección en ese estado, por ejemplo cargar, esperar, moverse"
+                },
+                {
+                  "k": "recompensa r",
+                  "v": "la retroalimentación numérica inmediata tras la acción"
+                },
+                {
+                  "k": "política π",
+                  "v": "la regla que elige una acción en cada estado"
+                },
+                {
+                  "k": "Q(s, a)",
+                  "v": "retorno descontado esperado estimado de tomar a en s y seguir después la política"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Libre de modelo (model-free)",
+              "text": "Q-learning no necesita modelo: actualiza a partir de muestras experimentadas (s, a, r, s') y no necesita las probabilidades de transición entre estados. Paper B §II.5 dice que Q-learning debe conocer todas las probabilidades de transición; esa afirmación es falsa."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Un valor Q no es solo la recompensa siguiente; es toda la corriente futura, descontada para que las recompensas cercanas cuenten más. El peso lo pone el factor de descuento (discount factor) γ (0 ≤ γ ≤ 1), que controla cuánto contribuyen las recompensas futuras: γ = 0 ignora el futuro, γ = 1 lo mantiene sin descuento."},
-            {"type": "formula", "text": "G_t = r_t + γ·r_(t+1) + γ²·r_(t+2) + γ³·r_(t+3) + …", "note": "El retorno desde el instante t: todas las recompensas futuras, cada una ponderada por γ elevado a su retraso."},
-            {"type": "formula", "text": "Q(s, a) ≈ valor esperado de G_t tras tomar a en s y seguir después la política", "note": "El valor Q resume el futuro, así que es una señal de aprendizaje más potente que la recompensa inmediata sola."},
-            {"type": "example", "title": "Ejemplo resuelto: descontar una corriente de recompensas", "body": "Supón que el robot recibe recompensas 2 ahora, 3 un paso después y 1 dos pasos después, con γ = 0.8. G = 2 + 0.8 × 3 + 0.8² × 1 = 2 + 2.4 + 0.64 = 5.04. Con γ = 0 el retorno sería solo 2; con γ = 0.8 el futuro añade 3.04 más. Ese término futuro extra es exactamente lo que estima el objetivo TD (TD target) de más abajo."},
-            {"type": "list", "items": [
-              "γ = 0: el agente es miope y valora solo la recompensa inmediata.",
-              "γ pequeño (por ejemplo 0.5): dominan las recompensas cercanas, el agente es corto de miras.",
-              "γ cercano a 1 (por ejemplo 0.95): las recompensas lejanas importan casi tanto, el agente es previsor.",
-              "Paper C §I.10: γ controla principalmente la contribución de las recompensas futuras al valor de acción actual."
-            ]},
-            {"type": "callout", "title": "La frase que más se pregunta", "text": "Q(s, a) refleja la recompensa inmediata Y las recompensas futuras descontadas, no solo la recompensa inmediata. Paper C §II.5 afirma que Q refleja solo la recompensa inmediata: es falso."}
+            {
+              "type": "p",
+              "text": "Un valor Q no es solo la recompensa siguiente; es toda la corriente futura, descontada para que las recompensas cercanas cuenten más. El peso lo pone el factor de descuento (discount factor) γ (0 ≤ γ ≤ 1), que controla cuánto contribuyen las recompensas futuras: γ = 0 ignora el futuro, γ = 1 lo mantiene sin descuento."
+            },
+            {
+              "type": "formula",
+              "text": "G_t = r_t + γ·r_(t+1) + γ²·r_(t+2) + γ³·r_(t+3) + …",
+              "note": "El retorno desde el instante t: todas las recompensas futuras, cada una ponderada por γ elevado a su retraso."
+            },
+            {
+              "type": "formula",
+              "text": "Q(s, a) ≈ valor esperado de G_t tras tomar a en s y seguir después la política",
+              "note": "El valor Q resume el futuro, así que es una señal de aprendizaje más potente que la recompensa inmediata sola."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: descontar una corriente de recompensas",
+              "body": "Supón que el robot recibe recompensas 2 ahora, 3 un paso después y 1 dos pasos después, con γ = 0.8. G = 2 + 0.8 × 3 + 0.8² × 1 = 2 + 2.4 + 0.64 = 5.04. Con γ = 0 el retorno sería solo 2; con γ = 0.8 el futuro añade 3.04 más. Ese término futuro extra es exactamente lo que estima el objetivo TD (TD target) de más abajo."
+            },
+            {
+              "type": "list",
+              "items": [
+                "γ = 0: el agente es miope y valora solo la recompensa inmediata.",
+                "γ pequeño (por ejemplo 0.5): dominan las recompensas cercanas, el agente es corto de miras.",
+                "γ cercano a 1 (por ejemplo 0.95): las recompensas lejanas importan casi tanto, el agente es previsor.",
+                "Paper C §I.10: γ controla principalmente la contribución de las recompensas futuras al valor de acción actual."
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "La frase que más se pregunta",
+              "text": "Q(s, a) refleja la recompensa inmediata Y las recompensas futuras descontadas, no solo la recompensa inmediata. Paper C §II.5 afirma que Q refleja solo la recompensa inmediata: es falso."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "p", "text": "Q-learning mejora una entrada tras cada experiencia comparando lo que esperaba con una estimación mejor construida a partir de la recompensa y el estado siguiente. Esa estimación mejor es el objetivo TD (TD target); su diferencia es el error TD (TD error)."},
-            {"type": "formula", "text": "target = r + γ · max sobre a' de Q(s', a')", "note": "Este es el bootstrap de un paso: la recompensa más el mejor valor disponible en el estado siguiente."},
-            {"type": "formula", "text": "Q_new = Q(s, a) + α · (target − Q(s, a))", "note": "α es la tasa de aprendizaje; el paréntesis es el error TD."},
-            {"type": "steps", "title": "Una actualización de Q-learning en cinco pasos", "items": [
-              "Escribe el valor actual Q(s, a).",
-              "Calcula el objetivo: r + γ × next_best, donde next_best = max sobre a' de Q(s', a').",
-              "Calcula el error TD: target − Q(s, a); su signo te dice si Q debe subir o bajar.",
-              "Multiplica el error TD por α y súmalo a la Q antigua.",
-              "Indica el resultado e interprétalo: Q se movió una fracción α del camino hacia el objetivo."
-            ]},
-            {"type": "keyval", "items": [
-              {"k": "Q", "v": "valor de acción antiguo, que se va a actualizar"},
-              {"k": "r", "v": "recompensa inmediata recién recibida"},
-              {"k": "γ", "v": "factor de descuento sobre el valor del estado siguiente"},
-              {"k": "next_best", "v": "máximo Q del estado siguiente, que representa todas las recompensas futuras"},
-              {"k": "α", "v": "tasa de aprendizaje en (0, 1]; cuánto moverse hacia el objetivo"}
-            ]},
-            {"type": "callout", "title": "Trampa: el Q equivocado", "text": "El objetivo es r + γ × next_best: next_best es el mejor Q del estado siguiente, nunca el valor que se está actualizando. El error TD es target − Q(s, a), así que compara el objetivo con el Q ANTIGUO que estás actualizando; el factor γ ya está dentro del objetivo."}
+            {
+              "type": "p",
+              "text": "Q-learning mejora una entrada tras cada experiencia comparando lo que esperaba con una estimación mejor construida a partir de la recompensa y el estado siguiente. Esa estimación mejor es el objetivo TD (TD target); su diferencia es el error TD (TD error)."
+            },
+            {
+              "type": "formula",
+              "text": "target = r + γ · max sobre a' de Q(s', a')",
+              "note": "Este es el bootstrap de un paso: la recompensa más el mejor valor disponible en el estado siguiente."
+            },
+            {
+              "type": "formula",
+              "text": "Q_new = Q(s, a) + α · (target − Q(s, a))",
+              "note": "α es la tasa de aprendizaje; el paréntesis es el error TD."
+            },
+            {
+              "type": "steps",
+              "title": "Una actualización de Q-learning en cinco pasos",
+              "items": [
+                "Escribe el valor actual Q(s, a).",
+                "Calcula el objetivo: r + γ × next_best, donde next_best = max sobre a' de Q(s', a').",
+                "Calcula el error TD: target − Q(s, a); su signo te dice si Q debe subir o bajar.",
+                "Multiplica el error TD por α y súmalo a la Q antigua.",
+                "Indica el resultado e interprétalo: Q se movió una fracción α del camino hacia el objetivo."
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "Q",
+                  "v": "valor de acción antiguo, que se va a actualizar"
+                },
+                {
+                  "k": "r",
+                  "v": "recompensa inmediata recién recibida"
+                },
+                {
+                  "k": "γ",
+                  "v": "factor de descuento sobre el valor del estado siguiente"
+                },
+                {
+                  "k": "next_best",
+                  "v": "máximo Q del estado siguiente, que representa todas las recompensas futuras"
+                },
+                {
+                  "k": "α",
+                  "v": "tasa de aprendizaje en (0, 1]; cuánto moverse hacia el objetivo"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: el Q equivocado",
+              "text": "El objetivo es r + γ × next_best: next_best es el mejor Q del estado siguiente, nunca el valor que se está actualizando. El error TD es target − Q(s, a), así que compara el objetivo con el Q ANTIGUO que estás actualizando; el factor γ ya está dentro del objetivo."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Ejemplo resuelto: actualización de Paper B", "body": "Dados Q = 1.5, r = 2.0, γ = 0.8, next_best = 5.0, α = 0.25. Paso 1, objetivo: r + γ × next_best = 2.0 + 0.8 × 5.0 = 2.0 + 4.0 = 6.0. Paso 2, error TD: 6.0 − 1.5 = 4.5. Paso 3, actualización: Q_new = 1.5 + 0.25 × 4.5 = 1.5 + 1.125 = 2.625. El error TD es positivo, así que Q aumenta hacia el objetivo 6.0; α = 0.25 lo mueve una cuarta parte del camino."},
-            {"type": "steps", "title": "Cómo presentar la respuesta", "items": [
-              "target = 2.0 + 0.8 × 5.0 = 6.0.",
-              "error TD = target − Q = 6.0 − 1.5 = 4.5.",
-              "Q_new = 1.5 + 0.25 × 4.5 = 2.625.",
-              "Salida impresa del código del examen: 6.0 2.625 (una sola línea, con un espacio)."
-            ]},
-            {"type": "p", "text": "La aritmética es siempre las mismas tres sustituciones: multiplica next_best por γ, suma r y luego mueve Q α veces la brecha. Practica hasta que puedas producir primero la línea del objetivo; la solución da la mayor parte del crédito a esa línea."},
-            {"type": "callout", "title": "Tres líneas, tres puntos", "text": "La pregunta de cálculo del examen da puntos por el objetivo, el error TD y la Q final. Escribe las tres líneas aunque 1.5 + 1.125 se pueda hacer mentalmente."}
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: actualización de Paper B",
+              "body": "Dados Q = 1.5, r = 2.0, γ = 0.8, next_best = 5.0, α = 0.25. Paso 1, objetivo: r + γ × next_best = 2.0 + 0.8 × 5.0 = 2.0 + 4.0 = 6.0. Paso 2, error TD: 6.0 − 1.5 = 4.5. Paso 3, actualización: Q_new = 1.5 + 0.25 × 4.5 = 1.5 + 1.125 = 2.625. El error TD es positivo, así que Q aumenta hacia el objetivo 6.0; α = 0.25 lo mueve una cuarta parte del camino."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo presentar la respuesta",
+              "items": [
+                "target = 2.0 + 0.8 × 5.0 = 6.0.",
+                "error TD = target − Q = 6.0 − 1.5 = 4.5.",
+                "Q_new = 1.5 + 0.25 × 4.5 = 2.625.",
+                "Salida impresa del código del examen: 6.0 2.625 (una sola línea, con un espacio)."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "La aritmética es siempre las mismas tres sustituciones: multiplica next_best por γ, suma r y luego mueve Q α veces la brecha. Practica hasta que puedas producir primero la línea del objetivo; la solución da la mayor parte del crédito a esa línea."
+            },
+            {
+              "type": "callout",
+              "title": "Tres líneas, tres puntos",
+              "text": "La pregunta de cálculo del examen da puntos por el objetivo, el error TD y la Q final. Escribe las tres líneas aunque 1.5 + 1.125 se pueda hacer mentalmente."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "example", "title": "Ejemplo resuelto: actualización de Paper C", "body": "Dados Q = 3.0, r = 0.0, γ = 0.8, next_best = 5.0, α = 0.5. target = 0.0 + 0.8 × 5.0 = 4.0. error TD = 4.0 − 3.0 = 1.0. Q_new = 3.0 + 0.5 × 1.0 = 3.5. Error TD positivo, así que Q aumenta; α = 0.5 lo mueve a medio camino de 3.0 a 4.0. La salida impresa del examen es 4.0 3.5."},
-            {"type": "example", "title": "Ejemplo resuelto: dos actualizaciones consecutivas", "body": "Supón que la misma transición se experimenta otra vez con el valor actualizado: Q = 3.5, r = 0.0, γ = 0.8, next_best = 5.0, α = 0.5. target = 4.0 otra vez, error TD = 0.5, Q_new = 3.5 + 0.5 × 0.5 = 3.75. El mismo objetivo acerca Q cada vez más: 3.0, luego 3.5 y luego 3.75, acercándose a 4.0. Por eso repetir la experiencia basta para aprender los valores."},
-            {"type": "table", "head": ["Paper", "Q", "r", "γ", "next_best", "α", "target", "error TD", "Q_new"], "rows": [
-              ["B", "1.5", "2.0", "0.8", "5.0", "0.25", "6.0", "4.5", "2.625"],
-              ["C", "3.0", "0.0", "0.8", "5.0", "0.5", "4.0", "1.0", "3.5"]
-            ]},
-            {"type": "callout", "title": "Regla de dirección", "text": "Si target > Q, el error TD es positivo y Q aumenta; si target < Q, Q disminuye. El tamaño del paso es α veces el error TD, así que α = 1 salta directamente al objetivo y un α pequeño aprende despacio."}
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: actualización de Paper C",
+              "body": "Dados Q = 3.0, r = 0.0, γ = 0.8, next_best = 5.0, α = 0.5. target = 0.0 + 0.8 × 5.0 = 4.0. error TD = 4.0 − 3.0 = 1.0. Q_new = 3.0 + 0.5 × 1.0 = 3.5. Error TD positivo, así que Q aumenta; α = 0.5 lo mueve a medio camino de 3.0 a 4.0. La salida impresa del examen es 4.0 3.5."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: dos actualizaciones consecutivas",
+              "body": "Supón que la misma transición se experimenta otra vez con el valor actualizado: Q = 3.5, r = 0.0, γ = 0.8, next_best = 5.0, α = 0.5. target = 4.0 otra vez, error TD = 0.5, Q_new = 3.5 + 0.5 × 0.5 = 3.75. El mismo objetivo acerca Q cada vez más: 3.0, luego 3.5 y luego 3.75, acercándose a 4.0. Por eso repetir la experiencia basta para aprender los valores."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Paper",
+                "Q",
+                "r",
+                "γ",
+                "next_best",
+                "α",
+                "target",
+                "error TD",
+                "Q_new"
+              ],
+              "rows": [
+                [
+                  "B",
+                  "1.5",
+                  "2.0",
+                  "0.8",
+                  "5.0",
+                  "0.25",
+                  "6.0",
+                  "4.5",
+                  "2.625"
+                ],
+                [
+                  "C",
+                  "3.0",
+                  "0.0",
+                  "0.8",
+                  "5.0",
+                  "0.5",
+                  "4.0",
+                  "1.0",
+                  "3.5"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Regla de dirección",
+              "text": "Si target > Q, el error TD es positivo y Q aumenta; si target < Q, Q disminuye. El tamaño del paso es α veces el error TD, así que α = 1 salta directamente al objetivo y un α pequeño aprende despacio."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "table", "head": ["Símbolo", "Nombre", "Qué controla en la actualización"], "rows": [
-              ["α", "tasa de aprendizaje", "cuánto se mueve Q hacia el objetivo"],
-              ["γ", "factor de descuento", "cuánto cuenta el valor del estado siguiente en el objetivo"],
-              ["r", "recompensa inmediata", "la parte directa del objetivo"],
-              ["next_best", "máximo Q del estado siguiente", "la estimación bootstrap del retorno futuro"]
-            ]},
-            {"type": "list", "items": [
-              "Formato de respuesta: «objetivo = ...; error TD = ...; Q_new = ...; Q aumenta porque el error TD es positivo».",
-              "Para la pregunta de lectura de código, escribe la línea impresa exacta, incluido el .0 final: 6.0 2.625 y 4.0 3.5.",
-              "Si preguntan qué controla γ, di «el peso de las recompensas futuras en el valor de acción actual», no «el tamaño de la recompensa».",
-              "Si preguntan si Q-learning necesita probabilidades de transición, di que no: aprende de muestras experimentadas (libre de modelo)."
-            ]},
-            {"type": "callout", "title": "Trampa: olvidar el futuro", "text": "El error más común es calcular Q_new = Q + α·(r − Q), que ignora γ·next_best y trata Q como solo recompensa inmediata. Todo el sentido de Q-learning es que el objetivo incluye el valor futuro descontado."},
-            {"type": "p", "text": "En la pregunta integrada (Paper B §V.1 (vi), Paper C §V.1 (vi)): el aprendizaje por refuerzo estima Q(s, a) a partir de recompensas observadas y del retorno futuro, y después el robot elige la acción con el mayor Q. Se diferencia de la búsqueda en que los valores se aprenden de la experiencia en lugar de calcularse a partir de un mapa conocido."}
+            {
+              "type": "table",
+              "head": [
+                "Símbolo",
+                "Nombre",
+                "Qué controla en la actualización"
+              ],
+              "rows": [
+                [
+                  "α",
+                  "tasa de aprendizaje",
+                  "cuánto se mueve Q hacia el objetivo"
+                ],
+                [
+                  "γ",
+                  "factor de descuento",
+                  "cuánto cuenta el valor del estado siguiente en el objetivo"
+                ],
+                [
+                  "r",
+                  "recompensa inmediata",
+                  "la parte directa del objetivo"
+                ],
+                [
+                  "next_best",
+                  "máximo Q del estado siguiente",
+                  "la estimación bootstrap del retorno futuro"
+                ]
+              ]
+            },
+            {
+              "type": "list",
+              "items": [
+                "Formato de respuesta: «objetivo = ...; error TD = ...; Q_new = ...; Q aumenta porque el error TD es positivo».",
+                "Para la pregunta de lectura de código, escribe la línea impresa exacta, incluido el .0 final: 6.0 2.625 y 4.0 3.5.",
+                "Si preguntan qué controla γ, di «el peso de las recompensas futuras en el valor de acción actual», no «el tamaño de la recompensa».",
+                "Si preguntan si Q-learning necesita probabilidades de transición, di que no: aprende de muestras experimentadas (libre de modelo)."
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: olvidar el futuro",
+              "text": "El error más común es calcular Q_new = Q + α·(r − Q), que ignora γ·next_best y trata Q como solo recompensa inmediata. Todo el sentido de Q-learning es que el objetivo incluye el valor futuro descontado."
+            },
+            {
+              "type": "p",
+              "text": "En la pregunta integrada (Paper B §V.1 (vi), Paper C §V.1 (vi)): el aprendizaje por refuerzo estima Q(s, a) a partir de recompensas observadas y del retorno futuro, y después el robot elige la acción con el mayor Q. Se diferencia de la búsqueda en que los valores se aprenden de la experiencia en lugar de calcularse a partir de un mapa conocido."
+            }
           ]
         }
       ],
       "definitions": [
-        {"term": "reinforcement learning (aprendizaje por refuerzo)", "definition": "Aprender a actuar a partir de la interacción con un entorno, usando recompensas y estados siguientes en lugar de acciones correctas etiquetadas."},
-        {"term": "reward r (recompensa)", "definition": "La retroalimentación numérica inmediata que el agente recibe tras realizar una acción en un estado."},
-        {"term": "return (retorno)", "definition": "La suma descontada de recompensas futuras a partir de un instante, G = r + γr' + γ²r'' + …"},
-        {"term": "discount factor γ (factor de descuento)", "definition": "Un valor en [0, 1] que pondera las recompensas futuras frente a las inmediatas (γ = 1 las mantiene sin descuento, γ = 0 las ignora); controla qué tan previsor es el agente."},
-        {"term": "Q-value Q(s, a) (valor Q)", "definition": "El retorno descontado esperado estimado de tomar la acción a en el estado s y seguir después la política del agente."},
-        {"term": "TD target (objetivo TD)", "definition": "La estimación de un paso r + γ·max Q(s', a') hacia la que se mueve el valor Q actual."},
-        {"term": "TD error (error TD)", "definition": "target − Q(s, a): la diferencia entre la nueva estimación y el valor antiguo."},
-        {"term": "learning rate α (tasa de aprendizaje)", "definition": "Un valor en (0, 1] que fija cuánto se mueve Q(s, a) hacia el objetivo TD en una actualización."}
+        {
+          "term": "reinforcement learning (aprendizaje por refuerzo)",
+          "definition": "Aprender a actuar a partir de la interacción con un entorno, usando recompensas y estados siguientes en lugar de acciones correctas etiquetadas."
+        },
+        {
+          "term": "reward r (recompensa)",
+          "definition": "La retroalimentación numérica inmediata que el agente recibe tras realizar una acción en un estado."
+        },
+        {
+          "term": "return (retorno)",
+          "definition": "La suma descontada de recompensas futuras a partir de un instante, G = r + γr' + γ²r'' + …"
+        },
+        {
+          "term": "discount factor γ (factor de descuento)",
+          "definition": "Un valor en [0, 1] que pondera las recompensas futuras frente a las inmediatas (γ = 1 las mantiene sin descuento, γ = 0 las ignora); controla qué tan previsor es el agente."
+        },
+        {
+          "term": "Q-value Q(s, a) (valor Q)",
+          "definition": "El retorno descontado esperado estimado de tomar la acción a en el estado s y seguir después la política del agente."
+        },
+        {
+          "term": "TD target (objetivo TD)",
+          "definition": "La estimación de un paso r + γ·max Q(s', a') hacia la que se mueve el valor Q actual."
+        },
+        {
+          "term": "TD error (error TD)",
+          "definition": "target − Q(s, a): la diferencia entre la nueva estimación y el valor antiguo."
+        },
+        {
+          "term": "learning rate α (tasa de aprendizaje)",
+          "definition": "Un valor en (0, 1] que fija cuánto se mueve Q(s, a) hacia el objetivo TD en una actualización."
+        }
       ],
       "formulas": [
-        {"name": "Retorno descontado", "when": "Para definir qué estima un valor Q."},
-        {"name": "Definición del valor Q", "when": "Para explicar por qué Q contiene recompensas futuras."},
-        {"name": "Objetivo TD", "when": "La estimación bootstrap usada en cada actualización; next_best hace el papel del máximo."},
-        {"name": "Actualización de Q-learning", "when": "Una actualización tras una transición experimentada; el examen da Q, r, γ, next_best y α."}
+        {
+          "name": "Retorno descontado",
+          "when": "Para definir qué estima un valor Q."
+        },
+        {
+          "name": "Definición del valor Q",
+          "when": "Para explicar por qué Q contiene recompensas futuras."
+        },
+        {
+          "name": "Objetivo TD",
+          "when": "La estimación bootstrap usada en cada actualización; next_best hace el papel del máximo."
+        },
+        {
+          "name": "Actualización de Q-learning",
+          "when": "Una actualización tras una transición experimentada; el examen da Q, r, γ, next_best y α."
+        }
       ]
     },
     "m12": {
       "sections": [
         {
           "blocks": [
-            {"type": "p", "text": "Ambos exámenes terminan las secciones escritas con tres preguntas de lectura de código Python de 5 puntos cada una: agente basado en reglas, evaluación probabilística, una actualización de Q-learning (o la ordenación de A* en Paper C). No ejecutas el código; lo lees e informas de lo que escribe print."},
-            {"type": "list", "items": [
-              "Un diccionario que guarda el estado del robot y una función con una cadena de if (prioridad de reglas).",
-              "Una función que usa la probabilidad global y un diccionario de utilidades anidado (utilidad esperada).",
-              "Una comprensión de diccionario más min con una función key (ordenación de A*).",
-              "Tres líneas aritméticas que actualizan Q (Q-learning).",
-              "Cada respuesta: la línea (o líneas) impresas en orden, más un motivo de una frase."
-            ]},
-            {"type": "p", "text": "Cada examen usa tres de estos cuatro arquetipos: la tercera pregunta de código de Paper B es la función de utilidad esperada, mientras que la tercera de Paper C es la ordenación de A*."},
-            {"type": "callout", "title": "Patrón de puntuación", "text": "5 puntos por pregunta de código: normalmente 2 por el primer resultado impreso, 2 por el segundo y 1 por la explicación. La salida exacta da los puntos; una idea correcta con salida equivocada aún puede dar el punto de la explicación."},
-            {"type": "p", "text": "Formato de respuesta: copia la salida exactamente, una línea por cada print, en orden. Las cadenas se imprimen sin comillas (move, charge), los números se imprimen con punto decimal (6.0), y print(a, b) pone un espacio entre a y b en una sola línea."}
+            {
+              "type": "p",
+              "text": "Ambos exámenes terminan las secciones escritas con tres preguntas de lectura de código Python de 5 puntos cada una: agente basado en reglas, evaluación probabilística, una actualización de Q-learning (o la ordenación de A* en Paper C). No ejecutas el código; lo lees e informas de lo que escribe print."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Un diccionario que guarda el estado del robot y una función con una cadena de if (prioridad de reglas).",
+                "Una función que usa la probabilidad global y un diccionario de utilidades anidado (utilidad esperada).",
+                "Una comprensión de diccionario más min con una función key (ordenación de A*).",
+                "Tres líneas aritméticas que actualizan Q (Q-learning).",
+                "Cada respuesta: la línea (o líneas) impresas en orden, más un motivo de una frase."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Cada examen usa tres de estos cuatro arquetipos: la tercera pregunta de código de Paper B es la función de utilidad esperada, mientras que la tercera de Paper C es la ordenación de A*."
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de puntuación",
+              "text": "5 puntos por pregunta de código: normalmente 2 por el primer resultado impreso, 2 por el segundo y 1 por la explicación. La salida exacta da los puntos; una idea correcta con salida equivocada aún puede dar el punto de la explicación."
+            },
+            {
+              "type": "p",
+              "text": "Formato de respuesta: copia la salida exactamente, una línea por cada print, en orden. Las cadenas se imprimen sin comillas (move, charge), los números se imprimen con punto decimal (6.0), y print(a, b) pone un espacio entre a y b en una sola línea."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "steps", "title": "El método repetible", "items": [
-              "Copia el estado inicial: escribe los valores del diccionario (y las constantes globales, como p_rain o gamma) en una esquina del espacio de respuesta.",
-              "Traza de arriba abajo, línea a línea; tras cada asignación escribe el nuevo valor en una tabla.",
-              "En una llamada a función, anota el valor del argumento, salta a la función y detente en el momento en que se ejecuta un return.",
-              "Para cada if de una cadena de if, evalúa las condiciones en el orden del código; gana la primera rama verdadera, así que las ramas posteriores nunca se alcanzan.",
-              "En una comprensión de diccionario, evalúa la expresión para cada clave en orden de inserción y después aplica la función key (por ejemplo, min sobre las puntuaciones).",
-              "Formatea los valores impresos exactamente: los argumentos separados por comas forman una línea con espacios; los flotantes conservan .0; los diccionarios se imprimen en orden de inserción."
-            ]},
-            {"type": "table", "head": ["Línea / paso", "Estado", "Qué ocurre", "¿Impreso?"], "rows": [
-              ["state = {...}", "battery_low = 0, person_ahead = 0", "inicializa el diccionario", "no"],
-              ["print(action(state))", "sin cambios", "llamada 1: ambas condiciones falsas, devuelve move", "move"],
-              ["state[\"battery_low\"] = 1", "battery_low = 1", "mutación tras la primera llamada", "no"],
-              ["print(action(state))", "battery_low = 1", "llamada 2: el primer if es verdadero, devuelve charge", "charge"]
-            ]},
-            {"type": "callout", "title": "Escribe la tabla", "text": "Una tabla de estado convierte el trazado en llevar la contabilidad. Hacerlo de cabeza es donde se falla la segunda salida impresa, porque la línea de mutación entre las dos llamadas se pasa por alto con facilidad."},
-            {"type": "p", "text": "El patrón de dos llamadas es universal en estas preguntas: llamada, mutación del diccionario, otra llamada. La segunda llamada ve el estado mutado salvo que el programa reasigne un diccionario nuevo. Comprueba la línea de mutación exacta y qué claves cambia."}
+            {
+              "type": "steps",
+              "title": "El método repetible",
+              "items": [
+                "Copia el estado inicial: escribe los valores del diccionario (y las constantes globales, como p_rain o gamma) en una esquina del espacio de respuesta.",
+                "Traza de arriba abajo, línea a línea; tras cada asignación escribe el nuevo valor en una tabla.",
+                "En una llamada a función, anota el valor del argumento, salta a la función y detente en el momento en que se ejecuta un return.",
+                "Para cada if de una cadena de if, evalúa las condiciones en el orden del código; gana la primera rama verdadera, así que las ramas posteriores nunca se alcanzan.",
+                "En una comprensión de diccionario, evalúa la expresión para cada clave en orden de inserción y después aplica la función key (por ejemplo, min sobre las puntuaciones).",
+                "Formatea los valores impresos exactamente: los argumentos separados por comas forman una línea con espacios; los flotantes conservan .0; los diccionarios se imprimen en orden de inserción."
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Línea / paso",
+                "Estado",
+                "Qué ocurre",
+                "¿Impreso?"
+              ],
+              "rows": [
+                [
+                  "state = {...}",
+                  "battery_low = 0, person_ahead = 0",
+                  "inicializa el diccionario",
+                  "no"
+                ],
+                [
+                  "print(action(state))",
+                  "sin cambios",
+                  "llamada 1: ambas condiciones falsas, devuelve move",
+                  "move"
+                ],
+                [
+                  "state[\"battery_low\"] = 1",
+                  "battery_low = 1",
+                  "mutación tras la primera llamada",
+                  "no"
+                ],
+                [
+                  "print(action(state))",
+                  "battery_low = 1",
+                  "llamada 2: el primer if es verdadero, devuelve charge",
+                  "charge"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Escribe la tabla",
+              "text": "Una tabla de estado convierte el trazado en llevar la contabilidad. Hacerlo de cabeza es donde se falla la segunda salida impresa, porque la línea de mutación entre las dos llamadas se pasa por alto con facilidad."
+            },
+            {
+              "type": "p",
+              "text": "El patrón de dos llamadas es universal en estas preguntas: llamada, mutación del diccionario, otra llamada. La segunda llamada ve el estado mutado salvo que el programa reasigne un diccionario nuevo. Comprueba la línea de mutación exacta y qué claves cambia."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "code", "caption": "Paper B §IV.1: la batería se comprueba antes que la persona"},
-            {"type": "code", "caption": "Paper C §IV.1: la persona se comprueba antes que la batería"},
-            {"type": "example", "title": "Ejemplo resuelto: traza los dos agentes de reglas", "body": "Paper B: inicialmente battery_low = 0 y person_ahead = 0, así que ambos if son falsos y la función devuelve move. Tras battery_low = 1, el primer if es verdadero y la función devuelve charge: la salida impresa es move y después charge. Paper C: al principio ambos indicadores valen 1, pero person_ahead se comprueba primero, así que se devuelve stop; tras person_ahead = 0 el primer if es falso y battery_low = 1 devuelve charge: la salida impresa es stop y después charge."},
-            {"type": "callout", "title": "Trampa: la prioridad es el orden de las líneas", "text": "No decidas la prioridad por lo que parezca más importante (una persona suele ganar a una batería). La regla evaluada es la primera coincidencia en el orden del código. Paper B comprueba primero la batería; Paper C comprueba primero a la persona. Nunca reordenes los if al trazar."}
+            {
+              "type": "code",
+              "caption": "Paper B §IV.1: la batería se comprueba antes que la persona"
+            },
+            {
+              "type": "code",
+              "caption": "Paper C §IV.1: la persona se comprueba antes que la batería"
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: traza los dos agentes de reglas",
+              "body": "Paper B: inicialmente battery_low = 0 y person_ahead = 0, así que ambos if son falsos y la función devuelve move. Tras battery_low = 1, el primer if es verdadero y la función devuelve charge: la salida impresa es move y después charge. Paper C: al principio ambos indicadores valen 1, pero person_ahead se comprueba primero, así que se devuelve stop; tras person_ahead = 0 el primer if es falso y battery_low = 1 devuelve charge: la salida impresa es stop y después charge."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: la prioridad es el orden de las líneas",
+              "text": "No decidas la prioridad por lo que parezca más importante (una persona suele ganar a una batería). La regla evaluada es la primera coincidencia en el orden del código. Paper B comprueba primero la batería; Paper C comprueba primero a la persona. Nunca reordenes los if al trazar."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "code", "caption": "Paper C §IV.2: ordena los candidatos de A*"},
-            {"type": "table", "head": ["nombre", "(g, h)", "puntuación = g + h"], "rows": [
-              ["A", "(2, 5)", "7"],
-              ["B", "(4, 2)", "6"],
-              ["C", "(3, 4)", "7"]
-            ]},
-            {"type": "steps", "title": "Traza la comprensión y min", "items": [
-              "nodes tiene orden de inserción A, B, C y cada valor es una tupla (g, h).",
-              "La comprensión desempaqueta cada tupla: name, (g, h) in nodes.items().",
-              "Calcula g + h para cada una: A 7, B 6, C 7; scores es un diccionario nuevo con el mismo orden.",
-              "min(scores) compararía las claves como cadenas; min(scores, key=scores.get) compara las puntuaciones.",
-              "La puntuación menor es 6 para B, así que best es B."
-            ]},
-            {"type": "example", "title": "Ejemplo resuelto: salida impresa exacta", "body": "print(scores) imprime el diccionario con comillas simples y en orden de inserción: {'A': 7, 'B': 6, 'C': 7}. print(best) imprime B. Explicación: B tiene el menor f = g + h = 6, y A* expande el nodo de la frontera (frontier) con el menor f, así que B tiene la máxima prioridad."},
-            {"type": "callout", "title": "Trampa: min sin key", "text": "min(scores) devuelve la CLAVE menor ('A'), no la clave con la puntuación menor. Con key=scores.get la comparación usa los valores de puntuación, así que la respuesta es B. Fíjate también en que la salida del diccionario conserva el orden de inserción A, B, C, no el orden alfabético ni el ordenado por puntuaciones."},
-            {"type": "p", "text": "Si dos puntuaciones empatan en el mínimo, min devuelve la primera en orden de iteración. Aquí B es único (6), pero si A y C hubieran empatado en 7, se imprimiría la clave que aparece antes. Los empates son raros en el examen, pero merece la pena conocer la regla."}
+            {
+              "type": "code",
+              "caption": "Paper C §IV.2: ordena los candidatos de A*"
+            },
+            {
+              "type": "table",
+              "head": [
+                "nombre",
+                "(g, h)",
+                "puntuación = g + h"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "(2, 5)",
+                  "7"
+                ],
+                [
+                  "B",
+                  "(4, 2)",
+                  "6"
+                ],
+                [
+                  "C",
+                  "(3, 4)",
+                  "7"
+                ]
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Traza la comprensión y min",
+              "items": [
+                "nodes tiene orden de inserción A, B, C y cada valor es una tupla (g, h).",
+                "La comprensión desempaqueta cada tupla: name, (g, h) in nodes.items().",
+                "Calcula g + h para cada una: A 7, B 6, C 7; scores es un diccionario nuevo con el mismo orden.",
+                "min(scores) compararía las claves como cadenas; min(scores, key=scores.get) compara las puntuaciones.",
+                "La puntuación menor es 6 para B, así que best es B."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: salida impresa exacta",
+              "body": "print(scores) imprime el diccionario con comillas simples y en orden de inserción: {'A': 7, 'B': 6, 'C': 7}. print(best) imprime B. Explicación: B tiene el menor f = g + h = 6, y A* expande el nodo de la frontera (frontier) con el menor f, así que B tiene la máxima prioridad."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: min sin key",
+              "text": "min(scores) devuelve la CLAVE menor ('A'), no la clave con la puntuación menor. Con key=scores.get la comparación usa los valores de puntuación, así que la respuesta es B. Fíjate también en que la salida del diccionario conserva el orden de inserción A, B, C, no el orden alfabético ni el ordenado por puntuaciones."
+            },
+            {
+              "type": "p",
+              "text": "Si dos puntuaciones empatan en el mínimo, min devuelve la primera en orden de iteración. Aquí B es único (6), pero si A y C hubieran empatado en 7, se imprimiría la clave que aparece antes. Los empates son raros en el examen, pero merece la pena conocer la regla."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "code", "caption": "Paper B §IV.2: utilidad esperada de dos rutas"},
-            {"type": "example", "title": "Ejemplo resuelto: salida de la EU", "body": "p_rain es global y vale 0.6. EU(\"outdoor\") = 0.6 × 3 + 0.4 × 10 = 1.8 + 4.0 = 5.8. EU(\"corridor\") = 0.6 × 8 + 0.4 × 6 = 4.8 + 2.4 = 7.2. Los dos argumentos de print están separados por una coma, así que la única línea impresa es 5.8 7.2. El pasillo tiene la EU más alta, así que es la mejor ruta."},
-            {"type": "code", "caption": "Paper C §IV.3: una actualización de Q-learning"},
-            {"type": "example", "title": "Ejemplo resuelto: salida de Q-learning", "body": "target = 0.0 + 0.8 × 5.0 = 4.0. Después Q = 3.0 + 0.5 × (4.0 − 3.0) = 3.0 + 0.5 = 3.5. print(target, Q) imprime 4.0 3.5 en una línea. La versión de Paper B (Q = 1.5, r = 2.0, alpha = 0.25) da target = 2.0 + 0.8 × 5.0 = 6.0 y Q = 1.5 + 0.25 × (6.0 − 1.5) = 2.625, impreso como 6.0 2.625."},
-            {"type": "table", "head": ["Paper", "Programa", "Salida impresa exacta"], "rows": [
-              ["B", "agente de reglas", "move y después charge (dos líneas)"],
-              ["B", "funciones EU", "5.8 7.2"],
-              ["B", "actualización de Q", "6.0 2.625"],
-              ["C", "agente de reglas", "stop y después charge (dos líneas)"],
-              ["C", "ordenación de A*", "{'A': 7, 'B': 6, 'C': 7} y después B"],
-              ["C", "actualización de Q", "4.0 3.5"]
-            ]},
-            {"type": "callout", "title": "Trampa: formato de Python", "text": "Los flotantes se imprimen con punto decimal, así que el target es 6.0 o 4.0, no 6 ni 4. Los argumentos separados por comas forman una línea con un espacio, no dos líneas. Las cadenas se imprimen sin comillas, pero las claves del diccionario se imprimen con comillas simples."}
+            {
+              "type": "code",
+              "caption": "Paper B §IV.2: utilidad esperada de dos rutas"
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: salida de la EU",
+              "body": "p_rain es global y vale 0.6. EU(\"outdoor\") = 0.6 × 3 + 0.4 × 10 = 1.8 + 4.0 = 5.8. EU(\"corridor\") = 0.6 × 8 + 0.4 × 6 = 4.8 + 2.4 = 7.2. Los dos argumentos de print están separados por una coma, así que la única línea impresa es 5.8 7.2. El pasillo tiene la EU más alta, así que es la mejor ruta."
+            },
+            {
+              "type": "code",
+              "caption": "Paper C §IV.3: una actualización de Q-learning"
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: salida de Q-learning",
+              "body": "target = 0.0 + 0.8 × 5.0 = 4.0. Después Q = 3.0 + 0.5 × (4.0 − 3.0) = 3.0 + 0.5 = 3.5. print(target, Q) imprime 4.0 3.5 en una línea. La versión de Paper B (Q = 1.5, r = 2.0, alpha = 0.25) da target = 2.0 + 0.8 × 5.0 = 6.0 y Q = 1.5 + 0.25 × (6.0 − 1.5) = 2.625, impreso como 6.0 2.625."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Paper",
+                "Programa",
+                "Salida impresa exacta"
+              ],
+              "rows": [
+                [
+                  "B",
+                  "agente de reglas",
+                  "move y después charge (dos líneas)"
+                ],
+                [
+                  "B",
+                  "funciones EU",
+                  "5.8 7.2"
+                ],
+                [
+                  "B",
+                  "actualización de Q",
+                  "6.0 2.625"
+                ],
+                [
+                  "C",
+                  "agente de reglas",
+                  "stop y después charge (dos líneas)"
+                ],
+                [
+                  "C",
+                  "ordenación de A*",
+                  "{'A': 7, 'B': 6, 'C': 7} y después B"
+                ],
+                [
+                  "C",
+                  "actualización de Q",
+                  "4.0 3.5"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: formato de Python",
+              "text": "Los flotantes se imprimen con punto decimal, así que el target es 6.0 o 4.0, no 6 ni 4. Los argumentos separados por comas forman una línea con un espacio, no dos líneas. Las cadenas se imprimen sin comillas, pero las claves del diccionario se imprimen con comillas simples."
+            }
           ]
         },
         {
           "blocks": [
-            {"type": "table", "head": ["Sección", "Puntos", "Preguntas", "Tiempo objetivo"], "rows": [
-              ["I Elección múltiple", "20", "10 × 2", "16–18 min"],
-              ["II Verdadero / falso", "10", "5 × 2", "5–6 min"],
-              ["III Cálculos", "35", "5 preguntas", "35–40 min"],
-              ["IV Lectura de código Python", "15", "3 × 5", "12–15 min"],
-              ["V Integrada", "20", "2 × 10", "20–25 min"],
-              ["Revisión y comprobaciones", "—", "—", "5–8 min"]
-            ]},
-            {"type": "formula", "text": "minutos por punto = 120 ÷ 100 = 1.2", "note": "Un test de 2 puntos no debería llevar más de 2–3 minutos; una pregunta integrada de 10 puntos, unos 12 minutos."},
-            {"type": "list", "items": [
-              "Primera pasada: responde todo lo que sepas al momento; marca los ítems difíciles y vuelve a ellos después de la primera vuelta.",
-              "Cálculos: escribe la línea de la fórmula, la línea de sustitución y luego el resultado. Los puntos de método sobreviven a los fallos aritméticos.",
-              "Lectura de código: escribe la tabla de estado y después las líneas de salida exactas; añade el motivo de una frase para el punto final.",
-              "Preguntas integradas: numera las partes (i)–(vi); para cada método da la información usada y el criterio de decisión en una frase.",
-              "Últimos 5 minutos: comprueba que ningún hueco quede sin al menos una fórmula, que las salidas conserven .0 y que las letras del test estén bien pasadas."
-            ]},
-            {"type": "callout", "title": "Nunca dejes un cálculo en blanco", "text": "La guía de corrección da puntos de método por un razonamiento correcto aunque haya un pequeño error aritmético. Un hueco vacío da cero; la fórmula, la línea de probabilidad total o los productos de la EU suelen dar algo."},
-            {"type": "callout", "title": "Si se acaba el tiempo", "text": "Haz primero la sección de 20 puntos de elección múltiple (puntos rápidos), después los cálculos de la sección III (muchos puntos de método), luego las preguntas de código (autocontenidas) y solo al final las respuestas integradas largas. Nunca dejes que un test de 2 puntos consuma más de 2–3 minutos."}
+            {
+              "type": "table",
+              "head": [
+                "Sección",
+                "Puntos",
+                "Preguntas",
+                "Tiempo objetivo"
+              ],
+              "rows": [
+                [
+                  "I Elección múltiple",
+                  "20",
+                  "10 × 2",
+                  "16–18 min"
+                ],
+                [
+                  "II Verdadero / falso",
+                  "10",
+                  "5 × 2",
+                  "5–6 min"
+                ],
+                [
+                  "III Cálculos",
+                  "35",
+                  "5 preguntas",
+                  "35–40 min"
+                ],
+                [
+                  "IV Lectura de código Python",
+                  "15",
+                  "3 × 5",
+                  "12–15 min"
+                ],
+                [
+                  "V Integrada",
+                  "20",
+                  "2 × 10",
+                  "20–25 min"
+                ],
+                [
+                  "Revisión y comprobaciones",
+                  "—",
+                  "—",
+                  "5–8 min"
+                ]
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "minutos por punto = 120 ÷ 100 = 1.2",
+              "note": "Un test de 2 puntos no debería llevar más de 2–3 minutos; una pregunta integrada de 10 puntos, unos 12 minutos."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Primera pasada: responde todo lo que sepas al momento; marca los ítems difíciles y vuelve a ellos después de la primera vuelta.",
+                "Cálculos: escribe la línea de la fórmula, la línea de sustitución y luego el resultado. Los puntos de método sobreviven a los fallos aritméticos.",
+                "Lectura de código: escribe la tabla de estado y después las líneas de salida exactas; añade el motivo de una frase para el punto final.",
+                "Preguntas integradas: numera las partes (i)–(vi); para cada método da la información usada y el criterio de decisión en una frase.",
+                "Últimos 5 minutos: comprueba que ningún hueco quede sin al menos una fórmula, que las salidas conserven .0 y que las letras del test estén bien pasadas."
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Nunca dejes un cálculo en blanco",
+              "text": "La guía de corrección da puntos de método por un razonamiento correcto aunque haya un pequeño error aritmético. Un hueco vacío da cero; la fórmula, la línea de probabilidad total o los productos de la EU suelen dar algo."
+            },
+            {
+              "type": "callout",
+              "title": "Si se acaba el tiempo",
+              "text": "Haz primero la sección de 20 puntos de elección múltiple (puntos rápidos), después los cálculos de la sección III (muchos puntos de método), luego las preguntas de código (autocontenidas) y solo al final las respuestas integradas largas. Nunca dejes que un test de 2 puntos consuma más de 2–3 minutos."
+            }
           ]
         }
       ],
       "definitions": [
-        {"term": "trace table (tabla de traza)", "definition": "Una tabla que enumera cada línea ejecutada junto con los valores actuales de las variables, usada para leer un programa sin ejecutarlo."},
-        {"term": "first-match if-chain (cadena de if con primera coincidencia)", "definition": "Una secuencia de sentencias if en la que la primera rama verdadera se ejecuta y devuelve; las ramas posteriores se saltan."},
-        {"term": "dict comprehension (comprensión de diccionario)", "definition": "Una expresión de una línea {key: value for item in collection} que construye un diccionario nuevo a partir de otro existente."},
-        {"term": "key function (función key)", "definition": "El argumento opcional key= de min/max que asigna a cada candidato el valor usado para comparar (por ejemplo, key=scores.get)."},
-        {"term": "insertion order (orden de inserción)", "definition": "El orden en que se añadieron las claves a un diccionario; Python imprime los diccionarios en ese orden."},
-        {"term": "exact output (salida exacta)", "definition": "Los caracteres que un print escribe realmente: cadenas sin comillas, flotantes con punto decimal y argumentos unidos por un espacio."},
-        {"term": "time budget (presupuesto de tiempo)", "definition": "Los minutos planificados por sección, basados en 120 minutos para 100 puntos y dejando un margen de revisión."}
+        {
+          "term": "trace table (tabla de traza)",
+          "definition": "Una tabla que enumera cada línea ejecutada junto con los valores actuales de las variables, usada para leer un programa sin ejecutarlo."
+        },
+        {
+          "term": "first-match if-chain (cadena de if con primera coincidencia)",
+          "definition": "Una secuencia de sentencias if en la que la primera rama verdadera se ejecuta y devuelve; las ramas posteriores se saltan."
+        },
+        {
+          "term": "dict comprehension (comprensión de diccionario)",
+          "definition": "Una expresión de una línea {key: value for item in collection} que construye un diccionario nuevo a partir de otro existente."
+        },
+        {
+          "term": "key function (función key)",
+          "definition": "El argumento opcional key= de min/max que asigna a cada candidato el valor usado para comparar (por ejemplo, key=scores.get)."
+        },
+        {
+          "term": "insertion order (orden de inserción)",
+          "definition": "El orden en que se añadieron las claves a un diccionario; Python imprime los diccionarios en ese orden."
+        },
+        {
+          "term": "exact output (salida exacta)",
+          "definition": "Los caracteres que un print escribe realmente: cadenas sin comillas, flotantes con punto decimal y argumentos unidos por un espacio."
+        },
+        {
+          "term": "time budget (presupuesto de tiempo)",
+          "definition": "Los minutos planificados por sección, basados en 120 minutos para 100 puntos y dejando un margen de revisión."
+        }
       ],
       "formulas": [
-        {"name": "Presupuesto de tiempo", "when": "Planificar cuánto tiempo dedicar a cada sección y a cada pregunta de 10 puntos."},
-        {"name": "Plantilla de salida de la EU", "when": "Trazar el código de evaluación probabilística de Paper B §IV.2."},
-        {"name": "Plantilla de salida de la actualización de Q", "when": "Trazar el código de Q-learning de §IV.3 de ambos exámenes."}
+        {
+          "name": "Presupuesto de tiempo",
+          "when": "Planificar cuánto tiempo dedicar a cada sección y a cada pregunta de 10 puntos."
+        },
+        {
+          "name": "Plantilla de salida de la EU",
+          "when": "Trazar el código de evaluación probabilística de Paper B §IV.2."
+        },
+        {
+          "name": "Plantilla de salida de la actualización de Q",
+          "when": "Trazar el código de Q-learning de §IV.3 de ambos exámenes."
+        }
       ]
     }
   }

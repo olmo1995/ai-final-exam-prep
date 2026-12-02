@@ -176,27 +176,103 @@
   ],
   "methodTable": {
     "title": "Cómo elegir el método correcto",
-    "head": ["La pregunta pide…", "Método", "Información que usa", "Criterio de decisión"],
+    "head": [
+      "La pregunta pide…",
+      "Método",
+      "Información que usa",
+      "Criterio de decisión"
+    ],
     "rows": [
-      ["Regla «si … entonces …» basada en hechos de los sensores", "Reglas / encadenamiento hacia delante (forward chaining)", "Hechos conocidos + reglas IF–THEN", "Disparar la regla que coincide; gana la primera coincidencia"],
-      ["El menor número de movimientos en un mapa sin pesos", "BFS", "Frontera como cola, conjunto de visitados", "El primer objetivo alcanzado tiene menos aristas"],
-      ["La ruta más barata cuando los costes de viaje son distintos", "UCS", "Coste acumulado g(n)", "Expandir el menor g; el primer objetivo expandido es óptimo"],
-      ["Ruta con una estimación de la distancia restante", "A*", "g(n) + h(n)", "Expandir el menor f = g + h"],
-      ["El peor caso (worst-case) frente a un oponente o al entorno", "Minimax", "Utilidades de las hojas", "MAX de las respuestas MIN"],
-      ["Actualizar la creencia de que hay un obstáculo tras una alarma del sensor", "Inferencia bayesiana (Bayesian inference)", "Prior, verosimilitud (likelihood), evidencia (evidence)", "Posterior P(hipótesis | evidencia)"],
-      ["Elegir la mejor acción con riesgo", "Utilidad esperada (expected utility)", "Probabilidades y utilidades de los resultados", "La mayor Σ P·U"],
-      ["Predecir seguro o inseguro a partir de datos etiquetados", "Clasificación (supervised)", "Ejemplos de entrenamiento etiquetados", "Aplicar un umbral a la probabilidad predicha"],
-      ["Predecir el tiempo de entrega en minutos", "Regresión (supervised)", "Ejemplos de entrenamiento etiquetados", "El menor tiempo predicho entre las rutas seguras"],
-      ["Aprender los valores de las acciones a partir de recompensas, sin modelo", "Q-learning (RL)", "Recompensa r, valor del siguiente estado, γ, α", "El mayor Q(s, a); actualizar con el objetivo TD (TD target)"]
+      [
+        "Regla «si … entonces …» basada en hechos de los sensores",
+        "Reglas / encadenamiento hacia delante (forward chaining)",
+        "Hechos conocidos + reglas IF–THEN",
+        "Disparar la regla que coincide; gana la primera coincidencia"
+      ],
+      [
+        "El menor número de movimientos en un mapa sin pesos",
+        "BFS",
+        "Frontera como cola, conjunto de visitados",
+        "El primer objetivo alcanzado tiene menos aristas"
+      ],
+      [
+        "La ruta más barata cuando los costes de viaje son distintos",
+        "UCS",
+        "Coste acumulado g(n)",
+        "Expandir el menor g; el primer objetivo expandido es óptimo"
+      ],
+      [
+        "Ruta con una estimación de la distancia restante",
+        "A*",
+        "g(n) + h(n)",
+        "Expandir el menor f = g + h"
+      ],
+      [
+        "El peor caso (worst-case) frente a un oponente o al entorno",
+        "Minimax",
+        "Utilidades de las hojas",
+        "MAX de las respuestas MIN"
+      ],
+      [
+        "Actualizar la creencia de que hay un obstáculo tras una alarma del sensor",
+        "Inferencia bayesiana (Bayesian inference)",
+        "Probabilidad a priori (prior), verosimilitud (likelihood), evidencia (evidence)",
+        "Posterior P(hipótesis | evidencia)"
+      ],
+      [
+        "Elegir la mejor acción con riesgo",
+        "Utilidad esperada (expected utility)",
+        "Probabilidades y utilidades de los resultados",
+        "La mayor Σ P·U"
+      ],
+      [
+        "Predecir seguro o inseguro a partir de datos etiquetados",
+        "Clasificación (supervised)",
+        "Ejemplos de entrenamiento etiquetados",
+        "Aplicar un umbral a la probabilidad predicha"
+      ],
+      [
+        "Predecir el tiempo de entrega en minutos",
+        "Regresión (supervised)",
+        "Ejemplos de entrenamiento etiquetados",
+        "El menor tiempo predicho entre las rutas seguras"
+      ],
+      [
+        "Aprender los valores de las acciones a partir de recompensas, sin modelo",
+        "Q-learning (RL)",
+        "Recompensa r, valor del siguiente estado, γ, α",
+        "El mayor Q(s, a); actualizar con el objetivo TD (TD target)"
+      ]
     ]
   },
   "examPlan": [
-    { "time": "0–5 min", "action": "Lee el examen entero. Anota los puntos (marks) de cada sección (20 / 10 / 35 / 15 / 20) y marca las preguntas de cálculo que dominas mejor." },
-    { "time": "5–22 min", "action": "Sección I — Opción múltiple (multiple choice). Una respuesta por pregunta; no dejes casillas en blanco (no se indica penalización por error)." },
-    { "time": "22–30 min", "action": "Sección II — Verdadero/falso (True/False). Ojo con «siempre», «garantiza» y «debe»: suelen hacer falsa la afirmación." },
-    { "time": "30–66 min", "action": "Sección III — Cálculos. Escribe la fórmula, luego los números y por último la decisión. UCS / A* / Minimax / Bayes + EU / actualización logística (logistic update)." },
-    { "time": "66–80 min", "action": "Sección IV — Lectura de Python. Sigue las variables línea a línea, escribe los valores exactos que se imprimen y explica por qué." },
-    { "time": "80–108 min", "action": "Sección V — Comprensión integrada (integrated understanding). Una frase por método: qué información usa y cómo decide." },
-    { "time": "108–120 min", "action": "Repaso final: signos aritméticos, unidades, todas las casillas rellenas y la ruta o el nodo elegido indicados explícitamente." }
+    {
+      "time": "0–5 min",
+      "action": "Lee el examen entero. Anota los puntos (marks) de cada sección (20 / 10 / 35 / 15 / 20) y marca las preguntas de cálculo que dominas mejor."
+    },
+    {
+      "time": "5–22 min",
+      "action": "Sección I — Opción múltiple (multiple choice). Una respuesta por pregunta; no dejes casillas en blanco (no se indica penalización por error)."
+    },
+    {
+      "time": "22–30 min",
+      "action": "Sección II — Verdadero/falso (True/False). Ojo con «siempre», «garantiza» y «debe»: suelen hacer falsa la afirmación."
+    },
+    {
+      "time": "30–66 min",
+      "action": "Sección III — Cálculos. Escribe la fórmula, luego los números y por último la decisión. UCS / A* / Minimax / Bayes + EU / actualización logística (logistic update)."
+    },
+    {
+      "time": "66–80 min",
+      "action": "Sección IV — Lectura de Python. Sigue las variables línea a línea, escribe los valores exactos que se imprimen y explica por qué."
+    },
+    {
+      "time": "80–108 min",
+      "action": "Sección V — Comprensión integrada (integrated understanding). Una frase por método: qué información usa y cómo decide."
+    },
+    {
+      "time": "108–120 min",
+      "action": "Repaso final: signos aritméticos, unidades, todas las casillas rellenas y la ruta o el nodo elegido indicados explícitamente."
+    }
   ]
 }
