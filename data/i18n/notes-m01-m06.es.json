@@ -1,0 +1,2251 @@
+{
+  "version": 1,
+  "modules": {
+    "m01": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Un **agente de IA** percibe su entorno mediante sensores y actúa sobre él mediante actuadores. Todos los métodos de este curso son una forma de elegir la siguiente acción dentro de este bucle."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Percibir: leer los sensores (nivel de batería, distancia a una persona, posición GPS).",
+                "Construir o actualizar el estado actual a partir de esos perceptos.",
+                "Evaluar las acciones o rutas candidatas con UN ÚNICO método de decisión.",
+                "Ejecutar en el entorno la acción elegida.",
+                "Observar el resultado (nuevo percepto o recompensa) y repetir."
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "percepto",
+                  "v": "una única lectura en bruto de un sensor; por ejemplo, battery = 0.18"
+                },
+                {
+                  "k": "estado",
+                  "v": "la descripción compacta sobre la que razona el agente; por ejemplo, {battery_low: 1, person_ahead: 0}"
+                },
+                {
+                  "k": "acción",
+                  "v": "lo que el robot hace a continuación: move, wait, stop, charge, pick_up, deliver"
+                },
+                {
+                  "k": "entorno",
+                  "v": "todo lo que está fuera del agente: mapa, carreteras, tiempo atmosférico, personas y otros robots"
+                },
+                {
+                  "k": "política",
+                  "v": "la regla o la correspondencia calculada entre estado y acción"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "El robot del caso práctico transporta libros de texto entre los edificios del campus. Debe vigilar su batería, evitar a las personas, respetar los costes de las carreteras, actualizar sus creencias a partir de sensores con ruido y terminar a tiempo."
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: ¿qué es un estado?",
+              "text": "Paper B §I.1 pregunta qué describe el estado de un robot: **información sobre el entorno y el robot actuales**. El tamaño del archivo del programa, la elección de fuente y los nombres de algoritmos son distractores. Paper C §I.1 parece similar, pero es una pregunta de inferencia basada en reglas (m06)."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Un estado es una instantánea de todo lo que necesita el método de decisión elegido, no una transcripción del mundo entero. Para el robot de este curso suele ser un pequeño diccionario (dict) de Python con indicadores, posiciones y recuentos."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Variable de estado",
+                "Valor de ejemplo",
+                "Qué método la necesita"
+              ],
+              "rows": [
+                [
+                  "battery_low",
+                  "0 o 1",
+                  "Las reglas lo comprueban; si vale 1, el robot debe cargar (Paper B §IV.1)."
+                ],
+                [
+                  "person_ahead",
+                  "0 o 1",
+                  "Regla de seguridad: una persona delante obliga a esperar o detenerse (Paper C §IV.1)."
+                ],
+                [
+                  "posición / nodo",
+                  "S, A, B, … o (x, y)",
+                  "La búsqueda en grafos expande las aristas desde el nodo actual."
+                ],
+                [
+                  "carrying_package",
+                  "True o False",
+                  "Las precondiciones y los efectos de la planificación dependen de ella."
+                ],
+                [
+                  "road_wet / lluvia",
+                  "True o False",
+                  "La inferencia bayesiana actualiza P(lluvia | carretera mojada)."
+                ],
+                [
+                  "batería / tiempo restante",
+                  "0.18 o 12.5 minutos",
+                  "Restricción de viabilidad sobre el plan elegido."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "En las preguntas sobre el estado aparecen tres patrones de distractor: una propiedad del **programa** (tamaño del archivo, fuente), una propiedad del **algoritmo** (su nombre o su límite de profundidad) y una propiedad de la **salida** (una cadena impresa). Ninguno de ellos describe el mundo."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: estado frente a algoritmo",
+              "text": "Una opción que menciona A*, BFS o «la lista de reglas» suena sofisticada, así que los estudiantes la eligen. Un estado describe **el mundo y el robot en este momento** (batería, personas, posición, carga), nunca el método que razona sobre él."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Un estado puede ser un diccionario, un par de coordenadas o un nodo de un grafo; la representación no es lo importante.",
+                "Dos métodos pueden resumir el mismo mundo real en estados distintos.",
+                "Las variables de estado que se nombran en una pregunta son una pista del método esperado."
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Las propiedades del entorno determinan qué familia de métodos puede funcionar. El examen suele revelar la propiedad de forma indirecta a través de los datos que te da."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Propiedad",
+                "Pregunta que hay que hacerse",
+                "Método al que apunta"
+              ],
+              "rows": [
+                [
+                  "Determinista / estocástico",
+                  "¿Una acción da siempre el mismo resultado?",
+                  "Estocástico → Bayes y la utilidad esperada (expected utility; m07, m08)."
+                ],
+                [
+                  "Totalmente / parcialmente observable",
+                  "¿Puede el robot ver todo el mapa y todos los obstáculos?",
+                  "Parcialmente observable → mantener probabilidades y actualizarlas con los sensores."
+                ],
+                [
+                  "Estático / dinámico",
+                  "¿Puede cambiar el mundo mientras el robot delibera?",
+                  "Dinámico → replanificar y esperar a las personas."
+                ],
+                [
+                  "Discreto / continuo",
+                  "¿Los estados son nodos contables o posiciones con valores reales?",
+                  "Grafo discreto → BFS/DFS/UCS/A*; un número continuo que predecir → regresión (m09). La búsqueda con estados continuos queda fuera de este examen."
+                ],
+                [
+                  "Un solo agente / adversarial",
+                  "¿Otro decisor elige en contra del robot?",
+                  "Adversarial → Minimax y alfa-beta (m05)."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Lee los datos, nombra el método",
+              "text": "Si la pregunta da probabilidades, el método pretendido es la inferencia bayesiana o la utilidad esperada. Si da costes de aristas, es búsqueda. Si da utilidades en las hojas y un oponente, es Minimax."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Carreteras ponderadas con costes de viaje distintos → UCS (m03) o A* (m04).",
+                "Mapa sin pesos y «el menor número de movimientos» → BFS (m02).",
+                "Hechos conocidos y reglas SI-ENTONCES → encadenamiento hacia delante (forward chaining, m06).",
+                "Ejemplos etiquetados (características y un objetivo) → aprendizaje supervisado (m09, m10)."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Por tanto, el mismo robot necesita varios métodos a la vez: una capa de reglas para la seguridad, una capa de búsqueda o planificación para la ruta, probabilidad para la incertidumbre y aprendizaje para ajustar las predicciones a partir de los datos."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Paper B §V.1 y Paper C §V.1 piden lo mismo: para cada método, nombrar la **información utilizada** y el **criterio de decisión**. Aprende esta tabla como una sola respuesta."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Método",
+                "Información utilizada",
+                "Criterio de decisión"
+              ],
+              "rows": [
+                [
+                  "Reglas / encadenamiento hacia delante",
+                  "Hechos conocidos y reglas SI-ENTONCES",
+                  "Disparar la regla cuya condición coincide; gana la primera regla que coincide."
+                ],
+                [
+                  "UCS / A*",
+                  "Costes de aristas g y heurística h",
+                  "Expandir o elegir el menor g (UCS) o el menor f = g + h (A*)."
+                ],
+                [
+                  "Minimax",
+                  "Utilidades de las hojas y las respuestas de MIN",
+                  "MAX elige la acción con el mejor valor respaldado en el peor caso."
+                ],
+                [
+                  "Inferencia bayesiana + EU",
+                  "Probabilidades a priori, verosimilitudes (likelihood) de los sensores, utilidades",
+                  "Actualizar P(estado | evidencia) y elegir después la mayor utilidad esperada."
+                ],
+                [
+                  "Aprendizaje supervisado",
+                  "Ejemplos etiquetados (características → etiqueta o número)",
+                  "Predecir una etiqueta o un valor y después aplicar un umbral o comparar rutas."
+                ],
+                [
+                  "Q-learning",
+                  "Recompensas observadas y el valor del siguiente estado",
+                  "Elegir la acción con el mayor Q(s, a)."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Cómo redactar la respuesta de los seis métodos",
+              "text": "Una frase por método con la forma: «*Método* usa *información* y elige la acción que corresponde a *criterio*». Nombra el criterio de forma explícita (el menor coste, el mejor peor caso, la mayor EU, el mayor Q): el criterio es donde están los puntos."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "Reglas",
+                  "v": "casar los hechos con las condiciones de las reglas → disparar → nuevo hecho o acción"
+                },
+                {
+                  "k": "UCS / A*",
+                  "v": "argmin g o argmin (g + h)"
+                },
+                {
+                  "k": "Minimax",
+                  "v": "el máximo sobre mis movimientos del mínimo sobre las respuestas"
+                },
+                {
+                  "k": "Bayes + EU",
+                  "v": "probabilidades a posteriori y después argmax EU = Σ P × U"
+                },
+                {
+                  "k": "Aprendizaje supervisado",
+                  "v": "predecir etiqueta o tiempo a partir de las características y después aplicar umbral o comparar"
+                },
+                {
+                  "k": "Q-learning",
+                  "v": "argmax Q(s, a), actualizado con la recompensa y el retorno futuro descontado"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Dos aclaraciones que dan puntos: la inferencia bayesiana **actualiza una probabilidad**, no planifica una ruta; y el aprendizaje automático **predice**, no garantiza por sí solo la seguridad."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Paper B §V.2 y Paper C §V.2 describen el mismo conjunto de datos: longitud de la ruta, tiempo atmosférico, índice de congestión, tiempo real de entrega y una etiqueta de seguridad. Las preguntas piden qué tipo de tarea es cada predicción y cómo ayuda la salida a elegir una acción."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Columna objetivo",
+                "Tipo de tarea",
+                "Cómo se usa la salida"
+              ],
+              "rows": [
+                [
+                  "etiqueta safe / unsafe",
+                  "Clasificación binaria",
+                  "La salida es P(safe); compararla con un umbral u ordenar las rutas por seguridad."
+                ],
+                [
+                  "tiempo de entrega en minutos",
+                  "Regresión",
+                  "La salida son los minutos previstos; preferir el valor menor entre las rutas seguras."
+                ],
+                [
+                  "sin etiqueta, agrupar rutas similares",
+                  "Agrupamiento (no supervisado)",
+                  "No se pide en Paper B ni en Paper C; solo se menciona como distractor."
+                ]
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Pipeline del aprendizaje supervisado (B §V.2c, C §V.2c)",
+              "items": [
+                "Predicción hacia delante: pasar las características por el modelo para obtener p = P(clase 1) o un número predicho.",
+                "Cálculo de la pérdida: comparar la predicción con la etiqueta o el tiempo reales (entropía cruzada binaria o error cuadrático).",
+                "Cálculo del gradiente: derivar la pérdida para obtener la dirección de la actualización.",
+                "Actualización de parámetros: w_new = w − η × gradiente, b_new = b − η × gradiente."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: filtrar rutas con dos modelos",
+              "body": "Columnas del conjunto de datos: distance, weather, congestion, actual_time, safe. El modelo 1 (clasificador) da P(safe) = 0.82 para R1 y 0.55 para R2, con umbral τ = 0.80. El modelo 2 (regresión) predice R1 = 12 min y R2 = 9 min. Paso 1: filtro de clasificación: 0.82 ≥ 0.80, así que R1 pasa; 0.55 está por debajo de 0.80, así que R2 se rechaza. Paso 2: comparación de tiempos entre las rutas supervivientes: solo sobrevive R1. Paso 3: respuesta: R1, la ruta segura. Los modelos ordenan candidatos; una regla o un planificador todavía debe verificar obstáculos, accesibilidad y colisiones."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: una predicción no es un plan",
+              "text": "Una puntuación de seguridad o un tiempo de entrega predichos no garantizan una ruta sin colisiones. Las reglas o el planificador deben seguir comprobando obstáculos, colisiones y accesibilidad; Paper C §V.2c y Paper B §V.2c quieren que se mencione esta limitación."
+            },
+            {
+              "type": "p",
+              "text": "En la respuesta integrada, indica cuatro cosas: el tipo de tarea (clasificación o regresión), la salida del modelo, la regla de decisión (umbral o comparación) y el papel que siguen teniendo las reglas o la planificación."
+            }
+          ]
+        }
+      ],
+      "definitions": [
+        {
+          "term": "agent (agente)",
+          "definition": "Una entidad que percibe su entorno mediante sensores y actúa sobre él mediante actuadores para alcanzar un objetivo."
+        },
+        {
+          "term": "state (estado)",
+          "definition": "Una descripción compacta del robot y del entorno relevante en un instante (batería, personas, posición, carga); es la entrada del método de decisión."
+        },
+        {
+          "term": "environment (entorno)",
+          "definition": "Todo lo que está fuera del agente y con lo que interactúa: mapa, carreteras, tiempo atmosférico, obstáculos, personas y otros agentes."
+        },
+        {
+          "term": "percept (percepto)",
+          "definition": "Una única lectura de un sensor a partir de la cual se construye o se actualiza el estado."
+        },
+        {
+          "term": "supervised learning (aprendizaje supervisado)",
+          "definition": "Aprender una correspondencia entre características de entrada y un valor objetivo a partir de ejemplos etiquetados."
+        },
+        {
+          "term": "classification (clasificación)",
+          "definition": "Una tarea supervisada cuyo objetivo es una clase o etiqueta discreta (por ejemplo, safe frente a unsafe); la salida suele ser una probabilidad de clase."
+        },
+        {
+          "term": "regression (regresión)",
+          "definition": "Una tarea supervisada cuyo objetivo es un número continuo, por ejemplo el tiempo de entrega previsto en minutos."
+        },
+        {
+          "term": "decision criterion (criterio de decisión)",
+          "definition": "La regla que ordena las acciones candidatas, por ejemplo el menor g, el menor f = g + h, la mayor utilidad esperada o el mayor valor Q."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Regla de decisión de clasificación",
+          "when": "Usar un umbral τ (por ejemplo, 0.80) para filtrar rutas candidatas."
+        },
+        {
+          "name": "Regla de elección de regresión",
+          "when": "Comparar solo rutas que ya cumplen las mismas restricciones de seguridad."
+        },
+        {
+          "name": "Utilidad esperada (avance de m08)",
+          "when": "Cuando los resultados son inciertos: ponderar cada utilidad por su probabilidad y quedarse con la mayor EU."
+        }
+      ]
+    },
+    "m02": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Un problema de búsqueda en grafos tiene un nodo inicial, una prueba de objetivo, un conjunto de estados, aristas con costes y una función sucesora. Para el robot, los nodos son ubicaciones del mapa, las aristas son tramos transitables y el coste son metros o tiempo de viaje."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "nodo / estado",
+                  "v": "una ubicación del mapa del campus, por ejemplo S, A, G"
+                },
+                {
+                  "k": "arista",
+                  "v": "un movimiento permitido de un nodo a un vecino, con un coste"
+                },
+                {
+                  "k": "frontera (frontier; lista abierta)",
+                  "v": "nodos generados pero todavía no expandidos"
+                },
+                {
+                  "k": "conjunto expandido / cerrado",
+                  "v": "nodos ya extraídos de la frontera y procesados"
+                },
+                {
+                  "k": "camino solución",
+                  "v": "una lista ordenada de aristas de S a G"
+                }
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "El bucle de búsqueda universal",
+              "items": [
+                "Poner el nodo inicial en la frontera.",
+                "Extraer un nodo de la frontera: la estructura de datos decide cuál (cola = BFS, pila = DFS).",
+                "Si el nodo supera la prueba de objetivo, devolver el camino reconstruido.",
+                "En caso contrario, expandirlo: generar sus hijos y añadir los no vistos a la frontera.",
+                "Repetir hasta que se devuelva el objetivo o la frontera quede vacía (no hay solución)."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "La diferencia entre BFS y DFS es solo **qué nodo entrega la frontera a continuación**: BFS usa una cola FIFO y DFS usa una pila LIFO. Los costes no intervienen en ninguno de los dos métodos."
+            },
+            {
+              "type": "callout",
+              "title": "Frontera frente a conjunto expandido",
+              "text": "La frontera guarda los candidatos que esperan a ser expandidos; el conjunto expandido/visitado evita bucles. Un nodo puede estar en la frontera mientras se descubre otro camino hacia él; por eso importa comprobar duplicados."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "BFS expande los nodos por orden de profundidad: primero S, luego todos los nodos a distancia 1, después a distancia 2, y así sucesivamente. En un mapa sin pesos, ese orden es justo lo que hace que el primer camino hasta el objetivo sea el de menos aristas."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo trazar BFS",
+              "items": [
+                "Escribe la frontera como una cola; empieza con [S].",
+                "Extrae el nodo más a la izquierda y márcalo como expandido.",
+                "Añade sus vecinos no vistos por la derecha, en el orden que indique la pregunta.",
+                "Anota el padre de cada nodo recién descubierto.",
+                "Detente cuando se extraiga el objetivo; lee el camino siguiendo los padres hasta S."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: BFS en un mapa pequeño",
+              "body": "Mapa (dirigido): S→A, S→B, S→C, A→D, B→D, C→G, D→G. Expandir los vecinos en orden alfabético. Paso 1: cola [S]; extraer S → encolar A, B, C. Paso 2: cola [A,B,C]; extraer A → encolar D. Paso 3: extraer B → su hijo D ya está descubierto, se omite. Paso 4: extraer C → encolar G. Paso 5: extraer D → G ya está descubierto, se omite. Paso 6: extraer G, que es el objetivo. Orden de expansión: S, A, B, C, D, G. Padres: G←C←S. Respuesta de BFS: S→C→G, que tiene 2 aristas. Observa que S→A→D→G tiene 3 aristas, así que BFS prefiere correctamente la ruta de 2 aristas."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Propiedad de BFS",
+                "Valor",
+                "Por qué"
+              ],
+              "rows": [
+                [
+                  "Frontera",
+                  "Cola FIFO",
+                  "Lo primero generado es lo primero expandido, así que la expansión va nivel a nivel."
+                ],
+                [
+                  "Garantía sobre el objetivo",
+                  "El menor número de aristas cuando todas las aristas cuestan lo mismo",
+                  "Todos los nodos a profundidad k se expanden antes que cualquiera a profundidad k+1."
+                ],
+                [
+                  "Completitud",
+                  "Sí, en mapas finitos con ramificación finita",
+                  "Todo nodo alcanzable acaba generándose."
+                ],
+                [
+                  "Memoria",
+                  "O(b^d) nodos",
+                  "Todo el nivel actual espera en la cola."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: BFS significa menos aristas",
+              "text": "Paper B §I.2 y Paper C §I.2 premian «el menor número de aristas/movimientos» para BFS en un mapa de coste unitario. Una opción que diga «coste total mínimo» cuando los costes de las aristas difieren es la opción incorrecta."
+            },
+            {
+              "type": "p",
+              "text": "La formulación segura para el examen: BFS encuentra la ruta con el menor número de aristas cuando todos los movimientos cuestan lo mismo; no mira los costes de las aristas en absoluto."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "DFS expande primero el nodo generado más recientemente: sigue una rama hasta el final y después retrocede. Usa mucha menos memoria que BFS, pero no promete optimalidad."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo trazar DFS",
+              "items": [
+                "Escribe la frontera como una pila; empieza con [S].",
+                "Extrae el nodo de la cima y márcalo como expandido.",
+                "Apila sus vecinos no vistos de modo que el primer vecino deseado quede en la cima (apila en orden inverso al de expansión).",
+                "Continúa hasta que se extraiga el objetivo; reconstruye el camino a partir de los padres."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: DFS en el mismo mapa",
+              "body": "El mismo mapa y el mismo orden alfabético: S→A, S→B, S→C, A→D, B→D, C→G, D→G. Paso 1: pila [S]; extraer S y apilar C, B, A para que A quede en la cima → pila [C,B,A]. Paso 2: extraer A, apilar D → pila [C,B,D]. Paso 3: extraer D, apilar G → pila [C,B,G]. Paso 4: extraer G, que es el objetivo. Orden de expansión: S, A, D, G. Respuesta de DFS: S→A→D→G, con 3 aristas. BFS devolvió el camino de 2 aristas S→C→G, así que DFS no es óptimo ni siquiera en este mapa sin pesos."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Característica",
+                "BFS",
+                "DFS"
+              ],
+              "rows": [
+                [
+                  "Estructura de la frontera",
+                  "cola (FIFO)",
+                  "pila (LIFO)"
+                ],
+                [
+                  "Orden de expansión",
+                  "nivel a nivel",
+                  "primero la rama más profunda"
+                ],
+                [
+                  "Garantía de menos aristas",
+                  "sí, en mapas sin pesos",
+                  "no"
+                ],
+                [
+                  "Garantía de coste total mínimo",
+                  "no (salvo que todos los costes sean iguales)",
+                  "no"
+                ],
+                [
+                  "Memoria",
+                  "O(b^d), crece con la profundidad",
+                  "O(b·m), solo el camino actual"
+                ],
+                [
+                  "Completo en grafos finitos",
+                  "sí",
+                  "sí, solo si los nodos visitados no se vuelven a expandir"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: DFS no es un método de ruta más barata",
+              "text": "Paper C §II.1 afirma que DFS garantiza una ruta de coste total mínimo en cualquier mapa ponderado: **Falso**. Ni BFS ni DFS leen los costes de las aristas, así que ninguno puede garantizar el coste mínimo cuando los costes difieren."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Las preguntas de verdadero/falso atacan una palabra cada vez. Para BFS y DFS, las palabras peligrosas son **siempre** y **coste total**."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "BFS óptimo en aristas",
+                  "v": "solo cuando todos los costes de aristas son iguales (normalmente 1); entonces menos aristas = menor coste"
+                },
+                {
+                  "k": "BFS con costes distintos",
+                  "v": "ninguna garantía de coste mínimo; puede devolver una ruta más cara con menos aristas"
+                },
+                {
+                  "k": "DFS en cualquier caso",
+                  "v": "ninguna garantía de optimalidad: ni menos aristas ni menor coste"
+                },
+                {
+                  "k": "Ambos en grafos finitos",
+                  "v": "completos si los nodos visitados no se vuelven a expandir; los ciclos o las ramas infinitas los rompen"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Afirmación del examen",
+                "Respuesta",
+                "Razón en una línea"
+              ],
+              "rows": [
+                [
+                  "B §II.1: BFS siempre encuentra la ruta de menor coste total aunque los costes de las aristas difieran",
+                  "Falso",
+                  "BFS cuenta aristas, no costes."
+                ],
+                [
+                  "C §II.1: DFS garantiza una ruta de coste total mínimo en cualquier mapa ponderado",
+                  "Falso",
+                  "DFS ignora los costes y no es óptimo."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: comprueba la clave de prioridad",
+              "text": "Cuando una afirmación dice que un método garantiza «siempre» el coste mínimo, comprueba por qué ordena el método: BFS por profundidad, DFS por el último en entrar, UCS por g y A* por g + h. Solo los dos últimos miran el coste."
+            },
+            {
+              "type": "p",
+              "text": "Las preguntas de ruta más barata con costes de aristas distintos corresponden a UCS (m03) o A* (m04), no a BFS ni DFS. Decirlo con claridad suele valer el punto."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Una pregunta de orden de expansión se resuelve con la disciplina de la frontera más el orden de vecinos indicado en la pregunta. Nunca reordenes los vecinos porque otro orden «parezca más natural»."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo responder a una pregunta de orden de expansión",
+              "items": [
+                "Copia las listas de vecinos exactamente como se dan.",
+                "Mantén la frontera en secuencia, mostrándola después de cada extracción.",
+                "Marca los nodos expandidos y omite los duplicados.",
+                "Anota el padre de cada nodo para el camino final.",
+                "Escribe el orden de expansión y el camino final como dos respuestas separadas."
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "BFS: extraer por delante, encolar por detrás → orden por niveles.  DFS: extraer por detrás, apilar por detrás → orden por profundidad.",
+              "note": "La elección entre cola y pila es toda la diferencia entre los dos métodos."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "La pregunta pide menos aristas / menos movimientos / coste unitario",
+                  "v": "responde BFS"
+                },
+                {
+                  "k": "La pregunta pide cualquier camino / poca memoria / profundizar",
+                  "v": "responde DFS"
+                },
+                {
+                  "k": "La pregunta pide coste total mínimo con costes de aristas distintos",
+                  "v": "responde UCS (m03), no BFS ni DFS"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Formato de traza que da puntos",
+              "text": "Muestra una línea de la frontera después de cada extracción, por ejemplo «extraer S → cola [A,B,C]», y después enumera los padres y el camino final. Nombra el método y da la respuesta de forma explícita; una frontera sin etiquetar es difícil de corregir."
+            },
+            {
+              "type": "p",
+              "text": "Abreviatura de complejidad: b = factor de ramificación, d = profundidad del objetivo menos profundo, m = profundidad máxima. El tiempo y la memoria de BFS son O(b^d); el tiempo de DFS es O(b^m), pero la memoria es solo O(b·m)."
+            }
+          ]
+        }
+      ],
+      "definitions": [
+        {
+          "term": "graph search problem (problema de búsqueda en grafos)",
+          "definition": "Un nodo inicial, una prueba de objetivo, un conjunto de estados, una función sucesora y costes de aristas, que se buscan expandiendo repetidamente los nodos de la frontera."
+        },
+        {
+          "term": "frontier (frontera)",
+          "definition": "El conjunto de nodos generados pero todavía no expandidos; su estructura de datos (cola o pila) define BFS o DFS."
+        },
+        {
+          "term": "expansion (expansión)",
+          "definition": "Extraer un nodo de la frontera y generar sus hijos como nuevos candidatos."
+        },
+        {
+          "term": "visited set (conjunto visitado)",
+          "definition": "Los nodos ya expandidos; evita bucles y trabajo repetido."
+        },
+        {
+          "term": "completeness (completitud)",
+          "definition": "Un método de búsqueda es completo si garantiza encontrar una solución siempre que exista."
+        },
+        {
+          "term": "optimality (optimalidad)",
+          "definition": "Un método de búsqueda es óptimo si garantiza devolver una solución con el menor coste total posible."
+        },
+        {
+          "term": "branching factor (factor de ramificación, b)",
+          "definition": "El número medio de hijos generados a partir de un nodo."
+        },
+        {
+          "term": "depth (profundidad, d)",
+          "definition": "El número de aristas del camino desde el nodo inicial hasta un nodo dado; en BFS, d es la profundidad del objetivo menos profundo."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Disciplina de la frontera",
+          "when": "Úsala para decidir el orden de expansión en cualquier pregunta de traza."
+        },
+        {
+          "name": "Condición de optimalidad de BFS",
+          "when": "Solo bajo esta condición se puede llamar a BFS óptimo en coste."
+        },
+        {
+          "name": "Cotas de complejidad simples",
+          "when": "b = factor de ramificación, d = profundidad del objetivo, m = profundidad máxima."
+        }
+      ]
+    },
+    "m03": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "BFS minimiza el número de aristas, no el coste. Cuando las carreteras tienen costes de viaje distintos, la ruta con menos aristas puede ser la más cara."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: menos aristas no significa más barato",
+              "body": "Dos rutas hasta el mismo objetivo. R1 = S→A→G tiene 2 aristas con costes 6 + 4 = 10. R2 = S→B→C→G tiene 3 aristas con costes 1 + 2 + 3 = 6. BFS expande por profundidad y alcanza G en 2 aristas, así que podría devolver R1 (coste 10). UCS compara el coste acumulado (g) y devuelve R2 (coste 6). Respuesta: UCS, porque 6 es menor que 10 aunque R2 use una arista más."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Método",
+                "Clave de prioridad",
+                "Óptimo cuando"
+              ],
+              "rows": [
+                [
+                  "BFS",
+                  "profundidad / número de aristas",
+                  "todas las aristas cuestan lo mismo"
+                ],
+                [
+                  "DFS",
+                  "el generado más recientemente (LIFO)",
+                  "nunca garantizado"
+                ],
+                [
+                  "UCS",
+                  "g(n), coste acumulado (g)",
+                  "todos los costes de aristas son no negativos"
+                ],
+                [
+                  "A*",
+                  "f(n) = g(n) + h(n)",
+                  "h es admisible (m04)"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: ¿qué camino se expande primero?",
+              "text": "Paper B §I.3 da costes acumulados 6 y 9 y pregunta cuál se expande primero: el camino que cuesta **6**. El distractor «el camino generado más recientemente» describe DFS, no UCS."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "UCS mantiene la frontera como una cola de prioridad ordenada por g(n). Aquí g(n) es la **suma de los costes de las aristas del mejor camino conocido actualmente desde el inicio hasta n**: un coste real, no una heurística."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "g(n)",
+                  "v": "coste acumulado desde el inicio hasta n por el mejor camino actual"
+                },
+                {
+                  "k": "frontera",
+                  "v": "cola de prioridad; se extrae primero el nodo con el menor g"
+                },
+                {
+                  "k": "expansión",
+                  "v": "extraer un nodo de la frontera y generar sus hijos"
+                },
+                {
+                  "k": "relajación",
+                  "v": "si se alcanza un hijo con un g menor, actualizar su g y su padre"
+                },
+                {
+                  "k": "momento de la prueba de objetivo",
+                  "v": "cuando el objetivo se EXTRAE de la frontera, no cuando se genera por primera vez"
+                }
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Cómo trazar una pregunta de UCS",
+              "items": [
+                "Inserta el inicio con g(S) = 0.",
+                "Extrae el nodo de la frontera con el menor g (rompe los empates alfabéticamente salvo que la pregunta diga otra cosa).",
+                "Si es el objetivo, para: el camino ya está garantizado como óptimo.",
+                "Para cada vecino, calcula g(hijo) = g(nodo) + coste de la arista.",
+                "Añade el hijo o sustituye su entrada si el nuevo g es menor.",
+                "Repite hasta que se extraiga el objetivo o la frontera quede vacía."
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "g(n) = Σ costes de las aristas del camino inicio→n;  UCS expande argmin_n g(n)",
+              "note": "Si todas las aristas cuestan 1, g(n) es igual a la profundidad y UCS se comporta exactamente como BFS."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: parar en el primer objetivo generado",
+              "text": "En un grafo ponderado, la primera vez que generas el objetivo no es necesariamente óptimo: puede que aún haya una ruta más barata en la frontera. Detente solo cuando el objetivo se **extraiga** de la cola de prioridad."
+            },
+            {
+              "type": "p",
+              "text": "Los costes de aristas negativos rompen la demostración de UCS; por eso los exámenes prometen costes no negativos. Las aristas de coste cero están permitidas."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "La siguiente traza construye exactamente las tres rutas de Paper B, para que veas a UCS demostrar que P3 (coste 7) vence a P1 (coste 8) y P2 (coste 9)."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: traza completa de UCS en el mapa del examen",
+              "body": "Mapa: S→A = 2, A→D = 3, D→G = 3 (P1); S→B = 1, B→E = 4, E→G = 4 (P2); S→C = 3, C→F = 2, F→G = 2 (P3). Empates resueltos alfabéticamente. Frontera escrita como nodo(g). Paso 1: [S(0)], extraer S(0) → añadir A(2), B(1), C(3). Paso 2: extraer B(1) → añadir E(5). Paso 3: extraer A(2) → añadir D(5). Paso 4: extraer C(3) → añadir F(5). Paso 5: frontera [D(5), E(5), F(5)], extraer D(5) → añadir G(8). Paso 6: extraer E(5) → G por E sería 9, peor que 8, así que se descarta. Paso 7: extraer F(5) → G por F es 5 + 2 = 7, mejor que 8, así que se sustituye G por G(7). Paso 8: extraer G(7) → objetivo. Respuesta: S→C→F→G con coste total 3 + 2 + 2 = 7."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Ruta",
+                "Costes de aristas",
+                "Total",
+                "Veredicto de UCS"
+              ],
+              "rows": [
+                [
+                  "P1: S–A–D–G",
+                  "2, 3, 3",
+                  "2 + 3 + 3 = 8",
+                  "No es la más barata"
+                ],
+                [
+                  "P2: S–B–E–G",
+                  "1, 4, 4",
+                  "1 + 4 + 4 = 9",
+                  "No es la más barata"
+                ],
+                [
+                  "P3: S–C–F–G",
+                  "3, 2, 2",
+                  "3 + 2 + 2 = 7",
+                  "La más barata: UCS busca esta ruta"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Qué da los 6–7 puntos",
+              "text": "Un punto por cada total correcto, uno por la ruta elegida y uno por la razón. Escribe «P3 = 3 + 2 + 2 = 7 es la ruta completa más barata entre las candidatas, así que UCS la encontraría»."
+            },
+            {
+              "type": "p",
+              "text": "Dos lecciones de la traza: un objetivo generado con coste 8 fue sustituido después por un objetivo extraído con coste 7, y la rama que parecía más cara de entrada (S→B = 1) produjo aun así la peor ruta completa."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ambos exámenes dan tres rutas candidatas completas y piden el total de cada una, la más barata y una razón. La rúbrica dice que no hace falta traza de expansión: muestra las cuentas."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo responder a una pregunta de total de ruta",
+              "items": [
+                "Escribe los costes de las aristas de cada ruta en el orden dado.",
+                "Súmalos: P1 = …, P2 = …, P3 = ….",
+                "Compara los tres totales.",
+                "Nombra la ruta con el menor total.",
+                "Justifica: «la ruta completa más barata entre las tres candidatas enumeradas»."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper C §III.1",
+              "body": "P1 = S→A→D→G: 4 + 1 + 3 = 8. P2 = S→B→E→G: 2 + 5 + 2 = 9. P3 = S→C→F→G: 3 + 2 + 2 = 7. Compara 8, 9 y 7. El menor es 7, que corresponde a P3. Respuesta: P3 es la ruta completa de menor coste, así que es la ruta que busca UCS. Paper B tiene la misma estructura con P1 = 2 + 3 + 3 = 8, P2 = 1 + 4 + 4 = 9, P3 = 3 + 2 + 2 = 7, y da el mismo ganador, P3."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Examen",
+                "Costes de P1",
+                "Costes de P2",
+                "Costes de P3",
+                "Respuesta"
+              ],
+              "rows": [
+                [
+                  "Paper B §III.1",
+                  "2, 3, 3 → 8",
+                  "1, 4, 4 → 9",
+                  "3, 2, 2 → 7",
+                  "P3 (coste 7)"
+                ],
+                [
+                  "Paper C §III.1",
+                  "4, 1, 3 → 8",
+                  "2, 5, 2 → 9",
+                  "3, 2, 2 → 7",
+                  "P3 (coste 7)"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: rutas parciales y recuentos de aristas",
+              "text": "La pregunta pide rutas **completas** S→G: no te detengas a mitad ni compares solo la primera arista. Tampoco descartes una ruta por tener más aristas: UCS minimiza el coste, no el número de aristas."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "La mayoría de los puntos de UCS se pierden por tres costumbres: llamar óptimo al primer objetivo generado, ordenar por número de aristas y confundir g con h."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Característica",
+                "UCS",
+                "BFS",
+                "A*"
+              ],
+              "rows": [
+                [
+                  "Prioridad",
+                  "el menor g",
+                  "FIFO / nivel",
+                  "el menor g + h"
+                ],
+                [
+                  "Usa costes de aristas",
+                  "sí",
+                  "no",
+                  "sí (dentro de g)"
+                ],
+                [
+                  "Prueba de objetivo",
+                  "cuando el objetivo se extrae",
+                  "cuando se encuentra el objetivo",
+                  "cuando el objetivo se extrae (con h admisible)"
+                ],
+                [
+                  "Optimalidad",
+                  "costes no negativos",
+                  "solo costes iguales",
+                  "h admisible (h consistente para búsqueda en grafo)"
+                ]
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "cost(P) = c(e1) + c(e2) + … + c(ek) para las k aristas de una ruta completa;  UCS elige argmin cost(P)",
+              "note": "Úsala para las preguntas de P1/P2/P3: es todo el cálculo."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "La pregunta da costes de aristas y pide la ruta más barata",
+                  "v": "UCS: comparar los totales de las rutas completas"
+                },
+                {
+                  "k": "La pregunta da valores g de la frontera y pide la siguiente expansión",
+                  "v": "el menor g"
+                },
+                {
+                  "k": "La pregunta dice que los costes son no negativos",
+                  "v": "se cumple la optimalidad de UCS"
+                },
+                {
+                  "k": "Aristas de coste cero",
+                  "v": "permitidas; los costes de aristas negativos rompen UCS"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: «el primer objetivo descubierto es el más barato»",
+              "text": "UCS garantiza la optimalidad cuando el objetivo se **expande**. En la traza del examen apareció primero un objetivo de coste 8 que fue sustituido por otro más barato de 7, así que parar antes habría dado una respuesta incorrecta."
+            },
+            {
+              "type": "p",
+              "text": "UCS es el algoritmo de Dijkstra restringido a un único nodo inicial: mantener el mejor g conocido de cada nodo, expandir el menor y no reabrir nunca un nodo ya asentado cuando los costes son no negativos."
+            }
+          ]
+        }
+      ],
+      "definitions": [
+        {
+          "term": "accumulated cost g(n) (coste acumulado g(n))",
+          "definition": "La suma de los costes de las aristas del mejor camino actual desde el nodo inicial hasta n; es un coste real, no una estimación."
+        },
+        {
+          "term": "priority queue (cola de prioridad)",
+          "definition": "Una frontera que devuelve siempre su elemento de menor clave; en UCS, el nodo con el menor g(n)."
+        },
+        {
+          "term": "expansion (expansión)",
+          "definition": "Extraer el nodo de la frontera con el menor g y generar sus hijos como nuevos candidatos."
+        },
+        {
+          "term": "complete route (ruta completa)",
+          "definition": "Una ruta que empieza en S y termina en G; las preguntas de total de ruta comparan solo rutas completas."
+        },
+        {
+          "term": "edge cost (coste de arista)",
+          "definition": "El número no negativo asociado a un movimiento, por ejemplo el tiempo de viaje o la distancia en metros entre dos nodos del mapa."
+        },
+        {
+          "term": "optimality (optimalidad)",
+          "definition": "Garantía de que el algoritmo devuelve una solución con el menor coste total posible."
+        },
+        {
+          "term": "relaxation (relajación)",
+          "definition": "Sustituir el g almacenado de un nodo por un valor menor cuando se encuentra un camino más barato hasta ese nodo."
+        },
+        {
+          "term": "goal test (prueba de objetivo)",
+          "definition": "La comprobación que devuelve una solución; en UCS se aplica cuando se extrae un nodo, y eso es lo que preserva la optimalidad."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Prioridad de UCS",
+          "when": "Úsala cuando los costes de las aristas difieran y todos sean no negativos."
+        },
+        {
+          "name": "Coste acumulado",
+          "when": "Calcúlalo para cada hijo generado durante una traza."
+        },
+        {
+          "name": "Total de ruta",
+          "when": "Suma los costes consecutivos de las aristas de cada ruta completa y después compara."
+        },
+        {
+          "name": "UCS equivale a BFS",
+          "when": "Úsalo para conectar los dos módulos en una pregunta de comparación."
+        }
+      ]
+    },
+    "m04": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A* ordena la frontera por f(n) = g(n) + h(n): el coste ya pagado más una estimación de lo que queda. Expande los nodos que parecen mejores en conjunto, no solo los más baratos hasta el momento."
+            },
+            {
+              "type": "formula",
+              "text": "f(n) = g(n) + h(n)",
+              "note": "Expandir el nodo de la frontera con el menor f; ese nodo tiene la mayor prioridad de expansión."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "g(n)",
+                  "v": "coste acumulado real desde el inicio hasta n"
+                },
+                {
+                  "k": "h(n)",
+                  "v": "coste estimado desde n hasta el objetivo (heurística)"
+                },
+                {
+                  "k": "f(n)",
+                  "v": "coste total estimado de una solución que pasa por n"
+                },
+                {
+                  "k": "prioridad de expansión",
+                  "v": "el menor f primero; empates resueltos como se indique"
+                },
+                {
+                  "k": "prueba de objetivo",
+                  "v": "cuando el objetivo se extrae; válido cuando h es admisible"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Símbolo",
+                "Significado",
+                "Respuesta incorrecta que hay que evitar"
+              ],
+              "rows": [
+                [
+                  "g(n)",
+                  "coste real desde el inicio hasta n",
+                  "coste estimado desde n hasta el objetivo"
+                ],
+                [
+                  "h(n)",
+                  "coste estimado desde n hasta el objetivo",
+                  "coste acumulado real hasta el momento"
+                ],
+                [
+                  "f(n)",
+                  "g + h, coste total estimado",
+                  "recompensa inmediata de una acción"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: las preguntas de símbolos",
+              "text": "Paper B §I.4 pregunta qué representa h(n) → el coste estimado desde n hasta el objetivo. Paper C §I.4 pregunta qué significa g(n) → el coste acumulado desde el inicio hasta n. Apréndelo en ambas direcciones; los distractores los intercambian."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Una heurística es una conjetura del coste restante, normalmente la distancia en línea recta o la distancia en un mapa relajado. La conjetura puede ser incorrecta, pero no debe sobreestimar si se afirma que hay optimalidad."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "heurística admisible",
+                  "v": "h(n) ≤ coste real más barato desde n hasta el objetivo para cada nodo n"
+                },
+                {
+                  "k": "heurística consistente",
+                  "v": "h(n) ≤ c(n, n′) + h(n′), así que f nunca disminuye a lo largo de un camino"
+                },
+                {
+                  "k": "heurística trivial",
+                  "v": "h(n) = 0 en todas partes: admisible, consistente, y A* se convierte en UCS"
+                },
+                {
+                  "k": "heurística no admisible",
+                  "v": "algún h(n) supera el coste restante real; A* puede perder la optimalidad"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Heurística en un mapa del campus",
+                "¿Admisible?",
+                "Comentario"
+              ],
+              "rows": [
+                [
+                  "h(n) = 0",
+                  "sí",
+                  "Hace que A* sea idéntico a UCS."
+                ],
+                [
+                  "distancia en línea recta hasta el objetivo",
+                  "sí, si nunca supera la distancia por carretera",
+                  "Heurística estándar para mapas de carreteras o pasillos."
+                ],
+                [
+                  "h(n) = el coste restante real",
+                  "sí, pero poco realista",
+                  "Requiere conocer ya la respuesta; solo es un experimento mental."
+                ],
+                [
+                  "un número grande arbitrario",
+                  "no",
+                  "Puede expandir nodos malos y devolver una ruta no óptima."
+                ]
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: una traza de expansión de A*",
+              "body": "Mapa: S→A = 1, S→B = 2, A→G = 5, B→G = 2. Heurística: h(S) = 4, h(A) = 5, h(B) = 2, h(G) = 0. Paso 1: f(S) = g(S) + h(S) = 0 + 4 = 4, así que se expande S. Paso 2: el hijo A tiene g = 1, f = 1 + 5 = 6; el hijo B tiene g = 2, f = 2 + 2 = 4. Frontera: A(6), B(4). Paso 3: expandir B (f = 4) y generar G: g = 4, f = 4 + 0 = 4. Frontera: A(6), G(4). Paso 4: expandir G (f = 4), que es el objetivo. Respuesta: S→B→G con coste 4. A* nunca expandió A porque su f = 6 parecía peor."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: una h mayor no es mejor prioridad",
+              "text": "La prioridad es el **menor** f, así que una h grande hace que un nodo sea menos atractivo, no más. Opciones como «la mayor heurística h» o «solo el menor g» son distractores en las preguntas de A*."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Estas preguntas de seis puntos dan una pequeña frontera de A* y piden cada f, el primer nodo expandido y qué significan g y h. Todo el cálculo es una suma por nodo."
+            },
+            {
+              "type": "steps",
+              "title": "Plantilla para la evaluación de nodos",
+              "items": [
+                "Enumera cada nodo con sus valores g y h.",
+                "Calcula f = g + h fila a fila y muestra la suma.",
+                "Compara los valores de f.",
+                "Nombra el nodo con el menor f: «A* lo expande a continuación».",
+                "Define g y h en una línea cada uno para los puntos de explicación."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper B §III.2",
+              "body": "Frontera: A (g = 3, h = 5), B (g = 4, h = 3), C (g = 2, h = 6). f(A) = 3 + 5 = 8; f(B) = 4 + 3 = 7; f(C) = 2 + 6 = 8. El menor f es 7, así que A* expande **B** primero. Observa que C tiene el menor g (2), pero su f = 8 es peor que el 7 de B, así que A* no expande simplemente el nodo más barato hasta el momento."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper C §III.2",
+              "body": "Frontera: A (g = 2, h = 7), B (g = 5, h = 2), C (g = 4, h = 4). f(A) = 2 + 7 = 9; f(B) = 5 + 2 = 7; f(C) = 4 + 4 = 8. El menor f es 7, así que se expande **B** primero. Interpretación para los puntos de explicación: g = coste acumulado real de S al nodo, h = coste restante estimado del nodo a G, f = coste total estimado a través del nodo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Examen",
+                "f(A)",
+                "f(B)",
+                "f(C)",
+                "Primero expandido"
+              ],
+              "rows": [
+                [
+                  "Paper B §III.2",
+                  "3 + 5 = 8",
+                  "4 + 3 = 7",
+                  "2 + 6 = 8",
+                  "B (f = 7)"
+                ],
+                [
+                  "Paper C §III.2",
+                  "2 + 7 = 9",
+                  "5 + 2 = 7",
+                  "4 + 4 = 8",
+                  "B (f = 7)"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Si la misma clasificación aparece como código Python (Paper C §IV.2: una comprensión de diccionario más min(scores, key=scores.get)), trázala de la misma manera: calcula cada g + h y después lee el valor menor. El método de trazado con dict/min se practica en m12."
+            },
+            {
+              "type": "callout",
+              "title": "Reparto de puntos al que apuntar",
+              "text": "Los 6 puntos suelen ser tres valores de f (3), el nodo elegido (1) y las definiciones de g y h (2). Escribe las tres sumas aunque el ganador sea obvio."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Haz que h(n) = 0 en todas partes. Entonces f(n) = g(n) + 0 = g(n), así que A* expande exactamente igual que UCS. Es un verdadero/falso favorito: Paper B §II.2 y Paper C §II.2 son ambos **Verdadero**."
+            },
+            {
+              "type": "formula",
+              "text": "si h(n) = 0 para todo n, entonces f(n) = g(n) + 0 = g(n) → prioridad de A* = prioridad de UCS",
+              "note": "El criterio de evaluación pasa a ser el coste acumulado."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: h = 0 cambia la elección",
+              "body": "Toma la frontera de Paper B: A (g = 3, h = 5), B (g = 4, h = 3), C (g = 2, h = 6). Con la heurística real: f(A) = 8, f(B) = 7, f(C) = 8, así que se expande B primero. Ahora pon todas las h a 0: f(A) = g(A) = 3, f(B) = 4, f(C) = 2, así que se expande C primero, exactamente lo que haría UCS con los mismos valores de g. Respuesta: con h = 0 la prioridad es solo g."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "A* con h = 0",
+                  "v": "UCS"
+                },
+                {
+                  "k": "UCS con todas las aristas de coste 1",
+                  "v": "BFS"
+                },
+                {
+                  "k": "A* con una h perfecta",
+                  "v": "expande solo los nodos de una ruta óptima"
+                },
+                {
+                  "k": "A* con una h no admisible",
+                  "v": "puede devolver una ruta no óptima"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: «h = 0 elimina la optimalidad»",
+              "text": "Algunos estudiantes piensan que h = 0 apaga la heurística y hace perder la optimalidad. Es justo al revés: h = 0 es admisible y consistente, así que A* sigue siendo óptimo y simplemente se convierte en UCS."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Las respuestas de A* se reducen a cuatro pasos: identificar el significado de los símbolos, sumar g + h, elegir el menor f y explicar por qué. Cuidado con las tres trampas clásicas."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Trampa",
+                "Movimiento incorrecto",
+                "Movimiento correcto"
+              ],
+              "rows": [
+                [
+                  "Elegir el menor g",
+                  "expandir C en la frontera de Paper B",
+                  "comparar primero f = g + h"
+                ],
+                [
+                  "Tratar la mayor h como prioridad",
+                  "elegir el nodo con h = 6",
+                  "gana el menor f, sea cual sea h"
+                ],
+                [
+                  "Parar cuando se genera el objetivo",
+                  "devolver el camino de inmediato",
+                  "extraer el objetivo (válido con h admisible)"
+                ]
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "Siguiente nodo que expandir",
+                  "v": "el nodo de la frontera con el menor f = g + h"
+                },
+                {
+                  "k": "Se encuentra una ruta mejor hacia un nodo ya expandido",
+                  "v": "omitir la entrada peor / conservar el mejor f"
+                },
+                {
+                  "k": "h = 0",
+                  "v": "f = g, así que A* se comporta como UCS"
+                },
+                {
+                  "k": "Optimalidad",
+                  "v": "garantizada si h es admisible; una h consistente hace segura la búsqueda en grafo"
+                }
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "expandir argmin_n f(n) = argmin_n (g(n) + h(n))",
+              "note": "No es argmin g solo ni argmax h."
+            },
+            {
+              "type": "callout",
+              "title": "Cómo redactar la respuesta de A*",
+              "text": "Línea 1: escribe cada f = g + h. Línea 2: indica el mínimo. Línea 3: «así que el nodo con la mayor prioridad de expansión es X». Línea 4: define g y h. Ese es el criterio de corrección de Paper B §III.2 y Paper C §III.2."
+            },
+            {
+              "type": "p",
+              "text": "Si la pregunta da valores de h que pueden sobreestimar el coste restante real, di que se incumple la admisibilidad y que la optimalidad no está garantizada: una frase corta que a menudo da un punto."
+            }
+          ]
+        }
+      ],
+      "definitions": [
+        {
+          "term": "heuristic h(n) (heurística h(n))",
+          "definition": "Una estimación del coste más barato desde el nodo n hasta el objetivo; no debe sobreestimar para que A* siga siendo óptimo."
+        },
+        {
+          "term": "accumulated cost g(n) (coste acumulado g(n))",
+          "definition": "La suma real de los costes de las aristas desde el nodo inicial hasta n a lo largo del camino actual."
+        },
+        {
+          "term": "evaluation function f(n) (función de evaluación f(n))",
+          "definition": "La prioridad de A* f(n) = g(n) + h(n): coste total estimado de una solución que pasa por n."
+        },
+        {
+          "term": "admissible heuristic (heurística admisible)",
+          "definition": "Una heurística que nunca sobreestima el coste restante real más barato: h(n) ≤ coste real desde n hasta el objetivo para todo n."
+        },
+        {
+          "term": "consistent heuristic (heurística consistente)",
+          "definition": "Una heurística que cumple h(n) ≤ c(n, n′) + h(n′), lo que garantiza que f nunca disminuye a lo largo de un camino."
+        },
+        {
+          "term": "expansion (expansión)",
+          "definition": "Extraer el nodo de la frontera con el menor f y generar sus hijos."
+        },
+        {
+          "term": "frontier (frontera)",
+          "definition": "La cola de prioridad de nodos generados pero todavía no expandidos, ordenada por f en A*."
+        },
+        {
+          "term": "optimality (optimalidad)",
+          "definition": "Garantía de que la solución devuelta tiene el menor coste total posible; A* la tiene cuando h es admisible."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Evaluación de A*",
+          "when": "Calcula f para cada nodo de la frontera y expande el menor f."
+        },
+        {
+          "name": "Actualización del mejor hijo",
+          "when": "Durante una traza, después de generar un hijo."
+        },
+        {
+          "name": "Equivalencia con h = 0",
+          "when": "Preguntas de verdadero/falso sobre convertir A* en UCS."
+        },
+        {
+          "name": "Admisibilidad",
+          "when": "Justifica que A* es óptimo."
+        },
+        {
+          "name": "Consistencia",
+          "when": "Justifica que un A* de búsqueda en grafo nunca necesita volver a expandir un nodo."
+        }
+      ]
+    },
+    "m05": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Minimax modela una decisión en la que algo más responde. Los nodos MAX son el robot eligiendo; los nodos MIN son un oponente o un entorno desfavorable que elige el resultado que más perjudica al robot."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "árbol de juego",
+                  "v": "los nodos son posiciones o estados, las aristas son movimientos y las hojas son resultados finales"
+                },
+                {
+                  "k": "nodo MAX",
+                  "v": "turno del robot; elige el hijo con el mayor valor respaldado"
+                },
+                {
+                  "k": "nodo MIN",
+                  "v": "turno del oponente/entorno; elige el hijo con el menor valor"
+                },
+                {
+                  "k": "utilidad",
+                  "v": "pago numérico de un resultado hoja; cuanto mayor, mejor para el robot"
+                },
+                {
+                  "k": "valor respaldado",
+                  "v": "el valor que recibe un nodo después de evaluar sus hijos"
+                },
+                {
+                  "k": "jugada / profundidad",
+                  "v": "una capa de movimientos; MAX y MIN se alternan en cada jugada"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "En el examen, el «oponente» suele ser el entorno tomando un giro desfavorable, por ejemplo, la lluvia llegando a la ruta exterior. Lee la pregunta para ver de quién es el turno en cada nivel."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Nivel",
+                "Jugador",
+                "Regla de elección",
+                "Ejemplo"
+              ],
+              "rows": [
+                [
+                  "Raíz",
+                  "MAX (robot)",
+                  "máximo de los valores de los hijos",
+                  "desvío norte frente a desvío sur"
+                ],
+                [
+                  "Siguiente nivel",
+                  "MIN (entorno)",
+                  "mínimo de los valores de los hijos",
+                  "el peor resultado para ese desvío"
+                ],
+                [
+                  "Hojas",
+                  "sin elección",
+                  "el número de utilidad viene dado",
+                  "7, 4, 3, 6"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Por qué el robot necesita niveles MIN",
+              "text": "Un plan que ignora la respuesta de la otra parte solo puede parecer bueno bajo el resultado más favorable. Minimax elige el movimiento cuyo peor caso es lo mejor posible: la elección maximin."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "formula",
+              "text": "valor(nodo MAX) = máx sobre los hijos;  valor(nodo MIN) = mín sobre los hijos",
+              "note": "Evalúa de abajo arriba: primero las hojas y después una capa cada vez."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo resolver un árbol minimax",
+              "items": [
+                "Etiqueta cada nivel MAX, MIN, MAX, … empezando por la raíz.",
+                "Escribe las utilidades de las hojas debajo del árbol.",
+                "En cada nodo MIN, toma el mínimo de sus hijos.",
+                "En cada nodo MAX, toma el máximo de sus hijos.",
+                "El valor de la raíz es el valor del juego; el movimiento elegido es el hijo de la raíz que lo alcanzó."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper B §III.3",
+              "body": "La raíz MAX elige el desvío norte o el sur; cada elección lleva a un nodo MIN. Hojas del norte 7 y 4: MIN = min(7, 4) = 4. Hojas del sur 3 y 6: MIN = min(3, 6) = 3. Raíz MAX = max(4, 3) = 4. Respuesta: elegir el desvío norte, porque su peor caso (4) supera el peor caso del sur (3)."
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: Paper C §III.3",
+              "body": "La raíz MAX elige pasar por la plaza o rodear el edificio de docencia. Hojas de la plaza 9 y 3: MIN = min(9, 3) = 3. Hojas del edificio 7 y 6: MIN = min(7, 6) = 6. Raíz MAX = max(3, 6) = 6. Respuesta: elegir la ruta que rodea el edificio de docencia, valor 6."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Examen",
+                "Primer MIN",
+                "Segundo MIN",
+                "Raíz MAX",
+                "Elegido"
+              ],
+              "rows": [
+                [
+                  "Paper B §III.3",
+                  "min(7, 4) = 4",
+                  "min(3, 6) = 3",
+                  "max(4, 3) = 4",
+                  "desvío norte"
+                ],
+                [
+                  "Paper C §III.3",
+                  "min(9, 3) = 3",
+                  "min(7, 6) = 6",
+                  "max(3, 6) = 6",
+                  "desvío por el edificio"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Puntos del árbol de 6 puntos",
+              "text": "Dos valores MIN, el valor MAX de la raíz, la ruta elegida y la razón «MAX elige el mayor valor del peor caso». Muestra min() y max() de forma explícita: los puntos de método son por las cuentas."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Los árboles más profundos añaden niveles alternos. La regla de respaldo nunca cambia: solo cambian las etiquetas de los niveles y el número de pasos."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Profundidad 0: MAX (el robot elige).",
+                "Profundidad 1: MIN (el oponente o el entorno responde).",
+                "Profundidad 2: MAX de nuevo.",
+                "Sigue alternando hasta llegar a las hojas."
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "Profundidad par",
+                  "v": "nodo MAX cuando la raíz es MAX en la profundidad 0 (profundidades 0, 2, 4, …)"
+                },
+                {
+                  "k": "Profundidad impar",
+                  "v": "nodo MIN cuando la raíz es MAX"
+                },
+                {
+                  "k": "Valor de hoja",
+                  "v": "utilidad dada; cuanto mayor, mejor para el robot"
+                },
+                {
+                  "k": "Valor de la raíz",
+                  "v": "el valor respaldado final = el valor del juego"
+                }
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: un árbol de tres niveles",
+              "body": "La raíz MAX tiene dos movimientos, L y R. L lleva a un nodo MIN cuyos hijos son los nodos MAX X e Y: X tiene hojas 2 y 8, así que MAX(X) = 8; Y tiene hojas 5 y 1, así que MAX(Y) = 5; por tanto, MIN(L) = min(8, 5) = 5. R lleva a un nodo MIN con un único hijo MAX Z: hojas 3 y 4, así que MAX(Z) = 4; por tanto, MIN(R) = min(4) = 4. Raíz MAX = max(5, 4) = 5, así que el robot elige L. Regla usada en cada paso: MIN toma el mínimo y MAX toma el máximo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Tipo de nodo",
+                "Elige",
+                "Razón"
+              ],
+              "rows": [
+                [
+                  "MAX",
+                  "el mayor valor de los hijos",
+                  "el robot quiere el mejor resultado"
+                ],
+                [
+                  "MIN",
+                  "el menor valor de los hijos",
+                  "el oponente/entorno quiere el peor resultado para el robot"
+                ],
+                [
+                  "Hoja",
+                  "sin elección",
+                  "la utilidad viene dada directamente"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: intercambiar mínimo y máximo",
+              "text": "Paper B §II.3 afirma que «un nodo MIN toma el valor máximo de sus hijos»: **Falso**. El sentido de MIN es elegir el menor valor. Tampoco inviertas la raíz: MAX maximiza los valores respaldados de sus hijos."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "La poda alfa-beta (alpha-beta) es minimax con contabilidad. Se salta las ramas que demuestran no poder cambiar la decisión final, así que devuelve el mismo valor de raíz con menos evaluaciones de hojas."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "α",
+                  "v": "el mejor valor que MAX ya puede garantizar en su camino (cota inferior); empieza en −∞"
+                },
+                {
+                  "k": "β",
+                  "v": "el mejor valor que MIN ya puede garantizar en su camino (cota superior); empieza en +∞"
+                },
+                {
+                  "k": "regla de poda",
+                  "v": "dejar de explorar un nodo cuando α ≥ β"
+                },
+                {
+                  "k": "resultado",
+                  "v": "el mismo movimiento elegido y el mismo valor de raíz que minimax sin poda"
+                }
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Cómo aparece la poda en una traza de examen",
+              "items": [
+                "Recorre el árbol en profundidad, de izquierda a derecha.",
+                "Pasa α hacia abajo desde los nodos MAX y β desde los nodos MIN.",
+                "En un nodo MIN, tras cada hijo actualiza β = min(β, valor del hijo); si β ≤ α, poda los hijos restantes.",
+                "En un nodo MAX, tras cada hijo actualiza α = max(α, valor del hijo); si α ≥ β, poda los hijos restantes.",
+                "Indica las ramas podadas, el valor final de la raíz y el movimiento elegido."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: podar la segunda rama MIN",
+              "body": "La raíz MAX tiene dos hijos MIN, A y B. Las hojas de A son 3, 5 y 6, así que MIN(A) = 3. La raíz tiene entonces α = 3. La primera hoja de B es 2, así que en B fijamos β = 2; ahora α = 3 ≥ β = 2, así que las hojas restantes de B se podan. Valor de la raíz = max(3, como mucho 2) = 3, y el movimiento elegido es A. Las hojas podadas nunca se evalúan, pero la decisión final es exactamente la de minimax completo."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: ¿cambia la poda la respuesta?",
+              "text": "No. La poda alfa-beta solo se salta ramas que no pueden influir en el valor de la raíz, así que el movimiento y el valor elegidos son exactamente los de minimax. Por eso Paper C §II.3 es **Verdadero**."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Característica",
+                "Minimax",
+                "Alfa-beta"
+              ],
+              "rows": [
+                [
+                  "Evaluaciones de hojas",
+                  "todas las hojas",
+                  "solo las hojas que pueden importar"
+                ],
+                [
+                  "Valor de la raíz",
+                  "exacto",
+                  "el mismo valor exacto"
+                ],
+                [
+                  "Ahorro en el mejor caso",
+                  "—",
+                  "un buen orden de movimientos casi duplica la profundidad explorable en el mismo tiempo"
+                ],
+                [
+                  "Contabilidad",
+                  "ninguna",
+                  "α (cota inferior de MAX), β (cota superior de MIN)"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "Valor de un nodo MIN",
+                  "v": "el mínimo de sus hijos"
+                },
+                {
+                  "k": "Valor de un nodo MAX",
+                  "v": "el máximo de sus hijos"
+                },
+                {
+                  "k": "Elección de la raíz",
+                  "v": "el hijo cuyo valor es igual al valor de la raíz"
+                },
+                {
+                  "k": "Condición de poda",
+                  "v": "α ≥ β en un nodo"
+                },
+                {
+                  "k": "Garantía en el peor caso",
+                  "v": "MAX tiene garantizado al menos el valor de la raíz frente a un juego óptimo"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Afirmación del examen",
+                "Respuesta",
+                "Razón"
+              ],
+              "rows": [
+                [
+                  "B §II.3: un nodo MIN toma el valor máximo de sus hijos",
+                  "Falso",
+                  "MIN minimiza; así se modela el movimiento del oponente."
+                ],
+                [
+                  "C §II.3: la poda alfa-beta se salta ramas que no pueden afectar a la decisión minimax",
+                  "Verdadero",
+                  "Eso es exactamente lo que demuestra la prueba α ≥ β."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Minimax supone un oponente o entorno óptimo. Si una pregunta dice que las respuestas son aleatorias o probabilísticas, usa la utilidad esperada (m08): las dos ideas son distintas."
+            },
+            {
+              "type": "callout",
+              "title": "Redactar una respuesta minimax de 6 puntos",
+              "text": "Muestra cuatro líneas visibles: «MIN(norte) = min(7,4) = 4», «MIN(sur) = min(3,6) = 3», «MAX(raíz) = max(4,3) = 4» y luego «elegir el norte». Eso coincide con la rúbrica oficial y no deja margen para quitar puntos de método."
+            },
+            {
+              "type": "p",
+              "text": "Los patrones de las preguntas tipo test son igual de fijos: MAX selecciona el hijo con el valor respaldado **mayor** (Paper B §I.5), porque el oponente o el entorno puede producir un resultado desfavorable (Paper C §I.5)."
+            }
+          ]
+        }
+      ],
+      "definitions": [
+        {
+          "term": "minimax",
+          "definition": "Una regla de decisión para árboles de dos jugadores o robot contra entorno: MAX maximiza y MIN minimiza la utilidad respaldada."
+        },
+        {
+          "term": "MAX node (nodo MAX)",
+          "definition": "Un nodo en el que elige el robot; su valor es el máximo de los valores de sus hijos."
+        },
+        {
+          "term": "MIN node (nodo MIN)",
+          "definition": "Un nodo en el que elige el oponente o el entorno; su valor es el mínimo de los valores de sus hijos."
+        },
+        {
+          "term": "utility (utilidad)",
+          "definition": "Un pago numérico por un resultado hoja; cuanto mayor, mejor para el robot."
+        },
+        {
+          "term": "backed-up value (valor respaldado)",
+          "definition": "El valor que recibe un nodo tras aplicar mín o máx a los valores de sus hijos, calculado de abajo arriba."
+        },
+        {
+          "term": "ply (jugada)",
+          "definition": "Una capa de movimientos en el árbol de juego; los niveles MAX y MIN se alternan jugada a jugada."
+        },
+        {
+          "term": "alpha (α)",
+          "definition": "En alfa-beta, el mejor valor que MAX ya puede garantizar en el camino actual (una cota inferior), que empieza en −∞."
+        },
+        {
+          "term": "beta (β)",
+          "definition": "En alfa-beta, el mejor valor que MIN ya puede garantizar en el camino actual (una cota superior), que empieza en +∞."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Respaldo de minimax",
+          "when": "Evalúa cada nodo interno desde las hojas hacia arriba."
+        },
+        {
+          "name": "Actualización alfa-beta",
+          "when": "Úsala cuando una pregunta mencione alfa-beta, poda o ramas omitidas."
+        },
+        {
+          "name": "Garantía en el peor caso",
+          "when": "Explica por qué minimax es la regla de decisión segura frente a un oponente óptimo."
+        }
+      ]
+    },
+    "m06": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Un agente basado en reglas almacena el conocimiento como reglas SI-ENTONCES y actúa haciendo coincidir los hechos actuales. La parte SI es la **condición (precondición)**; la parte ENTONCES es la **acción, conclusión o efecto**."
+            },
+            {
+              "type": "formula",
+              "text": "SI condición_1 Y condición_2 … ENTONCES acción / conclusión",
+              "note": "Las condiciones se comparan con los hechos conocidos; la acción se ejecuta o la conclusión se añade como un hecho nuevo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Regla",
+                "SI (condición)",
+                "ENTONCES (acción o conclusión)"
+              ],
+              "rows": [
+                [
+                  "Regla de batería",
+                  "battery_low == 1",
+                  "charge"
+                ],
+                [
+                  "Regla de seguridad",
+                  "hay una persona delante",
+                  "reducir la velocidad / esperar / detenerse"
+                ],
+                [
+                  "Regla de inferencia",
+                  "hay una persona delante",
+                  "conclusión por encadenamiento hacia delante (forward chaining): el robot debe reducir la velocidad"
+                ],
+                [
+                  "Regla de entrega",
+                  "el robot ha recogido el libro de texto",
+                  "el libro de texto se puede entregar"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: nombrar la parte",
+              "text": "Paper B §I.6: «hay una persona delante» es la condición/precondición. Paper C §I.6: «solo se puede entregar después de recogerlo» expresa una precondición. Paper B §I.7: pasar de «no llevar» a «llevar» es el efecto de la acción."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "condición / precondición",
+                  "v": "lo que debe ser cierto para que la regla o la acción se aplique"
+                },
+                {
+                  "k": "acción",
+                  "v": "lo que hace el robot cuando la condición coincide"
+                },
+                {
+                  "k": "efecto",
+                  "v": "el cambio de estado después de ejecutar la acción"
+                },
+                {
+                  "k": "hecho",
+                  "v": "una afirmación que se sabe cierta actualmente, por ejemplo battery_low = 1"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Las reglas son transparentes (cada línea se puede leer en voz alta como una frase), pero cada situación necesita una regla escrita a mano y el conjunto de reglas no aprende de los datos."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Las reglas secuenciales se comprueban en orden. Se dispara la primera regla cuya condición coincide, así que reordenar las ramas puede cambiar la acción del robot: eso es exactamente lo que ponen a prueba las preguntas de lectura de código."
+            },
+            {
+              "type": "code",
+              "caption": "Paper B §IV.1: la rama de la batería va primero"
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: traza de Paper B §IV.1",
+              "body": "Estado inicial: battery_low = 0, person_ahead = 0. Primera llamada: ¿battery_low == 1? No. ¿person_ahead == 1? No. Se llega a return 'move', así que la primera línea impresa es **move**. Después el programa asigna state['battery_low'] = 1. Segunda llamada: ¿battery_low == 1? Sí, return 'charge', así que la segunda línea impresa es **charge**. Líneas de salida en orden: move, charge."
+            },
+            {
+              "type": "code",
+              "caption": "Paper C §IV.1: la rama de la persona va primero"
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: traza de Paper C §IV.1",
+              "body": "Estado inicial: battery_low = 1 y person_ahead = 1. Primera llamada: ¿person_ahead == 1? Sí, return 'stop', así que la primera línea impresa es **stop**. Aunque battery_low también vale 1, su rama está más abajo y nunca se alcanza. Después el programa asigna state['person_ahead'] = 0. Segunda llamada: ¿person_ahead == 1? No. ¿battery_low == 1? Sí, return 'charge'. Líneas de salida en orden: stop, charge. La salida cambió porque la condición de mayor prioridad dejó de coincidir."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: fusionar las reglas que coinciden",
+              "text": "Una cadena de if secuencial devuelve en la primera coincidencia. No combines acciones (por ejemplo, «stop y charge») ni reordenes las ramas en silencio. El orden de las reglas forma parte del programa y decide la prioridad."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo trazar un programa con prioridad de reglas",
+              "items": [
+                "Lee los valores del dict state antes de la primera llamada.",
+                "Recorre las condiciones if de arriba abajo y para en la primera verdadera.",
+                "Escribe la cadena devuelta como una línea de salida.",
+                "Aplica cualquier modificación del estado que ocurra entre las llamadas.",
+                "Repite para la segunda llamada y escribe las salidas en orden."
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "El encadenamiento hacia delante parte de hechos conocidos y aplica repetidamente las reglas cuyas condiciones coinciden, añadiendo nuevas conclusiones (o disparando acciones) hasta que se derive el objetivo o no pueda dispararse ninguna regla."
+            },
+            {
+              "type": "steps",
+              "title": "El bucle del encadenamiento hacia delante",
+              "items": [
+                "Inicializa la base de hechos con los hechos dados.",
+                "Comprueba la parte SI de cada regla contra los hechos; reúne todas las coincidencias (el conjunto de conflictos).",
+                "Resuelve los conflictos usando el orden de las reglas o la prioridad indicada; dispara una regla.",
+                "Añade la conclusión de la regla a los hechos (o ejecuta su acción).",
+                "Repite desde el paso 2 hasta que se derive el objetivo o ya no pueda dispararse nada nuevo."
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "base de hechos",
+                  "v": "las afirmaciones que se saben ciertas actualmente"
+                },
+                {
+                  "k": "coincidencia",
+                  "v": "una regla cuyas condiciones SI se satisfacen todas con los hechos"
+                },
+                {
+                  "k": "conjunto de conflictos",
+                  "v": "todas las reglas que coinciden en el mismo momento"
+                },
+                {
+                  "k": "resolución de conflictos",
+                  "v": "elegir qué regla coincidente se dispara primero, a menudo por el orden o la prioridad de las reglas"
+                },
+                {
+                  "k": "conclusión",
+                  "v": "el hecho nuevo que se añade cuando una regla se dispara"
+                }
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: encadenar hasta una entrega",
+              "body": "Hechos: package_at(mailroom), robot_at(mailroom), not_carrying. Reglas: R1: SI package_at(mailroom) Y robot_at(mailroom) ENTONCES pick_up. R2: SI pick_up ENTONCES carrying. R3: SI carrying Y robot_at(room_204) ENTONCES deliver. Paso 1: R1 coincide, se dispara, así que pick_up es cierto. Paso 2: R2 coincide con pick_up, así que se añade carrying. Paso 3: supón que el robot se mueve, lo que da el hecho robot_at(room_204). R3 ahora coincide con carrying + robot_at(room_204), así que se añade deliver. La conclusión deliver se deriva en tres pasos de encadenamiento hacia delante."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Característica",
+                "Encadenamiento hacia delante",
+                "Encadenamiento hacia atrás"
+              ],
+              "rows": [
+                [
+                  "Parte de",
+                  "hechos conocidos",
+                  "el objetivo que hay que demostrar"
+                ],
+                [
+                  "Dirección",
+                  "guiado por datos: hechos → conclusiones",
+                  "guiado por objetivos: conclusión → subobjetivos"
+                ],
+                [
+                  "Uso típico",
+                  "monitorización y acciones de robot basadas en reglas",
+                  "diagnóstico o demostración de una consulta concreta"
+                ],
+                [
+                  "Mención en el examen",
+                  "Paper C §I.7: inferir la conclusión a partir de un hecho",
+                  "rara vez se pregunta en estos exámenes"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "title": "Patrón de examen: nombrar la inferencia",
+              "text": "Dados «hay una persona delante» y «si hay una persona delante, el robot debe reducir la velocidad», inferir «el robot debe reducir la velocidad» es **encadenamiento hacia delante** (datos → conclusión). En Paper C §I.7 la respuesta es A; los distractores son descenso de gradiente, muestreo bayesiano y regresión del tiempo."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "La planificación describe las acciones de forma explícita: qué debe ser cierto antes (precondición) y qué cambia después (efecto). Un plan es una secuencia ordenada de acciones cuyas precondiciones se cumplen a medida que se ejecuta."
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "precondición",
+                  "v": "una condición que debe cumplirse antes de que la acción pueda ejecutarse"
+                },
+                {
+                  "k": "efecto",
+                  "v": "el cambio de estado después de ejecutar la acción"
+                },
+                {
+                  "k": "lista de adición",
+                  "v": "hechos que la acción convierte en ciertos"
+                },
+                {
+                  "k": "lista de eliminación",
+                  "v": "hechos que la acción convierte en falsos"
+                },
+                {
+                  "k": "plan",
+                  "v": "una secuencia ordenada de acciones desde el estado inicial hasta el estado objetivo"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Acción",
+                "Precondición",
+                "Efecto"
+              ],
+              "rows": [
+                [
+                  "pick_up(package)",
+                  "at(package) Y no carrying",
+                  "carrying = True; se elimina no carrying"
+                ],
+                [
+                  "move(to)",
+                  "connected(current, to)",
+                  "at(to); se elimina at(previous)"
+                ],
+                [
+                  "deliver(package, room)",
+                  "carrying Y at(room)",
+                  "delivered(package); carrying = False"
+                ],
+                [
+                  "charge",
+                  "battery_low Y at(charger)",
+                  "battery_low = False; battery_full = True"
+                ]
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Ejemplo resuelto: ¿es válido el plan?",
+              "body": "Estado inicial: at(mailroom), package_at(mailroom), no carrying. Objetivo: delivered(textbook, room_204). Paso 1: pick_up(textbook); la precondición at(mailroom) Y package_at(mailroom) Y no carrying se cumple, y el efecto es carrying. Paso 2: move(room_204); la precondición connected(mailroom, room_204) debe cumplirse (supón que sí), y el efecto es at(room_204). Paso 3: deliver(textbook, room_204); la precondición carrying Y at(room_204) se cumple, y el efecto es delivered. Respuesta: el plan [pick_up, move, deliver] es válido solo si connected(mailroom, room_204) es cierto cuando se ejecuta el paso 2; una precondición que falta invalida todo el plan."
+            },
+            {
+              "type": "callout",
+              "title": "Trampa: precondición frente a efecto",
+              "text": "El «solo se puede entregar después de recogerlo» de Paper C §I.6 indica una **precondición**. El cambio de «no llevar» a «llevar» de Paper B §I.7 es un **efecto**. Señales en el enunciado: «solo después» y «requiere» indican precondición; «cambia de … a …» indica efecto."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Una precondición se comprueba antes de la acción; un efecto se aplica después.",
+                "Si una precondición es falsa, la acción no puede ejecutarse y el plan falla.",
+                "Validez del plan = todas las precondiciones ciertas en el momento de la ejecución y los efectos finales alcanzan el objetivo."
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Los sistemas basados en reglas son transparentes y rápidos cuando las reglas se conocen, pero no aprenden de los datos, no manejan la incertidumbre y dependen de que una persona escriba cada regla."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Fortaleza",
+                "Limitación"
+              ],
+              "rows": [
+                [
+                  "Fácil de leer y depurar: cada regla es una frase",
+                  "Cada situación necesita una regla escrita a mano"
+                ],
+                [
+                  "Elección de acción determinista y explicable",
+                  "Sin probabilidades: no puede ponderar resultados inciertos (usa m07, m08)"
+                ],
+                [
+                  "Rápido y barato para comprobaciones rutinarias de seguridad",
+                  "No aprende de los datos de entrega (usa m09, m10)"
+                ],
+                [
+                  "El orden hace explícita la prioridad",
+                  "Una regla que falta o un orden incorrecto producen la acción equivocada"
+                ]
+              ]
+            },
+            {
+              "type": "keyval",
+              "items": [
+                {
+                  "k": "Hechos más reglas SI-ENTONCES",
+                  "v": "disparar la primera regla que coincide y tomar su acción/conclusión"
+                },
+                {
+                  "k": "Coinciden varias reglas",
+                  "v": "deciden la prioridad o el orden del programa; gana la primera coincidencia"
+                },
+                {
+                  "k": "Aplicabilidad de una acción",
+                  "v": "todas las precondiciones deben ser ciertas"
+                },
+                {
+                  "k": "Qué cambió después de la acción",
+                  "v": "el efecto, guardado como listas de adición y eliminación"
+                }
+              ]
+            },
+            {
+              "type": "formula",
+              "text": "plan válido ⟺ las precondiciones de cada acción se cumplen cuando se ejecuta y los hechos objetivo son ciertos al final",
+              "note": "Comprueba las acciones en orden; una precondición incumplida hace que el resto del plan no sea fiable."
+            },
+            {
+              "type": "callout",
+              "title": "Respuesta de lectura de código de 5 puntos",
+              "text": "Escribe las dos salidas en líneas separadas y después una frase de razón que mencione el orden de comprobación de arriba abajo y qué valor del estado cambió. Respuesta de Paper B: move, charge. Respuesta de Paper C: stop, charge."
+            },
+            {
+              "type": "steps",
+              "title": "Cómo responder a la parte integrada (i), reglas/encadenamiento hacia delante",
+              "items": [
+                "Nombra los hechos que conoce el robot.",
+                "Di que las reglas SI-ENTONCES se comparan con esos hechos.",
+                "Indica que se ejecuta la conclusión o la acción de la primera regla que coincide.",
+                "Menciona que el orden de las reglas da prioridad y que el resultado es una acción permitida."
+              ]
+            }
+          ]
+        }
+      ],
+      "definitions": [
+        {
+          "term": "rule (regla)",
+          "definition": "Una sentencia SI-ENTONCES: cuando se satisface la condición, se ejecuta la acción o se añade la conclusión."
+        },
+        {
+          "term": "condition (precondition) (condición / precondición)",
+          "definition": "Un requisito que debe ser cierto para que una regla se dispare o una acción de planificación se ejecute."
+        },
+        {
+          "term": "action (acción)",
+          "definition": "La operación que ejecuta el robot cuando coincide la condición de la regla, por ejemplo charge, wait o pick_up."
+        },
+        {
+          "term": "effect (efecto)",
+          "definition": "El cambio de estado que causa ejecutar una acción, normalmente escrito como hechos añadidos y hechos eliminados."
+        },
+        {
+          "term": "fact (hecho)",
+          "definition": "Una afirmación que se sabe cierta actualmente, por ejemplo battery_low = 1 o package_at(mailroom)."
+        },
+        {
+          "term": "forward chaining (encadenamiento hacia delante)",
+          "definition": "Inferencia guiada por datos: aplicar repetidamente las reglas cuyas condiciones coinciden con hechos conocidos hasta derivar el objetivo o hasta que ninguna regla se dispare."
+        },
+        {
+          "term": "conflict set (conjunto de conflictos)",
+          "definition": "El conjunto de todas las reglas que coinciden en el mismo momento; la prioridad u orden de las reglas decide cuál se dispara."
+        },
+        {
+          "term": "plan (plan)",
+          "definition": "Una secuencia ordenada de acciones cuyas precondiciones se cumplen durante la ejecución y cuyos efectos alcanzan el objetivo."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Disparo de una regla",
+          "when": "Se dispara la primera regla satisfecha en orden; las reglas que coinciden después no se alcanzan."
+        },
+        {
+          "name": "Paso de encadenamiento hacia delante",
+          "when": "Aplica repetidamente hasta que aparezca el hecho objetivo o ninguna regla coincida."
+        },
+        {
+          "name": "Validez del plan",
+          "when": "Comprobar si una secuencia de acciones puede entregar realmente el paquete."
+        }
+      ]
+    }
+  }
+}

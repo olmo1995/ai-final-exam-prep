@@ -171,6 +171,8 @@
     visualIndex: [],
     visualConcepts: null,
     moduleEs: null,
+    moduleNotesEs: null,
+    cheatsheetEs: null,
   };
 
   async function getJson(url) {
@@ -221,6 +223,14 @@
       const es = await getJson('data/i18n/modules.es.json');
       App.data.moduleEs = (es && es.modules) || null;
     } catch (e) { App.data.moduleEs = null; }
+    try {
+      const [nA, nB] = await Promise.all([
+        getJson('data/i18n/notes-m01-m06.es.json').catch(() => null),
+        getJson('data/i18n/notes-m07-m12.es.json').catch(() => null),
+      ]);
+      App.data.moduleNotesEs = Object.assign({}, (nA && nA.modules) || {}, (nB && nB.modules) || {});
+    } catch (e) { App.data.moduleNotesEs = null; }
+    try { App.data.cheatsheetEs = await getJson('data/i18n/cheatsheet.es.json'); } catch (e) { App.data.cheatsheetEs = null; }
     if (window.Visual && window.Visual.setData) {
       window.Visual.setData({ index: App.data.visualIndex, concepts: App.data.visualConcepts });
     }
@@ -292,6 +302,15 @@
     };
   };
 
+  const esNote = (mid) => (L10N.lang === 'es' && App.data.moduleNotesEs ? App.data.moduleNotesEs[mid] : null);
+  App.noteBlocks = function (mid, si) {
+    const tr = esNote(mid);
+    const sec = tr && tr.sections && tr.sections[si];
+    return sec && sec.blocks;
+  };
+  App.noteDefinitions = function (mid) { const tr = esNote(mid); return tr && tr.definitions; };
+  App.noteFormulas = function (mid) { const tr = esNote(mid); return tr && tr.formulas; };
+
   App.topicStats = function () {
     return App.data.modules.map((m) => {
       const p = App.moduleProgress(m.meta.id);
@@ -355,8 +374,32 @@
   };
 
   /* ---------------------------------------------------------- content renderer */
-  App.blocksHtml = function (blocks) {
-    return (blocks || []).map((b) => {
+  function mergeTranslatedBlock(base, tr) {
+    if (!tr || tr.type !== base.type) return base;
+    const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length;
+    switch (base.type) {
+      case 'p': return Object.assign({}, base, { text: tr.text || base.text });
+      case 'list': return Object.assign({}, base, { items: same(tr.items, base.items) ? tr.items : base.items });
+      case 'table': return Object.assign({}, base, {
+        head: same(tr.head, base.head) ? tr.head : base.head,
+        rows: same(tr.rows, base.rows) ? base.rows.map((r, i) => (same(tr.rows[i], r) ? tr.rows[i] : r)) : base.rows,
+      });
+      case 'formula': return Object.assign({}, base, { text: tr.text || base.text, note: tr.note !== undefined ? tr.note : base.note });
+      case 'callout': return Object.assign({}, base, { title: tr.title || base.title, text: tr.text || base.text });
+      case 'steps': return Object.assign({}, base, { title: tr.title || base.title, items: same(tr.items, base.items) ? tr.items : base.items });
+      case 'keyval': return Object.assign({}, base, {
+        items: (base.items || []).map((kv, i) => (tr.items && tr.items[i] ? { k: tr.items[i].k || kv.k, v: tr.items[i].v || kv.v } : kv)),
+      });
+      case 'example': return Object.assign({}, base, { title: tr.title || base.title, body: tr.body || base.body });
+      case 'code': return Object.assign({}, base, { caption: tr.caption !== undefined ? tr.caption : base.caption });
+      default: return base;
+    }
+  }
+
+  App.blocksHtml = function (blocks, translations) {
+    return (blocks || []).map((b, bi) => {
+      const tr = translations && translations[bi];
+      b = mergeTranslatedBlock(b, tr);
       switch (b.type) {
         case 'p':
           return `<p>${App.inline(b.text)}</p>`;
@@ -454,6 +497,7 @@
       setActiveNav(path);
       view().innerHTML = `<div class="card pad center stack"><h2>Page not found</h2><p class="muted">That page does not exist.</p><a class="btn primary" href="#/">Go home</a></div>`;
     }
+    if (window.L10N && window.L10N.localizePhrases) window.L10N.localizePhrases(document.getElementById('view'));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -651,16 +695,18 @@
     `);
 
     const tabEl = $('#module-tab');
+    const defs = App.noteDefinitions(mid) || data.definitions || [];
+    const formsTr = App.noteFormulas(mid);
     const notesHtml = `
       <div class="row wrap" style="margin-bottom:14px">${sectionChips}</div>
       ${(tx.sections || []).map((s, i) => `<section class="note-section" id="sec-${App.esc(s.id)}">
         <h2><span class="sidx">${i + 1}</span>${App.esc(s.heading)}</h2>
-        <div class="blocks">${App.blocksHtml(s.blocks)}</div>
+        <div class="blocks">${App.blocksHtml(s.blocks, App.noteBlocks(mid, i))}</div>
       </section>`).join('')}
       <div class="section-title"><h2>${escT('module.definitions')}</h2></div>
-      <div class="card pad"><div class="definitions gk">${(data.definitions || []).map((d) => `<div><div class="dk">${App.esc(d.term)}</div><div class="small muted">${App.inline(d.definition)}</div></div>`).join('')}</div></div>
+      <div class="card pad"><div class="definitions gk">${defs.map((d) => `<div><div class="dk">${App.esc(d.term)}</div><div class="small muted">${App.inline(d.definition)}</div></div>`).join('')}</div></div>
       <div class="section-title"><h2>${escT('module.formulas')}</h2></div>
-      <div class="card pad stack">${(data.formulas || []).map((f) => `<div><div class="row between wrap"><strong>${App.esc(f.name)}</strong></div><div class="formula">${App.inline(f.text)}</div>${f.when ? `<p class="tiny muted" style="margin:0">${App.inline(f.when)}</p>` : ''}</div>`).join('')}</div>
+      <div class="card pad stack">${(data.formulas || []).map((f, fi) => { const tr = formsTr && formsTr[fi]; const nm = (tr && tr.name) || f.name; const wh = (tr && tr.when) || f.when; return `<div><div class="row between wrap"><strong>${App.esc(nm)}</strong></div><div class="formula">${App.inline(f.text)}</div>${wh ? `<p class="tiny muted" style="margin:0">${App.inline(wh)}</p>` : ''}</div>`; }).join('')}</div>
       <div class="section-title"><h2>${escT('module.examTips')}</h2></div>
       <div class="card pad"><ul class="small" style="margin:0;padding-left:20px">${(tx.examTips || []).map((t) => `<li>${App.inline(t)}</li>`).join('')}</ul></div>
       <div class="section-title"><h2>${escT('module.traps')}</h2></div>
@@ -882,10 +928,26 @@
     return true;
   }
 
+  function mergeCheatsheet(en, es) {
+    if (!es) return en;
+    return {
+      title: es.title || en.title,
+      sections: (en.sections || []).map((sec, si) => {
+        const tSec = (es.sections || [])[si] || {};
+        return Object.assign({}, sec, {
+          title: tSec.title || sec.title,
+          cards: (sec.cards || []).map((c, ci) => Object.assign({}, c, ((tSec.cards || [])[ci] || {}))),
+        });
+      }),
+      methodTable: Object.assign({}, en.methodTable, es.methodTable || {}),
+      examPlan: (en.examPlan || []).map((p, i) => Object.assign({}, p, { action: ((es.examPlan || [])[i] || {}).action || p.action })),
+    };
+  }
+
   /* ---------------------------------------------------------- views: cheatsheet */
   async function viewCheatsheet() {
     pageTitle(T('sheet.title'));
-    const sheet = App.data.cheatsheet;
+    const sheet = mergeCheatsheet(App.data.cheatsheet, L10N.lang === 'es' ? App.data.cheatsheetEs : null);
     if (!sheet) {
       mount(`${header('Cheat sheet')}<div class="card pad"><p class="muted">Cheat sheet data not loaded.</p></div>`);
       return true;

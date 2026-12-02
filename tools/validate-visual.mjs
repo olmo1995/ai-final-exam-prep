@@ -347,6 +347,68 @@ if (!es) {
   }
 }
 
+const isArr = Array.isArray;
+// ------------------------------------------------------------------ notes ES translation alignment
+const notesFiles = ['data/i18n/notes-m01-m06.es.json', 'data/i18n/notes-m07-m12.es.json'];
+const notesModules = {};
+for (const rel of notesFiles) {
+  if (!fs.existsSync(path.join(ROOT, rel))) { warn(rel, 'not created yet'); continue; }
+  const doc = readJson(rel);
+  if (!doc || !isObj(doc.modules)) { err(rel, 'root must be {version, modules}'); continue; }
+  for (const [mid, tr] of Object.entries(doc.modules)) {
+    if (!MODULES.includes(mid)) { err(rel, 'unknown module ' + mid); continue; }
+    notesModules[mid] = tr;
+    const en = readJson('data/modules/' + mid + '.json');
+    if (!en) continue;
+    if (!Array.isArray(tr.sections) || tr.sections.length !== en.sections.length) { err(rel, mid + ': sections count must equal ' + en.sections.length); continue; }
+    tr.sections.forEach((sec, si) => {
+      const enSec = en.sections[si];
+      if (!Array.isArray(sec.blocks) || sec.blocks.length !== enSec.blocks.length) { err(rel, mid + ' section ' + (si + 1) + ': block count must equal ' + enSec.blocks.length); return; }
+      sec.blocks.forEach((b, bi) => {
+        const enB = enSec.blocks[bi];
+        if (!isObj(b) || b.type !== enB.type) { err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': type must be ' + enB.type); return; }
+        const sameLen = (a, c) => (Array.isArray(a) && Array.isArray(c) ? a.length === c.length : true);
+        switch (b.type) {
+          case 'p': if (!isStr(b.text)) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': p.text required'); break;
+          case 'list': case 'steps': if (!sameLen(b.items, enB.items)) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': items count mismatch'); break;
+          case 'table': if (!sameLen(b.head, enB.head) || !sameLen(b.rows, enB.rows) || (b.rows || []).some((r, ri) => !sameLen(r, enB.rows[ri]))) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': table shape mismatch'); break;
+          case 'keyval': if (!sameLen(b.items, enB.items)) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': keyval count mismatch'); break;
+          case 'formula': if (!isStr(b.text)) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': formula.text required'); break;
+          case 'callout': if (!isStr(b.title) || !isStr(b.text)) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': callout fields required'); break;
+          case 'example': if (!isStr(b.title) || !isStr(b.body)) err(rel, mid + ' s' + (si + 1) + ' b' + (bi + 1) + ': example fields required'); break;
+          case 'code': break;
+        }
+      });
+    });
+    if (!Array.isArray(tr.definitions) || tr.definitions.length !== (en.definitions || []).length) err(rel, mid + ': definitions count mismatch');
+    else tr.definitions.forEach((d, i) => { if (!isStr(d.definition)) err(rel, mid + ' definition ' + i + ' needs definition'); });
+    if (!Array.isArray(tr.formulas) || tr.formulas.length !== (en.formulas || []).length) err(rel, mid + ': formulas count mismatch');
+    else tr.formulas.forEach((f, i) => { if (!isStr(f.name)) err(rel, mid + ' formula ' + i + ' needs name'); });
+  }
+}
+for (const mid of MODULES) if (!notesModules[mid]) warn('data/i18n/notes-*.es.json', 'missing notes translation for ' + mid);
+// cheat sheet alignment
+const sheetEn = readJson('data/cheatsheet.json');
+const sheetEs = readJson('data/i18n/cheatsheet.es.json');
+if (!sheetEs) warn('data/i18n/cheatsheet.es.json', 'not created yet');
+else if (sheetEn) {
+  const rel = 'data/i18n/cheatsheet.es.json';
+  if (!Array.isArray(sheetEs.sections) || sheetEs.sections.length !== (sheetEn.sections || []).length) err(rel, 'sections count mismatch');
+  else sheetEs.sections.forEach((sec, si) => {
+    const enSec = sheetEn.sections[si];
+    if (sec.id !== enSec.id) err(rel, 'sections[' + si + '].id must be ' + enSec.id);
+    if (!isStr(sec.title)) err(rel, 'sections[' + si + '].title required');
+    if (!Array.isArray(sec.cards) || sec.cards.length !== (enSec.cards || []).length) err(rel, 'sections[' + si + '].cards count mismatch');
+    else sec.cards.forEach((card, ci) => {
+      if (!isStr(card.title)) err(rel, 'sections[' + si + '].cards[' + ci + '].title required');
+      if (!Array.isArray(card.points) || card.points.length !== (enSec.cards[ci].points || []).length) err(rel, 'sections[' + si + '].cards[' + ci + '].points count mismatch');
+    });
+  });
+  const mt = sheetEs.methodTable;
+  if (!isObj(mt) || !isArr(mt.head) || mt.head.length !== (sheetEn.methodTable.head || []).length || !isArr(mt.rows) || mt.rows.length !== (sheetEn.methodTable.rows || []).length) err(rel, 'methodTable shape mismatch');
+  if (!isArr(sheetEs.examPlan) || sheetEs.examPlan.length !== (sheetEn.examPlan || []).length) err(rel, 'examPlan length mismatch');
+}
+
 // ------------------------------------------------------------------ report
 const uniq = (a) => [...new Set(a)];
 if (errors.length) {

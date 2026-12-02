@@ -24,9 +24,10 @@ A static, mobile-first study website for the first-year **Fundamentals of Artifi
 - **A printable one-page cheat sheet** with all formulas, decision rules and traps.
 - **Progress tracking** in the browser (answers, accuracy by module, mistakes to replay, exam attempts).
   Nothing is uploaded — it is all `localStorage` on your device.
-- **English / Spanish interface**: the EN/ES button in the header switches the interface, the visual
-  guides, the trace narration and the module metadata. Study notes and exam questions stay in English
-  because that is the language of the exam (a banner explains this in Spanish mode).
+- **English / Spanish**: the EN/ES button in the header switches the interface, the full study notes
+  (all sections, definitions and formulas), the cheat sheet, the visual guides, the trace narration and
+  the module metadata. Exam questions stay in English because that is the exam language (a banner explains
+  this in Spanish mode).
 
 
 ## How to study

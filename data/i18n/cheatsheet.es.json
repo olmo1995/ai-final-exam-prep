@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "title": "Chuleta de una página",
+  "sections": [
+    {
+      "id": "search",
+      "title": "Búsqueda: BFS, DFS, UCS y A*",
+      "cards": [
+        {
+          "title": "BFS — búsqueda en anchura (Breadth-First Search)",
+          "formula": "frontera (frontier) = cola FIFO  ·  expandir el nodo menos profundo",
+          "points": [
+            "Todas las aristas cuestan lo mismo (grafo sin pesos, unweighted), así que el primer objetivo alcanzado es el que tiene menos aristas.",
+            "Es completo (complete) cuando el objetivo es alcanzable y la ramificación es finita; tiempo y memoria O(b^d).",
+            "BFS NO garantiza el menor coste total cuando los costes de las aristas son distintos."
+          ],
+          "trap": "No elijas BFS en un mapa con pesos. «Menos movimientos» = BFS; «menor coste» = UCS/A*."
+        },
+        {
+          "title": "DFS — búsqueda en profundidad (Depth-First Search)",
+          "formula": "frontera (frontier) = pila LIFO  ·  expandir primero el nodo más profundo",
+          "points": [
+            "Usa poca memoria, pero no es óptimo y no es completo en grafos infinitos o con ciclos si no hay un conjunto de visitados.",
+            "Nunca garantiza una ruta de coste mínimo en un mapa con pesos."
+          ],
+          "trap": "Una respuesta «más profunda» no es una respuesta «más barata»."
+        },
+        {
+          "title": "UCS — búsqueda de coste uniforme (Uniform-Cost Search)",
+          "formula": "expandir el nodo de la frontera (frontier) con el menor coste acumulado g(n)",
+          "points": [
+            "Los costes deben ser no negativos. Entonces, la primera vez que se expande el objetivo, g(goal) es el menor coste posible.",
+            "g(n) = suma de los costes de las aristas del camino desde el inicio S hasta el nodo n.",
+            "Atajo de examen: para las rutas completas que aparecen en el enunciado, suma los costes de las aristas y elige el total menor."
+          ],
+          "trap": "UCS ordena por coste g, no por número de pasos ni por la heurística (heuristic) h."
+        },
+        {
+          "title": "A* — búsqueda primero el mejor (best-first) con heurística",
+          "formula": "f(n) = g(n) + h(n)  ·  expandir primero el menor f",
+          "points": [
+            "g(n): coste acumulado desde el inicio hasta n (conocido, real).",
+            "h(n): coste estimado desde n hasta el objetivo (estimación heurística, no real).",
+            "Si h(n) = 0 en todos los nodos, f(n) = g(n), así que A* se comporta exactamente como UCS.",
+            "Con una heurística admisible (admissible), que nunca sobreestima, A* es óptimo en coste en una búsqueda en árbol (tree search)."
+          ],
+          "trap": "h es una estimación de n al objetivo: no es el coste ya pagado ni una recompensa."
+        }
+      ]
+    },
+    {
+      "id": "minimax",
+      "title": "Minimax y poda alfa-beta",
+      "cards": [
+        {
+          "title": "Retropropagar (backing up) un árbol de juego",
+          "formula": "MAX elige max(valores de los hijos)  ·  MIN elige min(valores de los hijos)",
+          "points": [
+            "Las hojas son utilidades para el robot: cuanto mayor, mejor.",
+            "MAX elige el movimiento con el mayor valor garantizado; MIN modela un oponente o un entorno desfavorable.",
+            "Valor MAX de la raíz = el mayor, entre las opciones del robot, del peor caso (resultado MIN).",
+            "La poda alfa-beta (alpha-beta pruning) omite las ramas que no pueden afectar a la decisión minimax final; devuelve el mismo valor que el minimax sin poda."
+          ],
+          "trap": "Un nodo MIN toma el MÍNIMO, no el máximo. Invertir esto es el error de examen más habitual."
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Reglas, encadenamiento y planificación",
+      "cards": [
+        {
+          "title": "Inferencia basada en reglas (rule-based inference)",
+          "formula": "IF condición THEN acción   ·   hechos + reglas → acción inferida",
+          "points": [
+            "Condición o precondición (precondition) = el disparador que debe cumplirse (p. ej. «la batería está baja»).",
+            "Efecto (effect) = cómo cambia el mundo tras la acción (p. ej. pasar a «llevando el paquete»).",
+            "Encadenamiento hacia delante (forward chaining): parte de los hechos conocidos y dispara las reglas cuyas condiciones se cumplen.",
+            "El orden de las reglas importa: gana la primera regla del código que coincide."
+          ],
+          "trap": "Precondición ≠ efecto. Las precondiciones se comprueban antes; los efectos ocurren después."
+        },
+        {
+          "title": "Planificación de acciones (planning)",
+          "formula": "acción = precondiciones + efectos   ·   plan = acciones ordenadas desde el inicio hasta el objetivo",
+          "points": [
+            "Una precondición es un requisito para que la acción sea legal (p. ej. «ha recogido el libro» antes de «entregar»).",
+            "Los efectos describen el nuevo estado tras ejecutar la acción."
+          ],
+          "trap": "«Solo se puede entregar después de recoger» es una precondición, no un efecto ni una recompensa."
+        }
+      ]
+    },
+    {
+      "id": "prob",
+      "title": "Regla de Bayes y utilidad esperada",
+      "cards": [
+        {
+          "title": "Regla de Bayes (Bayes' rule)",
+          "formula": "P(A | B) = P(B | A) · P(A) / P(B)",
+          "points": [
+            "P(A) = probabilidad a priori (prior); P(B | A) = verosimilitud (likelihood); P(B) = evidencia (evidence, normalizador); P(A | B) = probabilidad a posteriori (posterior).",
+            "Calcula P(evidencia) con la regla de la probabilidad total: P(B) = P(B|A)P(A) + P(B|¬A)P(¬A).",
+            "La inferencia bayesiana actualiza directamente la probabilidad de una hipótesis (p. ej. hay un obstáculo), pero no planifica una ruta."
+          ],
+          "trap": "Nunca dividas por la probabilidad a priori. El denominador es la probabilidad total de la evidencia."
+        },
+        {
+          "title": "Utilidad esperada (expected utility, EU)",
+          "formula": "EU(a) = Σ P(resultado | a) · U(resultado)",
+          "points": [
+            "Multiplica cada utilidad por su probabilidad y después suma.",
+            "Elige la acción con la mayor utilidad esperada.",
+            "Para dos resultados con probabilidades p y 1−p: EU = p·U1 + (1−p)·U2."
+          ],
+          "trap": "Usa la probabilidad a posteriori tras la actualización bayesiana, no la probabilidad a priori original."
+        }
+      ]
+    },
+    {
+      "id": "ml",
+      "title": "Aprendizaje supervisado, regresión logística y Q-learning",
+      "cards": [
+        {
+          "title": "Clasificación (classification) frente a regresión (regression)",
+          "formula": "clasificación → etiqueta discreta  ·  regresión → número continuo",
+          "points": [
+            "Seguro/inseguro, spam/no spam, clase 0/1 → clasificación.",
+            "Tiempo de entrega en minutos, distancia, precio → regresión.",
+            "Pipeline: predicción hacia delante (forward) → cálculo de la pérdida (loss) → cálculo del gradiente → actualización de parámetros.",
+            "Una predicción no es una garantía: las restricciones de seguridad siguen necesitando reglas o un planificador (planner)."
+          ],
+          "trap": "Predecir si una ruta es segura es clasificación, no regresión, aunque la salida sea una probabilidad."
+        },
+        {
+          "title": "Regresión logística — un paso de gradiente (gradient step)",
+          "formula": "z = wx + b  ·  p = σ(z)  ·  dz = p − y  ·  dw = dz · x  ·  db = dz  ·  w ← w − η·dw  ·  b ← b − η·db",
+          "points": [
+            "p = probabilidad de que la etiqueta sea la clase 1; σ(z) = 1 / (1 + e^(−z)).",
+            "Pérdida de entropía cruzada binaria (binary cross-entropy) L = −[y·ln p + (1−y)·ln(1−p)].",
+            "Con y = 0 la actualización baja p; con y = 1 la sube."
+          ],
+          "trap": "Usa la p que imprime o da el enunciado (p. ej. sigmoid(0.4) ≈ 0.599) en vez de volver a calcularla."
+        },
+        {
+          "title": "Q-learning — una actualización (update)",
+          "formula": "target = r + γ · max Q(s′, a′)   ·   Q(s,a) ← Q(s,a) + α · [target − Q(s,a)]",
+          "points": [
+            "Q(s, a) = retorno esperado (expected return) si el agente toma la acción a en el estado s y después actúa bien.",
+            "r = recompensa inmediata (reward); γ = factor de descuento (discount factor, peso de las recompensas futuras); α = tasa de aprendizaje (learning rate).",
+            "Q-learning no necesita modelo (model-free): no requiere las probabilidades de transición.",
+            "target − Q es el error de diferencia temporal (temporal-difference error, TD)."
+          ],
+          "trap": "La Q antigua se usa dentro de la actualización: Q_nueva = Q_antigua + α(target − Q_antigua)."
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "title": "Lectura de código Python",
+      "cards": [
+        {
+          "title": "Trazado de la salida (tracing output)",
+          "formula": "leer de arriba abajo  ·  anotar el estado tras cada línea  ·  ejecutar los print en orden",
+          "points": [
+            "Parte del estado inicial y aplica solo las líneas que realmente se ejecutan.",
+            "En una cadena if/elif/else se ejecuta la PRIMERA rama verdadera y el resto se omite.",
+            "Comprensión de diccionario (dictionary comprehension): {k: expr for k, v in d.items()} aplica expr a cada elemento.",
+            "min(d, key=d.get) devuelve la CLAVE (key) cuyo valor es el menor.",
+            "Los resultados de sigmoid y de la división son float: 6.0 se imprime como 6.0, no como 6."
+          ],
+          "trap": "No supongas que los if posteriores anulan los anteriores: con return gana la primera coincidencia."
+        }
+      ]
+    }
+  ],
+  "methodTable": {
+    "title": "Cómo elegir el método correcto",
+    "head": ["La pregunta pide…", "Método", "Información que usa", "Criterio de decisión"],
+    "rows": [
+      ["Regla «si … entonces …» basada en hechos de los sensores", "Reglas / encadenamiento hacia delante (forward chaining)", "Hechos conocidos + reglas IF–THEN", "Disparar la regla que coincide; gana la primera coincidencia"],
+      ["El menor número de movimientos en un mapa sin pesos", "BFS", "Frontera como cola, conjunto de visitados", "El primer objetivo alcanzado tiene menos aristas"],
+      ["La ruta más barata cuando los costes de viaje son distintos", "UCS", "Coste acumulado g(n)", "Expandir el menor g; el primer objetivo expandido es óptimo"],
+      ["Ruta con una estimación de la distancia restante", "A*", "g(n) + h(n)", "Expandir el menor f = g + h"],
+      ["El peor caso (worst-case) frente a un oponente o al entorno", "Minimax", "Utilidades de las hojas", "MAX de las respuestas MIN"],
+      ["Actualizar la creencia de que hay un obstáculo tras una alarma del sensor", "Inferencia bayesiana (Bayesian inference)", "Prior, verosimilitud (likelihood), evidencia (evidence)", "Posterior P(hipótesis | evidencia)"],
+      ["Elegir la mejor acción con riesgo", "Utilidad esperada (expected utility)", "Probabilidades y utilidades de los resultados", "La mayor Σ P·U"],
+      ["Predecir seguro o inseguro a partir de datos etiquetados", "Clasificación (supervised)", "Ejemplos de entrenamiento etiquetados", "Aplicar un umbral a la probabilidad predicha"],
+      ["Predecir el tiempo de entrega en minutos", "Regresión (supervised)", "Ejemplos de entrenamiento etiquetados", "El menor tiempo predicho entre las rutas seguras"],
+      ["Aprender los valores de las acciones a partir de recompensas, sin modelo", "Q-learning (RL)", "Recompensa r, valor del siguiente estado, γ, α", "El mayor Q(s, a); actualizar con el objetivo TD (TD target)"]
+    ]
+  },
+  "examPlan": [
+    { "time": "0–5 min", "action": "Lee el examen entero. Anota los puntos (marks) de cada sección (20 / 10 / 35 / 15 / 20) y marca las preguntas de cálculo que dominas mejor." },
+    { "time": "5–22 min", "action": "Sección I — Opción múltiple (multiple choice). Una respuesta por pregunta; no dejes casillas en blanco (no se indica penalización por error)." },
+    { "time": "22–30 min", "action": "Sección II — Verdadero/falso (True/False). Ojo con «siempre», «garantiza» y «debe»: suelen hacer falsa la afirmación." },
+    { "time": "30–66 min", "action": "Sección III — Cálculos. Escribe la fórmula, luego los números y por último la decisión. UCS / A* / Minimax / Bayes + EU / actualización logística (logistic update)." },
+    { "time": "66–80 min", "action": "Sección IV — Lectura de Python. Sigue las variables línea a línea, escribe los valores exactos que se imprimen y explica por qué." },
+    { "time": "80–108 min", "action": "Sección V — Comprensión integrada (integrated understanding). Una frase por método: qué información usa y cómo decide." },
+    { "time": "108–120 min", "action": "Repaso final: signos aritméticos, unidades, todas las casillas rellenas y la ruta o el nodo elegido indicados explícitamente." }
+  ]
+}

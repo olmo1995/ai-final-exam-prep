@@ -25,7 +25,7 @@
     'home.heroTitle': 'Master the AI final, one decision at a time',
     'home.heroText': 'Every topic behind Papers B and C — search, minimax, rules and planning, Bayes, expected utility, machine learning and Q-learning — with worked examples, auto-checked practice and two full 100-mark mock exams.',
     'home.startPaperB': 'Start Paper B mock', 'home.studyNotes': 'Study notes', 'home.visualGuides': 'Visual guides',
-    'home.about': 'Built from the two official preparation papers (Paper B and Paper C, each with its published answer key) for the first-year Fundamentals of Artificial Intelligence final exam. Study notes and exam questions stay in English so the terminology matches the exam; the interface and the visual guides can be switched to Spanish.', 'home.aboutLink': 'How to use it →',
+    'home.about': 'Built from the two official preparation papers (Paper B and Paper C, each with its published answer key) for the first-year Fundamentals of Artificial Intelligence final exam. The interface, study notes, cheat sheet and visual guides are available in English and Spanish; exam questions stay in English because that is the exam language.', 'home.aboutLink': 'How to use it →',
     'home.sectionModules': 'Study modules', 'home.sectionExams': 'Mock exams', 'home.sectionTools': 'Quick tools',
     'home.sectionAbout': 'About this hub',
     'home.statAnswered': 'Practice answered', 'home.statAccuracy': 'Accuracy', 'home.statMocks': 'Mock exams',
@@ -241,7 +241,7 @@
     'nav.cheatsheet': 'Chuleta', 'nav.visual': 'Visual', 'nav.progress': 'Progreso',
     'aria.theme': 'Cambiar modo oscuro', 'aria.progress': 'Abrir progreso', 'aria.menu': 'Menú',
     'lang.switchTo': 'Switch to English', 'lang.badge': 'EN',
-    'lang.note': 'Interfaz y guías visuales en español. Las notas y preguntas se mantienen en inglés porque tu examen es en inglés.',
+    'lang.note': 'Interfaz, apuntes y guías visuales en español. Las preguntas del examen se mantienen en inglés porque tu examen es en inglés.',
 
     'common.exit': 'Salir', 'common.next': 'Siguiente', 'common.previous': 'Anterior', 'common.back': 'Volver',
     'common.restart': 'Reiniciar', 'common.play': 'Reproducir', 'common.pause': 'Pausa', 'common.speed': 'Velocidad',
@@ -252,7 +252,7 @@
     'home.heroTitle': 'Domina el examen de IA, decisión a decisión',
     'home.heroText': 'Todos los temas de los Papers B y C — búsqueda, minimax, reglas y planificación, Bayes, utilidad esperada, aprendizaje automático y Q-learning — con ejemplos resueltos, práctica autocorregida y dos exámenes simulacro completos de 100 puntos.',
     'home.startPaperB': 'Empezar simulacro Paper B', 'home.studyNotes': 'Apuntes', 'home.visualGuides': 'Guías visuales',
-    'home.about': 'Construida a partir de los dos exámenes oficiales de preparación (Paper B y Paper C, cada uno con su solucionario publicado) del examen final de Fundamentos de Inteligencia Artificial de primer año. Los apuntes y las preguntas se mantienen en inglés para que la terminología coincida con el examen; la interfaz y las guías visuales pueden cambiarse a español.', 'home.aboutLink': 'Cómo usarla →',
+    'home.about': 'Construida a partir de los dos exámenes oficiales de preparación (Paper B y Paper C, cada uno con su solucionario publicado) del examen final de Fundamentos de Inteligencia Artificial de primer año. La interfaz, los apuntes, la chuleta y las guías visuales están disponibles en inglés y español; las preguntas del examen se mantienen en inglés porque es el idioma del examen.', 'home.aboutLink': 'Cómo usarla →',
     'home.sectionModules': 'Módulos de estudio', 'home.sectionExams': 'Exámenes simulacro', 'home.sectionTools': 'Herramientas rápidas',
     'home.sectionAbout': 'Sobre esta guía',
     'home.statAnswered': 'Preguntas practicadas', 'home.statAccuracy': 'Precisión', 'home.statMocks': 'Simulacros',
@@ -330,7 +330,7 @@
     'visual.phaseExam': 'Parte 1 — el cálculo del examen', 'visual.phaseRun': 'Parte 2 — mira cómo lo hace el algoritmo',
     'visual.partOf': 'Parte {a} de {b}', 'visual.replay': 'Repetir', 'visual.compareDemo': 'Comparar en el mismo mapa',
     'visual.result': 'Resultado', 'visual.prunedCount': '{n} podados', 'visual.rootValue': 'raíz = {v}', 'visual.costShort': 'coste {v}', 'visual.edgesShort': '{n} aristas', 'visual.node': 'Nodo', 'visual.route': 'Ruta', 'visual.partExam': 'Pregunta del examen (frontera dada)', 'visual.partRun': 'Ejecución sobre el grafo', 'visual.totalCost': 'coste total', 'visual.notFound': 'Guía visual no encontrada', 'visual.choice': 'El robot elige', 'visual.explore': 'Explorar la guía paso a paso', 'visual.open': 'Abrir',
-    'visual.langNote': 'La interfaz y las explicaciones visuales están en español. Los apuntes y las preguntas se mantienen en inglés porque tu examen es en inglés.',
+    'visual.langNote': 'La interfaz, los apuntes y las explicaciones visuales están en español. Las preguntas del examen se mantienen en inglés porque tu examen es en inglés.',
     'visual.done': 'Traza completa', 'visual.zoom': 'Ampliar', 'visual.zoomOut': 'Ajustar', 'visual.nextStep': 'Siguiente paso', 'visual.prevStep': 'Paso anterior',
 
     'progress.title': 'Tu progreso', 'progress.subtitle': 'Se guarda solo en este dispositivo: no se sube nada. Si borras los datos del navegador o cambias de dispositivo, se reinicia.',
@@ -447,6 +447,69 @@
     'trace.tree.leafvalue': 'Valor de hoja {v}.',
   };
 
+
+  /* Exact-phrase localization for view bodies that are rendered as template HTML. */
+  const ES_PHRASES = {
+    'Questions': 'Preguntas', 'Accuracy': 'Precisión', 'attempted': 'intentadas', 'correct': 'correctas',
+    'Mistakes to replay': 'Errores por repetir', 'last answer wrong': 'última respuesta incorrecta',
+    'Checks done': 'Comprobaciones hechas', 'checklist items': 'elementos de la lista de autoevaluación',
+    'Mixed drills': 'Prácticas mixtas', 'Quick 10': 'Rápida 10', 'Mixed 20': 'Mixta 20', 'Weak topics': 'Temas débiles',
+    'Mistake replay': 'Repetir errores', 'Ten random questions from all 12 modules — a fast warm-up.': 'Diez preguntas aleatorias de los 12 módulos: un calentamiento rápido.',
+    'Twenty random questions, roughly 15 minutes.': 'Veinte preguntas aleatorias, unos 15 minutos.',
+    'Pull questions from your lowest-accuracy modules.': 'Preguntas de los módulos con menor precisión.',
+    'No mistakes saved yet — do a drill first.': 'Aún no hay errores guardados: haz una práctica primero.',
+    'Drill by module': 'Practicar por módulo', 'Quick 5': '5 rápidas', 'Drill all': 'Practicar todo', 'Start →': 'Empezar →',
+    'Exam rules': 'Reglas del examen', 'Time': 'Tiempo', 'Closed book': 'Sin apuntes', 'Marking': 'Corrección', 'Navigation': 'Navegación',
+    'Section': 'Sección', 'Marks': 'Puntos', 'Total': 'Total', 'Best': 'Mejor', 'Not attempted': 'Sin intentar',
+    'Retake exam': 'Repetir examen', 'Start exam': 'Empezar examen', 'Attempt history': 'Historial de intentos',
+    'No attempts yet. Your results will be saved on this device.': 'Aún no hay intentos. Tus resultados se guardan en este dispositivo.',
+    'Before you start': 'Antes de empezar', 'Back to mock exams': 'Volver a simulacros', 'Your best': 'Tu mejor',
+    'Find a quiet place, keep paper and a calculator ready, and do not open your notes. The timer starts when you click Start. Answers are saved in memory for this attempt only — submit before closing the tab.': 'Busca un sitio tranquilo, ten papel y calculadora a mano y no abras los apuntes. El cronómetro empieza al pulsar Empezar. Las respuestas se guardan en memoria solo para este intento: entrega antes de cerrar la pestaña.',
+    'Mocks taken': 'Simulacros hechos', 'Mastery by module': 'Dominio por módulo', 'Replay these mistakes': 'Repite estos errores',
+    'Drill mistakes': 'Practicar errores', 'Recent activity': 'Actividad reciente', 'Mock exam attempts': 'Intentos de simulacro',
+    'Reset': 'Reiniciar', 'Reset progress': 'Borrar progreso',
+    'Delete all answers, attempts and checklist ticks on this device.': 'Borra todas las respuestas, intentos y marcas de la lista de autoevaluación en este dispositivo.',
+    'No mock exams yet.': 'Aún no hay simulacros.', 'Nothing answered yet.': 'Nada respondido aún.',
+    'No mistakes saved. Keep it that way.': 'Sin errores guardados. Que siga así.', 'Practise': 'Practicar',
+    'Print / save as PDF': 'Imprimir / guardar como PDF', 'How to use it': 'Cómo usarla', 'Exam format': 'Formato del examen',
+    'Honest disclaimer': 'Aviso honesto', 'About this study hub': 'Sobre esta guía de estudio', 'What is inside': 'Qué contiene',
+    '12 study modules': '12 módulos de estudio', '2 full mock exams': '2 exámenes simulacro completos',
+    'One-page cheat sheet': 'Chuleta de una página', 'Visual guides': 'Guías visuales', 'questions': 'preguntas', 'Checklist': 'Autoevaluación',
+    'Not started': 'Sin empezar', 'Strong': 'Fuerte', 'Needs work': 'Necesita repaso', 'In progress': 'En progreso',
+    'Mock exam': 'Simulacro', 'marks': 'puntos', 'mark': 'punto', 'attempt': 'intento', 'attempts': 'intentos',
+    'Correct answer': 'Respuesta correcta', 'Your answer': 'Tu respuesta', 'Model answer': 'Respuesta modelo',
+  };
+  const BS = String.fromCharCode(92);
+  const ES_PATTERNS = [
+    [new RegExp('^(' + BS + 'd+) attempted$', 'u'), '$1 intentadas'],
+    [new RegExp('^(' + BS + 'd+) correct$', 'u'), '$1 correctas'],
+    [new RegExp('^(' + BS + 'd+)' + BS + '/(' + BS + 'd+) answered ' + BS + 'u00b7 accuracy (' + BS + 'd+)%$', 'u'), '$1/$2 respondidas ' + BS + 'u00b7 precisión $3%'],
+    [new RegExp('^Best (' + BS + 'd+)%$', 'u'), 'Mejor $1%'],
+    [new RegExp('^(' + BS + 'd+)' + BS + '/(' + BS + 'd+) marks ' + BS + 'u00b7 (.*)$', 'u'), '$1/$2 puntos ' + BS + 'u00b7 $3'],
+    [new RegExp('^(' + BS + 'd+) questions you last got wrong' + BS + '.$', 'u'), '$1 preguntas que fallaste la última vez.'],
+    [new RegExp('^(' + BS + 'd+) questions$', 'u'), '$1 preguntas'],
+    [new RegExp('^(' + BS + 'd+) attempts?$', 'u'), '$1 intentos'],
+    [new RegExp('^Start (' + BS + 'd+)-minute exam$', 'u'), 'Empezar examen de $1 minutos'],
+    [new RegExp('^Closed book ' + BS + 'u00b7 (' + BS + 'd+) minutes ' + BS + 'u00b7 (' + BS + 'd+) marks$', 'u'), 'Sin apuntes ' + BS + 'u00b7 $1 minutos ' + BS + 'u00b7 $2 puntos'],
+    [new RegExp('^(' + BS + 'd+)' + BS + '/(' + BS + 'd+) pruned$', 'u'), '$1/$2 podados'],
+  ];
+  function localizePhrases(rootEl) {
+    if (this.lang !== 'es' || !rootEl) return;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const raw = node.nodeValue;
+      const text = raw.trim();
+      if (!text) return;
+      let out = ES_PHRASES[text];
+      if (out === undefined) {
+        for (const [re, rep] of ES_PATTERNS) { if (re.test(text)) { out = text.replace(re, rep); break; } }
+      }
+      if (out !== undefined && out !== text) node.nodeValue = raw.replace(text, out);
+    });
+  }
+
   const L10N = {
     lang: 'en',
     dict: { en: EN, es: ES },
@@ -467,6 +530,7 @@
     },
     has(key) { return (this.dict[this.lang] || {})[key] !== undefined || EN[key] !== undefined; },
     /** Translate static shell elements marked with data-i18n / data-i18n-aria / data-i18n-title / data-i18n-ph. */
+    localizePhrases,
     applyToDom(rootEl) {
       const scope = rootEl || document;
       scope.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = this.t(el.getAttribute('data-i18n')); });
