@@ -85,13 +85,29 @@
     return new Promise((resolve) => {
       const root = document.getElementById('modal-root');
       const previousFocus = document.activeElement;
+      const previousId = previousFocus && previousFocus.id ? previousFocus.id : '';
       const btns = (actions || [{ label: 'OK', value: true, primary: true }]);
       root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body">
         <h3 id="modal-title">${App.esc(title)}</h3><p id="modal-body">${App.inline(body)}</p>
         <div class="actions">${btns.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-mi="${i}">${App.esc(b.label)}</button>`).join('')}</div>
       </div></div>`;
-      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(null); } };
-      const close = (v) => { document.removeEventListener('keydown', onKey); root.innerHTML = ''; resolve(v); if (previousFocus && previousFocus.focus) previousFocus.focus(); };
+      const onKey = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); close(null); return; }
+        if (e.key !== 'Tab') return;
+        const focusables = $$('[data-mi]', root);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      };
+      const close = (v) => {
+        document.removeEventListener('keydown', onKey);
+        root.innerHTML = '';
+        resolve(v);
+        const target = previousFocus && previousFocus.isConnected ? previousFocus : (previousId ? document.getElementById(previousId) : null);
+        if (target && target.focus) target.focus();
+      };
       document.addEventListener('keydown', onKey);
       $$('[data-mi]', root).forEach((b) => b.addEventListener('click', () => close(btns[Number(b.dataset.mi)].value)));
       root.querySelector('.modal-backdrop').addEventListener('click', (e) => {
@@ -1151,6 +1167,18 @@
   }
   App.applyI18n = applyI18n;
 
+  function bindSkipLink() {
+    const skip = document.querySelector('.skip-link');
+    if (!skip) return;
+    skip.addEventListener('click', (e) => {
+      e.preventDefault();
+      const main = document.getElementById('view');
+      if (!main) return;
+      main.focus({ preventScroll: true });
+      main.scrollIntoView({ block: 'start' });
+    });
+  }
+
   function bindShell() {
     applyTheme();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!App.store.theme) applyTheme(); });
@@ -1206,6 +1234,7 @@
   function boot() {
     if (window.L10N) window.L10N.init(App.store.lang || 'en');
     bindShell();
+    bindSkipLink();
     applyI18n();
     updateOnlineUI();
     registerServiceWorker();

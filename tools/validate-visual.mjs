@@ -409,6 +409,23 @@ else if (sheetEn) {
   if (!isArr(sheetEs.examPlan) || sheetEs.examPlan.length !== (sheetEn.examPlan || []).length) err(rel, 'examPlan length mismatch');
 }
 
+// ------------------------------------------------------------------ i18n key completeness
+const i18nSrc = fs.readFileSync(path.join(ROOT, 'assets/i18n.js'), 'utf8');
+const jsFiles = ['assets/app.js', 'assets/quiz.js', 'assets/visual.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+const usedKeys = new Set();
+for (const src of jsFiles) {
+  for (const re of [/\bT\('([a-zA-Z0-9_.]+)'/g, /\bescT\('([a-zA-Z0-9_.]+)'/g]) {
+    let m;
+    while ((m = re.exec(src))) { if (!m[1].endsWith('.')) usedKeys.add(m[1]); }
+  }
+}
+const missingKeys = [];
+for (const key of usedKeys) {
+  const count = (i18nSrc.match(new RegExp("'" + key.replace(/\./g, '\\.') + "'", 'g')) || []).length;
+  if (count < 2) missingKeys.push(key + (count === 1 ? ' (one language only)' : ' (missing)'));
+}
+if (missingKeys.length) err('assets/i18n.js', 'missing EN/ES keys used by the UI: ' + missingKeys.join(', '));
+
 // ------------------------------------------------------------------ report
 const uniq = (a) => [...new Set(a)];
 if (errors.length) {

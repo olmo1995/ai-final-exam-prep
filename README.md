@@ -39,7 +39,8 @@ A static, mobile-first study website for the first-year **Fundamentals of Artifi
 
 ## Tech
 
-No build step, no framework, no external requests: plain HTML/CSS/JavaScript served by GitHub Pages.
+No build step for the app itself, no framework, no external requests: plain HTML/CSS/JavaScript served by
+GitHub Pages. The service worker is generated (`node tools/build-sw.mjs`) whenever content changes.
 Installable as a PWA (manifest + generated service worker) with a full offline cache, keyboard-accessible
 navigation, skip link, focus management, ARIA tabs/dialogs and reduced-motion support.
 
@@ -96,3 +97,6 @@ node tools/validate.mjs --strict # full check
 
 Built from the two official preparation papers (Paper B and Paper C) and their published answer keys.
 It is a study aid: if anything looks unclear, check it with your instructor.
+
+© 2026 olmo1995. Code under the MIT License (see `LICENSE`); study content is based on the course's
+published preparation papers and is not affiliated with the instructor.

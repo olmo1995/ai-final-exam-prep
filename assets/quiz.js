@@ -243,7 +243,7 @@
         <textarea id="short-text" placeholder="${T('quiz.shortPlaceholder')}" ${checked || opts.locked ? 'disabled' : ''}>${App.esc(given.text || '')}</textarea>
       </div>`;
       if (checked || given.revealed) {
-        body += `<div class="feedback" style="background:var(--card);border-color:var(--border)">
+        body += `<div class="feedback" role="status" aria-live="polite" style="background:var(--card);border-color:var(--border)">
           <div class="verdict">${T('quiz.modelAnswer')}</div>
           <p class="expl" style="white-space:pre-wrap">${App.inline(q.modelAnswer || '')}</p>
           <p style="font-weight:700;margin:12px 0 6px">${T('quiz.markYourself')}</p>
@@ -264,7 +264,7 @@
     const cls = all ? 'ok' : 'bad';
     const verdict = all ? T('quiz.correct') : partial ? T('quiz.partly', { c: result.correct, t: result.total }) : T('quiz.incorrect');
     const steps = q.solution || q.steps || [];
-    return `<div class="feedback ${cls}">
+    return `<div class="feedback ${cls}" role="status" aria-live="polite">
       <div class="verdict">${all ? App.icon('check') : App.icon('x')} ${verdict}</div>
       ${q.type !== 'short' && result.total ? `<p class="small" style="margin:0 0 6px"><b>${T('quiz.correctAnswer')}:</b> ${App.inline(correctText(q))}</p>` : ''}
       ${q.explanation ? `<p class="expl"><b>${T('quiz.why')}:</b> ${App.inline(q.explanation)}</p>` : ''}

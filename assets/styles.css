@@ -30,7 +30,7 @@
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --bottomnav: 64px;
-  --grad: linear-gradient(135deg, #5b4bf5 0%, #7c5cff 45%, #0ea5a4 110%);
+  --grad: linear-gradient(135deg, #4338ca 0%, #6d28d9 45%, #0f766e 110%);
 }
 
 html[data-theme="dark"] {
@@ -55,7 +55,7 @@ html[data-theme="dark"] {
   --info-soft: #14253f;
   --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 30px -14px rgba(0, 0, 0, .7);
   --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, .85);
-  --grad: linear-gradient(135deg, #6d5bf7 0%, #8f83ff 45%, #14b8a6 110%);
+  --grad: linear-gradient(135deg, #4338ca 0%, #5b21b6 45%, #115e59 110%);
 }
 
 * { box-sizing: border-box; }
@@ -201,7 +201,7 @@ button { font-family: inherit; }
   border-radius: 50%; background: rgba(255, 255, 255, .1);
 }
 .hero h1 { color: #fff; margin-bottom: 8px; position: relative; }
-.hero p { color: rgba(255, 255, 255, .88); position: relative; margin-bottom: 16px; max-width: 620px; }
+.hero p { color: #fff; position: relative; margin-bottom: 16px; max-width: 620px; }
 .hero .hero-facts { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
 .hero .fact {
   background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22);
@@ -544,7 +544,7 @@ pre.code .cap { color: #8fa0c9; font-family: var(--sans); font-size: .74rem; dis
 .trace-counter { margin-left: auto; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
 .trace-range { width: 100%; margin: 10px 0 6px; accent-color: var(--accent); }
 .trace-progress { display: flex; gap: 3px; flex-wrap: wrap; max-height: 84px; overflow-y: auto; }
-.trace-dot { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--card); cursor: pointer; padding: 0; }
+.trace-dot { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--card); background-clip: content-box; padding: 4px; box-sizing: border-box; cursor: pointer; }
 .trace-dot.seen { background: var(--accent-soft); border-color: var(--accent); }
 .trace-dot.current { background: var(--accent); border-color: var(--accent); }
 .trace-dot.pre { border-style: dashed; }
@@ -776,4 +776,16 @@ textarea:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* Print: cheat sheet and notes without app chrome */
+@media print {
+  .topbar, .bottomnav, .skip-link, .lang-note, .offline-banner, .toast, .player-controls, .tabs, .module-actions, #print-sheet, .crumbs, .row .btn { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card, .sheet-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; background: #fff !important; break-inside: avoid; }
+  .view { padding: 0 !important; max-width: none !important; }
+  a { color: #000 !important; text-decoration: none !important; }
+  .formula, .f { background: #f1f5f9 !important; color: #000 !important; }
+  .sheet-grid { grid-template-columns: 1fr 1fr !important; }
 }
