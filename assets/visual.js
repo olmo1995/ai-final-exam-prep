@@ -21,8 +21,8 @@
   const fmt = (n) => (typeof n === 'number' ? App.fmtNum(n) : String(n));
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
-  const METHOD_LABEL = { bfs: 'BFS', dfs: 'DFS', ucs: 'UCS', astar: 'A*', minimax: 'Minimax', alphabeta: 'Alpha–Beta', rules: 'Rules', bayes: 'Bayes', 'expected-utility': 'Expected utility', classification: 'Classification', regression: 'Regression', 'logistic-regression': 'Logistic regression', 'q-learning': 'Q-learning', 'minimax-alpha-beta': 'Minimax / α–β' };
-  const METHOD_CLASS = { bfs: 'm-bfs', dfs: 'm-dfs', ucs: 'm-ucs', astar: 'm-astar', minimax: 'm-minimax', alphabeta: 'm-alphabeta' };
+  const METHOD_LABEL = { bfs: 'BFS', dfs: 'DFS', ucs: 'UCS', astar: 'A*', minimax: 'Minimax', alphabeta: 'Alpha–Beta', prob: 'Bayes + EU', bayes: 'Bayes', logistic: 'Logistic', qlearn: 'Q-learning', code: 'Python', rules: 'Rules', 'expected-utility': 'Expected utility', classification: 'Classification', regression: 'Regression', 'logistic-regression': 'Logistic regression', 'q-learning': 'Q-learning', 'minimax-alpha-beta': 'Minimax / α–β' };
+  const METHOD_CLASS = { bfs: 'm-bfs', dfs: 'm-dfs', ucs: 'm-ucs', astar: 'm-astar', minimax: 'm-minimax', alphabeta: 'm-alphabeta', prob: 'm-prob', logistic: 'm-logistic', qlearn: 'm-qlearn', code: 'm-code' };
 
   Visual.index = [];
   Visual.concepts = null;
@@ -41,7 +41,7 @@
   };
 
   const entryById = (id) => Visual.index.find((e) => e.id === id);
-  Visual.tracesForModule = (mid) => Visual.index.filter((e) => e.module === mid);
+  Visual.tracesForModule = (mid) => Visual.index.filter((e) => e.module === mid || (e.alsoModules || []).includes(mid));
   Visual.hasForModule = (mid) => Visual.tracesForModule(mid).length > 0;
   Visual.traceForQuestion = function (qid) {
     return Visual.index.find((e) => (e.questionIds || []).includes(qid)) || null;
@@ -122,6 +122,9 @@
     Visual.cleanup();
     const search = Visual.index.filter((e) => e.kind === 'search');
     const trees = Visual.index.filter((e) => e.kind === 'tree');
+    const probs = Visual.index.filter((e) => e.kind === 'prob');
+    const learning = Visual.index.filter((e) => e.kind === 'logistic' || e.kind === 'qlearn');
+    const codes = Visual.index.filter((e) => e.kind === 'code');
     const concepts = (Visual.concepts && Visual.concepts.cards) || [];
     document.title = T('visual.title') + ' · AI Final Exam';
     view().innerHTML = `
@@ -142,6 +145,15 @@
 
       <div class="section-title"><h2>${esc(T('visual.sectionTree'))}</h2></div>
       <div class="trace-grid">${trees.map(traceCardHtml).join('') || `<p class="small muted">${esc(T('visual.noTraces'))}</p>`}</div>
+
+      <div class="section-title"><h2>${esc(T('visual.sectionProb'))}</h2></div>
+      <div class="trace-grid">${probs.map(traceCardHtml).join('') || `<p class="small muted">${esc(T('visual.noTraces'))}</p>`}</div>
+
+      <div class="section-title"><h2>${esc(T('visual.sectionLearning'))}</h2></div>
+      <div class="trace-grid">${learning.map(traceCardHtml).join('') || `<p class="small muted">${esc(T('visual.noTraces'))}</p>`}</div>
+
+      <div class="section-title"><h2>${esc(T('visual.sectionCode'))}</h2></div>
+      <div class="trace-grid">${codes.map(traceCardHtml).join('') || `<p class="small muted">${esc(T('visual.noTraces'))}</p>`}</div>
 
       <div class="section-title" id="visual-compare"><h2>${esc(T('visual.sectionCompare'))}</h2></div>
       ${comparisonHtml()}
@@ -215,7 +227,7 @@
     const answer = built.answer;
     const cards = relatedConcepts(entry.id, entry.module);
     const relatedQs = (entry.questionIds || []).map((qid) => App.data.qById.get(qid)).filter(Boolean);
-    const method = scn.method;
+    const method = scn.method || scn.kind;
 
     view().innerHTML = `
       <div class="crumbs"><a href="#/visual">${esc(T('visual.title'))}</a> ${App.icon('arrow', 'ic')} <span>${esc(P(entry.title))}</span></div>
@@ -287,7 +299,7 @@
     };
     const renderStep = () => {
       const step = steps[i];
-      stageEl.innerHTML = scn.kind === 'tree' ? treeSvg(scn, step, built, i) : graphSvg(scn, step, built, entry);
+      stageEl.innerHTML = stageHtml(scn, step, built, i, entry);
       narEl.innerHTML = narrationHtml(step, steps, i);
       calcEl.innerHTML = calcHtml(step);
       stateEl.innerHTML = stateHtml(scn, step, built);
@@ -321,7 +333,7 @@
       ? `<span class="chip warn">${esc(T('visual.phaseExam'))}</span>`
       : (step.phase === 'run' && (steps[i - 1] && (steps[i - 1].phase === 'routes' || steps[i - 1].phase === 'frontier')) ? `<span class="chip accent">${esc(T('visual.phaseRun'))}</span>` : '');
     return `<div class="row between wrap" style="margin-bottom:8px"><span class="step-number">${esc(T('common.step'))} ${i + 1}</span>${phaseChip}<span class="tiny muted">${esc(T('visual.stepOf', { i: i + 1, n: steps.length }))}</span></div>
-      <p class="narration">${inline(T(step.narrationKey, step.params || {}))}</p>
+      <p class="narration">${inline(step.narration ? P(step.narration) : T(step.narrationKey, locParams(step.params)))}</p>
       ${step.choiceI18n ? `<p class="small muted" style="margin:6px 0 0">${esc(T('visual.choice'))}: <strong>${esc(P(step.choiceI18n))}</strong></p>` : ''}
       ${step.tieIds && step.tieIds.length ? `<p class="tiny muted" style="margin:6px 0 0">${esc(T('trace.tie', { list: step.tieIds.join(', '), n: step.node }))}</p>` : ''}`;
   }
@@ -330,13 +342,17 @@
     const rows = step.calc || [];
     if (!rows.length) return `<div class="tiny muted">—</div>`;
     return `<div class="calc-list">${rows.map((r) => `<div class="calc-row">
-      <span class="cl">${esc(r.labelKey ? T(r.labelKey) : r.label)}</span>
+      <span class="cl">${esc(r.labelKey ? T(r.labelKey, locParams(r.labelParams)) : r.label)}</span>
       <span class="ce">${inline(r.expr)}</span>
       <span class="cv">${r.value !== undefined ? '= ' + esc(fmt(r.value)) : ''}</span>
     </div>`).join('')}</div>`;
   }
 
   function stateHtml(scn, step, built) {
+    if (scn.kind === 'prob') return probStateHtml(scn, step);
+    if (scn.kind === 'logistic') return logisticStateHtml(scn, step);
+    if (scn.kind === 'qlearn') return qlearnStateHtml(scn, step);
+    if (scn.kind === 'code') return codeStateHtml(scn, step);
     const st = step.state || {};
     if (scn.kind === 'tree') {
       const vals = st.values || {};
@@ -384,6 +400,13 @@
   }
 
   function answerHtml(scn, steps, i, built) {
+    const box = (lines) => lines && lines.length
+      ? `<div class="tiny muted" style="margin-bottom:6px">${esc(T('visual.examAnswer'))}</div><div class="answer-lines">${lines.map((l) => `<div class="answer-line"><span>${esc(l.k)}</span><b>${esc(l.v)}</b></div>`).join('')}</div>`
+      : `<div class="tiny muted">${esc(T('visual.examAnswer'))}: —</div>`;
+    if (scn.kind === 'prob') return box(probAnswer(scn, built, i, steps));
+    if (scn.kind === 'logistic') return box(logisticAnswer(scn, built, i, steps));
+    if (scn.kind === 'qlearn') return box(qlearnAnswer(scn, built, i, steps));
+    if (scn.kind === 'code') return box(codeAnswer(scn, built, i, steps));
     const lines = [];
     const idx = (kind) => steps.findIndex((s) => s.kind === kind);
     const routePick = idx('routePick');
@@ -414,6 +437,231 @@
     return `<div class="tiny muted" style="margin-bottom:6px">${esc(T('visual.examAnswer'))}</div>
       <div class="answer-lines">${lines.map((l) => `<div class="answer-line"><span>${esc(l.k)}</span><b>${esc(l.v)}</b></div>`).join('')}</div>`;
   }
+
+  /* ---------------------------------------------------------- phase 2 stages */
+  const sig = (z) => 1 / (1 + Math.exp(-z));
+  const R = (x) => (typeof x === 'number' ? Math.round(x * 10000) / 10000 : x);
+
+  function locParams(params) {
+    if (!params || typeof params !== 'object') return {};
+    const out = {};
+    Object.keys(params).forEach((k) => {
+      const v = params[k];
+      out[k] = v && typeof v === 'object' && !Array.isArray(v) ? P(v) : v;
+    });
+    return out;
+  }
+
+  function stageHtml(scn, step, built, i, entry) {
+    if (scn.kind === 'prob') return probStage(scn, step);
+    if (scn.kind === 'logistic') return logisticStage(scn, step);
+    if (scn.kind === 'qlearn') return qlearnStage(scn, step);
+    if (scn.kind === 'code') return codeStage(scn, step);
+    if (scn.kind === 'tree') return treeSvg(scn, step, built, i);
+    return graphSvg(scn, step, built, entry);
+  }
+
+  function pctWidth(v) { return Math.max(0, Math.min(100, Math.round((Number(v) || 0) * 100))); }
+
+  function bar(label, value, cls) {
+    return `<div class="pbar-row"><span class="pbar-label">${esc(label)}</span>
+      <span class="pbar"><i class="${cls || ''}" style="width:${pctWidth(value)}%"></i></span>
+      <span class="pbar-val">${esc(fmt(value))}</span></div>`;
+  }
+
+  function probStage(scn, step) {
+    const st = step.state || {};
+    const active = step.kind || '';
+    const H = P(scn.hypothesis), E = P(scn.evidence);
+    const card = (key, title, inner) => `<div class="prob-card${active.indexOf(key) >= 0 ? ' active' : ''}">
+      <div class="prob-card-title">${esc(title)}</div>${inner}</div>`;
+    const belief = `${bar(T('visual.prior') + ': P(' + H + ')', scn.prior)}
+      ${st.posterior != null ? bar(T('visual.posterior') + ': P(' + H + ' | ' + E + ')', st.posterior, 'accent') : ''}`;
+    const evidence = `${bar('P(' + E + ' | ' + H + ')', scn.likelihoodGivenHyp)}
+      ${bar('P(' + E + ' | not ' + H + ')', scn.likelihoodGivenNotHyp)}
+      ${st.j1 != null ? bar('P(' + E + ' & ' + H + ')', st.j1) : ''}
+      ${st.j2 != null ? bar('P(' + E + ' & not ' + H + ')', st.j2) : ''}
+      ${st.evidence != null ? bar('P(' + E + ')', st.evidence, 'warn') : ''}`;
+    const eu = scn.actions.map((a) => {
+      const v = st.eus && st.eus[a.id] != null ? st.eus[a.id] : null;
+      const best = st.best === a.id;
+      return `<div class="eu-row${best ? ' best' : ''}"><span class="eu-name">${esc(P(a.label))}</span>
+        <span class="pbar"><i style="width:${v == null ? 0 : Math.max(2, Math.min(100, Math.round((v / 10) * 100)))}%"></i></span>
+        <span class="eu-val">${v == null ? '—' : esc(fmt(v))}</span></div>`;
+    }).join('');
+    return `<div class="prob-stage">
+      ${card('probPrior', T('visual.prior') + ' → ' + T('visual.posterior'), belief)}
+      ${card('probLikelihood', T('visual.likelihood') + ' / ' + T('visual.evidence'), evidence)}
+      <div class="prob-card${active.indexOf('probEU') >= 0 || active.indexOf('probChoice') >= 0 || active.indexOf('probDone') >= 0 ? ' active' : ''}">
+        <div class="prob-card-title">${esc(T('visual.expectedUtility'))}</div>${eu}
+        ${st.best ? `<div class="prob-best">${esc(T('visual.bestAction'))}: <b>${esc(P((scn.actions.find((a) => a.id === st.best) || {}).label))}</b></div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function probStateHtml(scn, step) {
+    const st = step.state || {};
+    const H = P(scn.hypothesis), E = P(scn.evidence);
+    const rows = [
+      ['P(' + H + ')', scn.prior],
+      ['P(' + E + ' | ' + H + ')', scn.likelihoodGivenHyp],
+      ['P(' + E + ' | not ' + H + ')', scn.likelihoodGivenNotHyp],
+      ['P(' + E + ' and ' + H + ')', st.j1],
+      ['P(' + E + ' and not ' + H + ')', st.j2],
+      ['P(' + E + ')', st.evidence],
+      ['P(' + H + ' | ' + E + ')', st.posterior],
+    ].map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${v == null ? '—' : esc(fmt(v))}</b></td></tr>`).join('');
+    return `<div class="tbl-wrap"><table class="tbl tbl-tight"><thead><tr><th>${esc(T('visual.parameters'))}</th><th>${esc(T('visual.result'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function probAnswer(scn, built, i, steps) {
+    const idx = steps.findIndex((s) => s.kind === 'probChoice');
+    if (idx < 0 || i < idx || !built.answer) return null;
+    const a = built.answer;
+    return [
+      { k: T('visual.posterior'), v: 'P(' + P(scn.hypothesis) + ' | ' + P(scn.evidence) + ') = ' + fmt(a.posterior) },
+      { k: T('visual.bestAction'), v: P(a.bestLabel) + ' · ' + fmt(a.eus[a.best]) },
+    ];
+  }
+
+  function logisticStage(scn, step) {
+    const st = step.state || {};
+    const d = scn.params;
+    const W = 700, Hh = 360, x0 = 46, x1 = 664, y0 = 316, y1 = 40;
+    const mapX = (z) => x0 + ((Math.max(-6, Math.min(6, z)) + 6) / 12) * (x1 - x0);
+    const mapY = (p) => y0 + ((1 - Math.max(0, Math.min(1, p))) * (y1 - y0));
+    let path = '';
+    for (let k = 0; k <= 60; k++) {
+      const z = -6 + (k * 12) / 60;
+      path += (k === 0 ? 'M' : 'L') + R(mapX(z)) + ',' + R(mapY(sig(z)));
+    }
+    const z = st.z != null ? st.z : d.w * d.x + d.b;
+    const p = st.p != null ? st.p : (d.pApprox != null ? d.pApprox : sig(z));
+    const nz = st.nz, np = st.np;
+    const point = (zz, pp, cls, showLabel) => `<circle cx="${R(mapX(zz))}" cy="${R(mapY(pp))}" r="9" class="sig-point ${cls}"/>
+      ${showLabel ? `<text x="${R(mapX(zz))}" y="${R(mapY(pp)) - 16}" class="sig-point-label">${esc('z=' + fmt(zz) + '  p=' + fmt(pp))}</text>` : ''}`;
+    const axes = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" class="sig-axis"/>
+      <line x1="${mapX(0)}" y1="${y1}" x2="${mapX(0)}" y2="${y0}" class="sig-axis"/>
+      <text x="${x0 - 8}" y="${y0 + 4}" class="sig-tick">-6</text>
+      <text x="${mapX(0)}" y="${y0 + 22}" class="sig-tick">0</text>
+      <text x="${x1 - 6}" y="${y0 + 4}" class="sig-tick">6</text>
+      <text x="${mapX(0) - 10}" y="${y1 + 8}" class="sig-tick">1</text>
+      <text x="${mapX(0) - 10}" y="${y0 - 4}" class="sig-tick">0</text>
+      <text x="${x1 - 6}" y="${y1 - 12}" class="sig-label" text-anchor="end">p = sigmoid(z)</text>`;
+    return `<div class="logistic-stage">
+      <svg class="trace-svg sigmoid-svg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="sigmoid curve">
+        ${axes}
+        <path d="${path}" class="sig-curve"/>
+        ${st.wn != null ? point(st.z, st.p, 'old', false) : point(z, p, 'current', true)}
+        ${st.wn != null && nz != null ? point(nz, np, 'new', true) : ''}
+      </svg>
+      <div class="row wrap" style="justify-content:center;gap:8px">
+        <span class="chip">w = ${esc(fmt(st.wn != null ? st.wn : d.w))}</span>
+        <span class="chip">b = ${esc(fmt(st.bn != null ? st.bn : d.b))}</span>
+        <span class="chip accent">p = ${esc(fmt(st.p != null ? st.p : p))}</span>
+        ${st.np != null ? `<span class="chip success">p new = ${esc(fmt(st.np))}</span>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function logisticStateHtml(scn, step) {
+    const st = step.state || {};
+    const d = scn.params;
+    const rows = [
+      ['w', d.w], ['b', d.b], ['z', st.z], ['p', st.p], ['dz', st.dz], ['dw', st.dw], ['db', st.db],
+      ['w new', st.wn], ['b new', st.bn], ['new z', st.nz], ['new p', st.np],
+    ].map(([k, v]) => `<tr${v == null ? ' class="muted-row"' : ''}><td>${esc(k)}</td><td><b>${v == null ? '—' : esc(fmt(v))}</b></td></tr>`).join('');
+    return `<div class="tbl-wrap"><table class="tbl tbl-tight"><thead><tr><th>${esc(T('visual.parameters'))}</th><th>${esc(T('visual.result'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function logisticAnswer(scn, built, i, steps) {
+    const idx = steps.findIndex((s) => s.kind === 'logDone');
+    if (idx < 0 || i < idx || !built.answer) return null;
+    const a = built.answer;
+    return [
+      { k: 'w, b', v: fmt(a.w) + ' , ' + fmt(a.b) },
+      { k: T('visual.prediction'), v: T('visual.newProbability', { v: fmt(a.newP) }) },
+      { k: T('visual.decision'), v: a.direction === 'down' ? 'p ↓' : 'p ↑' },
+    ];
+  }
+
+  function qlearnStage(scn, step) {
+    const st = step.state || {};
+    const d = scn.params;
+    const active = step.kind || '';
+    const cell = (title, value, cls) => `<div class="q-cell ${cls || ''}"><div class="q-cell-title">${esc(title)}</div><div class="q-cell-val">${esc(fmt(value))}</div></div>`;
+    const target = st.target != null ? st.target : d.r + d.gamma * d.nextBest;
+    const qn = st.qn != null ? st.qn : null;
+    const td = `<div class="td-row">
+      <div class="td-label">${esc(T('visual.currentState'))} · Q(s, a)</div>
+      <div class="td-bar"><i style="width:${Math.max(4, Math.min(100, Math.round(((st.Q || 0) / Math.max(1, target)) * 100)))}%"></i></div>
+      <div class="td-val">${esc(fmt(st.Q))}</div></div>
+      <div class="td-row"><div class="td-label">${esc(T('visual.target'))}</div>
+      <div class="td-bar target"><i style="width:${Math.max(4, Math.min(100, Math.round((target / Math.max(1, target)) * 100)))}%"></i></div>
+      <div class="td-val">${esc(fmt(target))}</div></div>
+      ${qn != null ? `<div class="td-row"><div class="td-label">${esc(T('visual.update'))} → Q(s, a)</div><div class="td-bar done"><i style="width:${Math.max(4, Math.min(100, Math.round((qn / Math.max(1, target)) * 100)))}%"></i></div><div class="td-val"><b>${esc(fmt(qn))}</b></div></div>` : ''}`;
+    return `<div class="q-stage">
+      <div class="q-grid">
+        ${cell('Q(s, a) · ' + T('visual.currentState'), st.Q, active.indexOf('q') === 0 ? 'active' : '')}
+        ${cell('max Q · ' + T('visual.nextState'), d.nextBest, '')}
+        ${cell('r', d.r, '')}
+        ${cell('γ', d.gamma, '')}
+        ${cell('α', d.alpha, '')}
+        ${cell(T('visual.target'), target, st.target != null ? 'warn' : '')}
+      </div>
+      ${td}
+    </div>`;
+  }
+
+  function qlearnStateHtml(scn, step) {
+    const st = step.state || {};
+    const rows = [
+      ['Q(s, a)', st.Q], ['r', scn.params.r], ['γ', scn.params.gamma], ['next best', scn.params.nextBest],
+      ['α', scn.params.alpha], [T('visual.target'), st.target], [T('visual.tdError'), st.err], ['Q new', st.qn],
+    ].map(([k, v]) => `<tr${v == null ? ' class="muted-row"' : ''}><td>${esc(k)}</td><td><b>${v == null ? '—' : esc(fmt(v))}</b></td></tr>`).join('');
+    return `<div class="tbl-wrap"><table class="tbl tbl-tight"><thead><tr><th>${esc(T('visual.parameters'))}</th><th>${esc(T('visual.result'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function qlearnAnswer(scn, built, i, steps) {
+    const idx = steps.findIndex((s) => s.kind === 'qDone');
+    if (idx < 0 || i < idx || !built.answer) return null;
+    const a = built.answer;
+    return [
+      { k: T('visual.target'), v: fmt(a.target) },
+      { k: 'Q(s, a)', v: fmt(a.Q) },
+      { k: T('visual.decision'), v: a.direction === 'up' ? 'Q ↑' : 'Q ↓' },
+    ];
+  }
+
+  function codeStage(scn, step) {
+    const lines = String(scn.code || '').split('\n');
+    const current = step.line;
+    const code = lines.map((ln, idx) => `<div class="ct-line${current === idx + 1 ? ' current' : ''}">
+      <span class="ct-ln">${idx + 1}</span><span class="ct-code">${esc(ln) || '&nbsp;'}</span></div>`).join('');
+    const output = (step.output || []).length
+      ? step.output.map((l) => `<div class="ct-out-line">${esc(l)}</div>`).join('')
+      : `<div class="ct-out-empty">…</div>`;
+    return `<div class="code-stage">
+      <div class="ct-code-wrap">${code}</div>
+      <div class="ct-out"><div class="ct-out-title">${esc(T('visual.output'))}</div>${output}</div>
+    </div>`;
+  }
+
+  function codeStateHtml(scn, step) {
+    const vars = step.vars || {};
+    const keys = Object.keys(vars);
+    if (!keys.length) return `<p class="tiny muted">${esc(T('visual.variables'))}: —</p>`;
+    return `<div class="kv">${keys.map((k) => `<div class="kv-row"><b>${esc(k)}</b><span class="mono small">${esc(vars[k])}</span></div>`).join('')}</div>`;
+  }
+
+  function codeAnswer(scn, built, i, steps) {
+    const last = steps.length - 1;
+    if (i < last || !built.answer) return null;
+    const lines = [{ k: T('visual.output'), v: (built.answer.output || []).join(' | ') }];
+    if (built.answer.explanation) lines.push({ k: T('quiz.why'), v: P(built.answer.explanation) });
+    return lines;
+  }
+
 
   /* ---------------------------------------------------------- graph stage */
   function graphSvg(scn, step, built, entry) {

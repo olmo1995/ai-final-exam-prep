@@ -33,8 +33,9 @@ for (const entry of index.traces) {
   try { built = Traces.build(scn); } catch (e) { ok(false, 'builds: ' + entry.id, e.message); continue; }
   ok(Array.isArray(built.steps) && built.steps.length >= 4, 'builds with steps: ' + entry.id, built.steps ? built.steps.length + ' steps' : '');
   ok(built.steps.every((s, i) => s.i === i), 'steps indexed: ' + entry.id);
-  ok(built.steps.every((s) => typeof s.narrationKey === 'string' && s.narrationKey.length > 0), 'every step has narrationKey: ' + entry.id);
-  ok(built.steps.every((s) => Array.isArray(s.calc)), 'every step has calc list: ' + entry.id);
+  if (scn.kind !== 'code') ok(built.steps.every((s) => typeof s.narrationKey === 'string' && s.narrationKey.length > 0), 'every step has narrationKey: ' + entry.id);
+  if (scn.kind === 'code') ok(built.steps.every((s) => s.narration && s.narration.en && s.narration.es), 'every authored code step has bilingual narration: ' + entry.id);
+  if (scn.kind !== 'code') ok(built.steps.every((s) => Array.isArray(s.calc)), 'every step has calc list: ' + entry.id);
 }
 
 // ---- admissibility + consistency of every A* heuristic
@@ -155,6 +156,70 @@ if (ucsDemo) {
   ok(ucs.answer.cost === 6, 'arena: UCS returns the cheapest route with cost 6', 'got ' + ucs.answer.cost);
   if (astar) ok(astar.answer.expanded < ucs.answer.expanded, 'arena: A* expands fewer nodes than UCS', astar.answer.expanded + ' < ' + ucs.answer.expanded);
 }
+
+
+// ---- phase 2: Bayes + expected utility
+const expectProb = (id, { posterior, eus, best, tol = 0.002 }) => {
+  const scn = s(id);
+  if (!scn) return ok(false, 'missing scenario ' + id);
+  const res = Traces.build(scn);
+  const a = res.answer;
+  ok(Math.abs(a.posterior - posterior) <= tol, id + ': posterior P(H|E) = ' + posterior, 'got ' + a.posterior);
+  Object.keys(eus).forEach((k) => ok(Math.abs(a.eus[k] - eus[k]) <= 0.01, id + ': EU(' + k + ') = ' + eus[k], 'got ' + a.eus[k]));
+  ok(a.best === best, id + ': best action is ' + best, 'got ' + a.best);
+  ok(res.steps.some((x) => x.kind === 'probPosterior'), id + ': Bayes posterior step present');
+  ok(res.steps.some((x) => x.kind === 'probChoice'), id + ': decision step present');
+};
+expectProb('prob-bayes-paper-b', { posterior: 0.6, eus: { outdoor: 5.8, corridor: 7.2 }, best: 'corridor' });
+expectProb('prob-bayes-paper-c', { posterior: 0.6667, eus: { outdoor: 5, corridor: 6.6667 }, best: 'corridor' });
+
+// ---- phase 2: logistic regression
+const expectLogistic = (id, { w, b, direction }) => {
+  const scn = s(id);
+  if (!scn) return ok(false, 'missing scenario ' + id);
+  const a = Traces.build(scn).answer;
+  ok(Math.abs(a.w - w) < 1e-4, id + ': updated w = ' + w, 'got ' + a.w);
+  ok(Math.abs(a.b - b) < 1e-4, id + ': updated b = ' + b, 'got ' + a.b);
+  ok(a.direction === direction, id + ': probability goes ' + direction, 'got ' + a.direction);
+  ok(a.newP >= 0 && a.newP <= 1, id + ': new probability in [0,1]', 'got ' + a.newP);
+};
+expectLogistic('logistic-paper-b', { w: -0.1396, b: -0.0599, direction: 'down' });
+expectLogistic('logistic-paper-c', { w: 0.3708, b: 0.0354, direction: 'up' });
+
+// ---- phase 2: Q-learning
+const expectQ = (id, { target, Q, direction }) => {
+  const scn = s(id);
+  if (!scn) return ok(false, 'missing scenario ' + id);
+  const a = Traces.build(scn).answer;
+  ok(Math.abs(a.target - target) < 1e-9, id + ': TD target = ' + target, 'got ' + a.target);
+  ok(Math.abs(a.Q - Q) < 1e-9, id + ': updated Q = ' + Q, 'got ' + a.Q);
+  ok(a.direction === direction, id + ': Q goes ' + direction, 'got ' + a.direction);
+};
+expectQ('qlearn-paper-b', { target: 6.0, Q: 2.625, direction: 'up' });
+expectQ('qlearn-paper-c', { target: 4.0, Q: 3.5, direction: 'up' });
+
+// ---- phase 2: Python code traces
+const EXPECTED_CODE = {
+  'code-rule-paper-b': ['move', 'charge'],
+  'code-rule-paper-c': ['stop', 'charge'],
+  'code-eu-paper-b': ['5.8 7.2'],
+  'code-astar-paper-c': ["{'A': 7, 'B': 6, 'C': 7}", 'B'],
+  'code-qlearn-paper-b': ['6.0 2.625'],
+  'code-qlearn-paper-c': ['4.0 3.5'],
+};
+Object.entries(EXPECTED_CODE).forEach(([id, expected]) => {
+  const scn = s(id);
+  if (!scn) return ok(false, 'missing scenario ' + id);
+  const built = Traces.build(scn);
+  ok(JSON.stringify(built.answer.output) === JSON.stringify(expected), id + ': printed output matches the exam key', JSON.stringify(built.answer.output));
+  ok(built.steps.length >= 8, id + ': step-by-step trace is detailed', built.steps.length + ' steps');
+  const lines = String(scn.code).split('\n').length;
+  const badLine = built.steps.find((x) => !Number.isInteger(x.line) || x.line < 1 || x.line > lines);
+  ok(!badLine, id + ': every step highlights a real code line');
+  const last = built.steps[built.steps.length - 1];
+  ok(JSON.stringify(last.output) === JSON.stringify(expected), id + ': last step shows the final output');
+  ok(built.steps.every((x) => x.narration && x.narration.en && x.narration.es), id + ': every step has bilingual narration');
+});
 
 if (fails.length) {
   console.log(`\n✗ ${fails.length} failing check(s)`);

@@ -1,0 +1,166 @@
+{
+  "id": "code-astar-paper-c",
+  "kind": "code",
+  "module": "m12",
+  "papers": [
+    "Paper C §IV.2"
+  ],
+  "questionIds": [
+    "pc-code-02"
+  ],
+  "title": {
+    "en": "Trace the A* ranking",
+    "es": "Traza de la clasificación A*"
+  },
+  "subtitle": {
+    "en": "Paper C §IV.2: g + h for three frontier nodes",
+    "es": "Paper C §IV.2: g + h para tres nodos de la frontera"
+  },
+  "question": {
+    "en": "What are the printed scores dictionary and the printed best node?",
+    "es": "¿Cuáles son el diccionario de puntuaciones impreso y el mejor nodo impreso?"
+  },
+  "assumptions": [
+    {
+      "en": "min scans the keys in insertion order and returns the first smallest score.",
+      "es": "min recorre las claves en orden de inserción y devuelve la primera puntuación mínima."
+    }
+  ],
+  "code": "nodes = {\"A\": (2, 5), \"B\": (4, 2), \"C\": (3, 4)}\nscores = {name: g + h for name, (g, h) in nodes.items()}\nbest = min(scores, key=scores.get)\nprint(scores)\nprint(best)",
+  "steps": [
+    {
+      "line": 1,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Create nodes: each candidate node maps to its (g, h) pair.",
+        "es": "Crea nodes: cada nodo candidato se asocia a su par (g, h)."
+      }
+    },
+    {
+      "line": 2,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}"
+      },
+      "output": [],
+      "narration": {
+        "en": "The dict comprehension starts with A: g = 2 and h = 5, so f = 2 + 5 = 7 (not stored yet).",
+        "es": "La comprensión de diccionarios empieza por A: g = 2 y h = 5, luego f = 2 + 5 = 7 (todavía sin guardar)."
+      }
+    },
+    {
+      "line": 2,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Next item B: g = 4 and h = 2, so f = 4 + 2 = 6.",
+        "es": "Siguiente elemento B: g = 4 y h = 2, luego f = 4 + 2 = 6."
+      }
+    },
+    {
+      "line": 2,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Last item C: g = 3 and h = 4, so f = 3 + 4 = 7.",
+        "es": "Último elemento C: g = 3 y h = 4, luego f = 3 + 4 = 7."
+      }
+    },
+    {
+      "line": 2,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}",
+        "scores": "{'A': 7, 'B': 6, 'C': 7}"
+      },
+      "output": [],
+      "narration": {
+        "en": "The comprehension finishes and assigns scores = {'A': 7, 'B': 6, 'C': 7}.",
+        "es": "La comprensión termina y asigna scores = {'A': 7, 'B': 6, 'C': 7}."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}",
+        "scores": "{'A': 7, 'B': 6, 'C': 7}"
+      },
+      "output": [],
+      "narration": {
+        "en": "min scans the keys in insertion order; A with score 7 is the current smallest.",
+        "es": "min recorre las claves en orden de inserción; A con puntuación 7 es el menor actual."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}",
+        "scores": "{'A': 7, 'B': 6, 'C': 7}"
+      },
+      "output": [],
+      "narration": {
+        "en": "B has score 6, which is smaller than 7, so B becomes the current best.",
+        "es": "B tiene puntuación 6, menor que 7, así que B pasa a ser el mejor actual."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}",
+        "scores": "{'A': 7, 'B': 6, 'C': 7}",
+        "best": "B"
+      },
+      "output": [],
+      "narration": {
+        "en": "C has score 7, not smaller than 6, so the minimum stays B and best is assigned 'B'.",
+        "es": "C tiene puntuación 7, que no es menor que 6, así que el mínimo sigue siendo B y best queda como 'B'."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}",
+        "scores": "{'A': 7, 'B': 6, 'C': 7}",
+        "best": "B"
+      },
+      "output": [
+        "{'A': 7, 'B': 6, 'C': 7}"
+      ],
+      "narration": {
+        "en": "print(scores) writes the dictionary: {'A': 7, 'B': 6, 'C': 7}.",
+        "es": "print(scores) escribe el diccionario: {'A': 7, 'B': 6, 'C': 7}."
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "nodes": "{'A': (2, 5), 'B': (4, 2), 'C': (3, 4)}",
+        "scores": "{'A': 7, 'B': 6, 'C': 7}",
+        "best": "B"
+      },
+      "output": [
+        "{'A': 7, 'B': 6, 'C': 7}",
+        "B"
+      ],
+      "narration": {
+        "en": "print(best) writes B, the node with the smallest f = g + h and therefore the highest A* priority.",
+        "es": "print(best) escribe B, el nodo con el menor f = g + h y por tanto la mayor prioridad en A*."
+      }
+    }
+  ],
+  "answer": {
+    "output": [
+      "{'A': 7, 'B': 6, 'C': 7}",
+      "B"
+    ],
+    "explanation": {
+      "en": "scores is {'A': 7, 'B': 6, 'C': 7} because A: 2 + 5, B: 4 + 2 and C: 3 + 4. min(scores, key=scores.get) scans the keys in insertion order and returns 'B', the smallest f = g + h, so B is expanded first.",
+      "es": "scores es {'A': 7, 'B': 6, 'C': 7} porque A: 2 + 5, B: 4 + 2 y C: 3 + 4. min(scores, key=scores.get) recorre las claves en orden de inserción y devuelve 'B', el menor f = g + h, así que B se expande primero."
+    }
+  }
+}

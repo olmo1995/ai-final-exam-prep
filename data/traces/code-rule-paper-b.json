@@ -1,0 +1,194 @@
+{
+  "id": "code-rule-paper-b",
+  "kind": "code",
+  "module": "m12",
+  "papers": [
+    "Paper B §IV.1"
+  ],
+  "questionIds": [
+    "pb-code-01"
+  ],
+  "title": {
+    "en": "Trace the rule-based agent",
+    "es": "Traza del agente basado en reglas"
+  },
+  "subtitle": {
+    "en": "Paper B §IV.1: one if-chain, two printed lines",
+    "es": "Paper B §IV.1: una cadena de if, dos líneas impresas"
+  },
+  "question": {
+    "en": "What are the two printed strings, in order?",
+    "es": "¿Cuáles son las dos cadenas impresas, en orden?"
+  },
+  "assumptions": [
+    {
+      "en": "The first true branch returns, so later branches are skipped.",
+      "es": "La primera rama verdadera retorna, así que las ramas posteriores se saltan."
+    }
+  ],
+  "code": "state = {\"battery_low\": 0, \"person_ahead\": 0}\n\ndef action(s):\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    if s[\"person_ahead\"] == 1:\n        return \"wait\"\n    return \"move\"\n\nprint(action(state))\nstate[\"battery_low\"] = 1\nprint(action(state))",
+  "steps": [
+    {
+      "line": 1,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Create the state dictionary: battery_low = 0 and person_ahead = 0.",
+        "es": "Crea el diccionario de estado: battery_low = 0 y person_ahead = 0."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Define action(s). Its body runs only when the function is called.",
+        "es": "Define la función action(s); su cuerpo solo se ejecutará al llamarla."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}",
+        "s": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [],
+      "narration": {
+        "en": "print calls action(state): the parameter s refers to the same dictionary.",
+        "es": "print llama a action(state): el parámetro s apunta al mismo diccionario que state."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}",
+        "s": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Check s['battery_low'] == 1: 0 == 1 is false, so this branch is skipped.",
+        "es": "Comprueba s['battery_low'] == 1: 0 == 1 es falso, así que se salta esta rama."
+      }
+    },
+    {
+      "line": 6,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}",
+        "s": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Check s['person_ahead'] == 1: 0 == 1 is false as well.",
+        "es": "Comprueba s['person_ahead'] == 1: 0 == 1 también es falso."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}",
+        "s": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Neither if test fired, so the last line returns 'move' to the caller.",
+        "es": "Ningún if se cumple, así que la última línea retorna 'move' al llamador."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "state": "{'battery_low': 0, 'person_ahead': 0}"
+      },
+      "output": [
+        "move"
+      ],
+      "narration": {
+        "en": "print receives 'move' and writes the first output line: move.",
+        "es": "print recibe 'move' y escribe la primera línea de salida: move."
+      }
+    },
+    {
+      "line": 11,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "move"
+      ],
+      "narration": {
+        "en": "state['battery_low'] = 1 changes the dictionary in place; the second call will see the change.",
+        "es": "state['battery_low'] = 1 modifica el diccionario en el sitio; la segunda llamada verá el cambio."
+      }
+    },
+    {
+      "line": 12,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "move"
+      ],
+      "narration": {
+        "en": "Second call action(state): now s contains battery_low = 1.",
+        "es": "Segunda llamada action(state): ahora s tiene battery_low = 1."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "move"
+      ],
+      "narration": {
+        "en": "Check s['battery_low'] == 1: 1 == 1 is true now.",
+        "es": "Comprueba s['battery_low'] == 1: 1 == 1 ahora es verdadero."
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "move"
+      ],
+      "narration": {
+        "en": "The true branch returns 'charge' immediately; the person_ahead check is never reached.",
+        "es": "La rama verdadera retorna 'charge' de inmediato; la comprobación de person_ahead ya no se alcanza."
+      }
+    },
+    {
+      "line": 12,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "move",
+        "charge"
+      ],
+      "narration": {
+        "en": "print receives 'charge' and writes the second output line: charge.",
+        "es": "print recibe 'charge' y escribe la segunda línea de salida: charge."
+      }
+    }
+  ],
+  "answer": {
+    "output": [
+      "move",
+      "charge"
+    ],
+    "explanation": {
+      "en": "On the first call both flags are 0, so both if tests fail and action returns 'move'. After state['battery_low'] = 1 the first if is true, so the second call returns 'charge' before reaching the person_ahead test.",
+      "es": "En la primera llamada los dos indicadores valen 0, así que ningún if se cumple y action retorna 'move'. Tras state['battery_low'] = 1 el primer if es verdadero, así que la segunda llamada retorna 'charge' antes de llegar a la comprobación de person_ahead."
+    }
+  }
+}

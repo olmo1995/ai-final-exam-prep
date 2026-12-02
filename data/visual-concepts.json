@@ -764,7 +764,10 @@
         "bayes",
         "expected-utility"
       ],
-      "traces": [],
+      "traces": [
+        "prob-bayes-paper-b",
+        "prob-bayes-paper-c"
+      ],
       "icon": "prob",
       "title": {
         "en": "Bayes updates belief, expected utility decides",
@@ -1013,7 +1016,10 @@
         "regression",
         "q-learning"
       ],
-      "traces": [],
+      "traces": [
+        "qlearn-paper-b",
+        "qlearn-paper-c"
+      ],
       "icon": "code",
       "title": {
         "en": "Labels or rewards? Two learning signals",
@@ -1061,7 +1067,10 @@
       "methods": [
         "logistic-regression"
       ],
-      "traces": [],
+      "traces": [
+        "logistic-paper-b",
+        "logistic-paper-c"
+      ],
       "icon": "code",
       "title": {
         "en": "Logistic update: dz = p − y drives the direction",
@@ -1097,6 +1106,55 @@
         "Paper B §III.5",
         "Paper C §II.4",
         "Paper C §III.5"
+      ]
+    },
+    {
+      "id": "python-tracing",
+      "modules": [
+        "m12"
+      ],
+      "methods": [
+        "code"
+      ],
+      "traces": [
+        "code-rule-paper-b",
+        "code-rule-paper-c",
+        "code-eu-paper-b",
+        "code-astar-paper-c",
+        "code-qlearn-paper-b",
+        "code-qlearn-paper-c"
+      ],
+      "icon": "code",
+      "title": {
+        "en": "Reading Python like an examiner",
+        "es": "Leer Python como un examinador"
+      },
+      "summary": {
+        "en": "Trace the program line by line, keep a variable table and write the exact printed output — no computer needed.",
+        "es": "Traza el programa línea a línea, mantén una tabla de variables y escribe la salida impresa exacta, sin ordenador."
+      },
+      "bullets": {
+        "en": [
+          "The first true branch of an if-chain returns, so later branches are never executed.",
+          "A function call stops at its return; the printed value is what the return expression evaluates to.",
+          "Python prints floats with a decimal point (6.0, not 6) and dictionaries with quotes around the keys.",
+          "The exam awards marks for the exact output plus a one-sentence reason."
+        ],
+        "es": [
+          "La primera rama verdadera de una cadena de if retorna, así que las ramas posteriores nunca se ejecutan.",
+          "Una llamada a función termina en su return; el valor impreso es el que evalúa la expresión devuelta.",
+          "Python imprime los floats con punto decimal (6.0, no 6) y los diccionarios con comillas en las claves.",
+          "El examen da puntos por la salida exacta más una frase de justificación."
+        ]
+      },
+      "formula": "line by line → variables → output",
+      "compare": {
+        "en": "Paper B prints 6.0 2.625 from the Q program; Paper C prints 4.0 3.5 from the same program with different numbers.",
+        "es": "El Paper B imprime 6.0 2.625 del programa Q; el Paper C imprime 4.0 3.5 del mismo programa con otros números."
+      },
+      "papers": [
+        "Paper B §IV",
+        "Paper C §IV"
       ]
     }
   ]

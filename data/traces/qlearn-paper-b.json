@@ -1,0 +1,44 @@
+{
+  "id": "qlearn-paper-b",
+  "kind": "qlearn",
+  "module": "m11",
+  "papers": ["Paper B §IV.3"],
+  "questionIds": ["pb-code-03"],
+  "title": {
+    "en": "One Q-learning update",
+    "es": "Una actualización de Q-learning"
+  },
+  "subtitle": {
+    "en": "Paper B §IV.3: Q 1.5, r 2.0, γ 0.8, next best 5.0, α 0.25",
+    "es": "Paper B §IV.3: Q 1.5, r 2.0, γ 0.8, mejor valor siguiente 5.0, α 0.25"
+  },
+  "question": {
+    "en": "What are the TD target and the new Q value?",
+    "es": "¿Cuáles son el target TD (TD target) y el nuevo valor Q?"
+  },
+  "assumptions": [
+    {
+      "en": "Model-free TD update; next_best is the best value of the next state.",
+      "es": "Actualización TD (TD update) sin modelo; next_best es el mejor valor del siguiente estado."
+    },
+    {
+      "en": "One update step only: the TD target is computed first and is not changed again while Q is updated.",
+      "es": "Solo un paso de actualización: el target TD se calcula primero y no cambia mientras se actualiza Q."
+    },
+    {
+      "en": "The reward is received once and there are no further transitions in this example.",
+      "es": "La recompensa se recibe una vez y no hay más transiciones en este ejemplo."
+    }
+  ],
+  "params": {
+    "Q": 1.5,
+    "r": 2.0,
+    "gamma": 0.8,
+    "nextBest": 5.0,
+    "alpha": 0.25
+  },
+  "conclusion": {
+    "en": "target = 2.0 + 0.8 × 5.0 = 6.0, the TD error is 4.5 and Q rises from 1.5 to 2.625.",
+    "es": "target = 2.0 + 0.8 × 5.0 = 6.0, el error TD (TD error) es 4.5 y Q sube de 1.5 a 2.625."
+  }
+}

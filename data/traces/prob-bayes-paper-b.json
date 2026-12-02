@@ -1,0 +1,57 @@
+{
+  "id": "prob-bayes-paper-b",
+  "kind": "prob",
+  "module": "m07",
+  "alsoModules": ["m08"],
+  "papers": ["Paper B §III.4"],
+  "questionIds": ["pb-calc-04"],
+  "title": {
+    "en": "Bayes then expected utility",
+    "es": "Bayes y después utilidad esperada"
+  },
+  "subtitle": {
+    "en": "Paper B §III.4: prior 0.30, P(wet | rain) 0.70, P(wet | no rain) 0.20; outdoor 3/10, corridor 8/6",
+    "es": "Paper B §III.4: prior 0.30, P(mojada | lluvia) 0.70, P(mojada | no lluvia) 0.20; exterior 3/10, pasillo 8/6"
+  },
+  "question": {
+    "en": "What is P(rain | wet road), and which route has the higher expected utility?",
+    "es": "¿Cuál es P(lluvia | carretera mojada) y qué ruta tiene la mayor utilidad esperada?"
+  },
+  "assumptions": [
+    {
+      "en": "The sensor only reports whether the road is wet; rain is the hidden hypothesis.",
+      "es": "El sensor solo indica si la carretera está mojada; la lluvia es la hipótesis oculta."
+    },
+    {
+      "en": "The posterior replaces the prior inside the expected-utility calculation; no other data changes.",
+      "es": "La probabilidad posterior (posterior) sustituye a la probabilidad a priori (prior) en el cálculo de la utilidad esperada (expected utility); el resto de datos no cambia."
+    },
+    {
+      "en": "Utilities are the Paper B §III.4 values: outdoor 3 if rain / 10 if no rain, corridor 8 if rain / 6 if no rain.",
+      "es": "Las utilidades son los valores del Paper B §III.4: exterior 3 si llueve / 10 si no llueve, pasillo 8 si llueve / 6 si no llueve."
+    }
+  ],
+  "hypothesis": { "en": "rain", "es": "lluvia" },
+  "evidence": { "en": "wet road", "es": "carretera mojada" },
+  "prior": 0.3,
+  "likelihoodGivenHyp": 0.7,
+  "likelihoodGivenNotHyp": 0.2,
+  "actions": [
+    {
+      "id": "outdoor",
+      "label": { "en": "Outdoor route", "es": "Ruta exterior" },
+      "utilityIfHyp": 3,
+      "utilityIfNotHyp": 10
+    },
+    {
+      "id": "corridor",
+      "label": { "en": "Covered corridor", "es": "Pasillo cubierto" },
+      "utilityIfHyp": 8,
+      "utilityIfNotHyp": 6
+    }
+  ],
+  "conclusion": {
+    "en": "Bayes updates the belief to P(rain | wet road) = 0.60; expected utility turns it into a decision, and the covered corridor wins (7.2 > 5.8). A prediction alone is not a plan.",
+    "es": "Bayes actualiza la creencia a P(lluvia | carretera mojada) = 0.60; la utilidad esperada la convierte en una decisión y gana el pasillo cubierto (7.2 > 5.8). Una predicción no es un plan."
+  }
+}

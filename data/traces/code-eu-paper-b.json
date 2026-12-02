@@ -1,0 +1,216 @@
+{
+  "id": "code-eu-paper-b",
+  "kind": "code",
+  "module": "m12",
+  "papers": [
+    "Paper B §IV.2"
+  ],
+  "questionIds": [
+    "pb-code-02"
+  ],
+  "title": {
+    "en": "Trace expected utility",
+    "es": "Traza de la utilidad esperada"
+  },
+  "subtitle": {
+    "en": "Paper B §IV.2: p_rain = 0.6 and two routes",
+    "es": "Paper B §IV.2: p_rain = 0.6 y dos rutas"
+  },
+  "question": {
+    "en": "What line does the program print, and which route has the higher expected utility?",
+    "es": "¿Qué línea imprime el programa y qué ruta tiene mayor utilidad esperada?"
+  },
+  "assumptions": [
+    {
+      "en": "The function uses the utilities from the paper: rain 3 or 8, sun 10 or 6, with p_rain = 0.6.",
+      "es": "La función usa las utilidades del examen: lluvia 3 u 8, sol 10 o 6, con p_rain = 0.6."
+    }
+  ],
+  "code": "p_rain = 0.6\nutility = {\n    \"outdoor\": {\"rain\": 3, \"sunny\": 10},\n    \"corridor\": {\"rain\": 8, \"sunny\": 6}\n}\n\ndef EU(a):\n    return p_rain * utility[a][\"rain\"] + (1 - p_rain) * utility[a][\"sunny\"]\n\nprint(EU(\"outdoor\"), EU(\"corridor\"))",
+  "steps": [
+    {
+      "line": 1,
+      "vars": {
+        "p_rain": "0.6"
+      },
+      "output": [],
+      "narration": {
+        "en": "p_rain = 0.6: the program fixes the probability of rain.",
+        "es": "p_rain = 0.6: el programa fija la probabilidad de lluvia."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "p_rain": "0.6"
+      },
+      "output": [],
+      "narration": {
+        "en": "The utility literal starts with the outdoor entry: rain 3, sunny 10. The dictionary is not bound until line 5.",
+        "es": "El diccionario utility empieza por la ruta outdoor: lluvia 3, sol 10. El diccionario no queda asignado hasta la línea 5."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "p_rain": "0.6"
+      },
+      "output": [],
+      "narration": {
+        "en": "Add the corridor entry: rain 8, sunny 6.",
+        "es": "Añade la ruta corridor: lluvia 8, sol 6."
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}"
+      },
+      "output": [],
+      "narration": {
+        "en": "The closing brace at line 5 completes the literal: utility is now assigned with both routes.",
+        "es": "La llave de cierre de la línea 5 completa el literal: utility queda asignado con las dos rutas."
+      }
+    },
+    {
+      "line": 7,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Define EU(a). Its body runs once per call.",
+        "es": "Define la función EU(a); su cuerpo se ejecutará en cada llamada."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "outdoor"
+      },
+      "output": [],
+      "narration": {
+        "en": "First call: EU('outdoor'), so a = 'outdoor'.",
+        "es": "Primera llamada: EU('outdoor'), así que a = 'outdoor'."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "outdoor"
+      },
+      "output": [],
+      "narration": {
+        "en": "First term: p_rain × utility[a][\"rain\"] = 0.6 × 3 = 1.8.",
+        "es": "Primer término: p_rain × utility[a][\"rain\"] = 0.6 × 3 = 1.8."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "outdoor"
+      },
+      "output": [],
+      "narration": {
+        "en": "Second term: (1 − p_rain) × utility[a][\"sunny\"] = 0.4 × 10 = 4.0.",
+        "es": "Segundo término: (1 − p_rain) × utility[a][\"sunny\"] = 0.4 × 10 = 4.0."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "outdoor"
+      },
+      "output": [],
+      "narration": {
+        "en": "Add both terms and return from EU: 1.8 + 4.0 = 5.8.",
+        "es": "Suma los dos términos y retorna de EU: 1.8 + 4.0 = 5.8."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "corridor"
+      },
+      "output": [],
+      "narration": {
+        "en": "Second call: EU('corridor'), so a = 'corridor'.",
+        "es": "Segunda llamada: EU('corridor'), así que a = 'corridor'."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "corridor"
+      },
+      "output": [],
+      "narration": {
+        "en": "First term: 0.6 × 8 = 4.8.",
+        "es": "Primer término: 0.6 × 8 = 4.8."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "corridor"
+      },
+      "output": [],
+      "narration": {
+        "en": "Second term: 0.4 × 6 = 2.4.",
+        "es": "Segundo término: 0.4 × 6 = 2.4."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}",
+        "a": "corridor"
+      },
+      "output": [],
+      "narration": {
+        "en": "Add both terms and return from EU: 4.8 + 2.4 = 7.2.",
+        "es": "Suma los dos términos y retorna de EU: 4.8 + 2.4 = 7.2."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "p_rain": "0.6",
+        "utility": "{'outdoor': {'rain': 3, 'sunny': 10}, 'corridor': {'rain': 8, 'sunny': 6}}"
+      },
+      "output": [
+        "5.8 7.2"
+      ],
+      "narration": {
+        "en": "print writes both results on one line: 5.8 7.2. The corridor has the higher expected utility.",
+        "es": "print escribe los dos resultados en una línea: 5.8 7.2. El pasillo cubierto tiene mayor utilidad esperada."
+      }
+    }
+  ],
+  "answer": {
+    "output": [
+      "5.8 7.2"
+    ],
+    "explanation": {
+      "en": "EU(outdoor) = 0.6 × 3 + 0.4 × 10 = 5.8 and EU(corridor) = 0.6 × 8 + 0.4 × 6 = 7.2, so the printed line is 5.8 7.2 and the covered corridor has the higher expected utility.",
+      "es": "EU(outdoor) = 0.6 × 3 + 0.4 × 10 = 5.8 y EU(corridor) = 0.6 × 8 + 0.4 × 6 = 7.2, así que la línea impresa es 5.8 7.2 y el pasillo cubierto tiene mayor utilidad esperada."
+    }
+  }
+}

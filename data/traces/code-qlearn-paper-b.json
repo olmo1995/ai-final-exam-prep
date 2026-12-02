@@ -1,0 +1,203 @@
+{
+  "id": "code-qlearn-paper-b",
+  "kind": "code",
+  "module": "m12",
+  "papers": [
+    "Paper B §IV.3"
+  ],
+  "questionIds": [
+    "pb-code-03"
+  ],
+  "title": {
+    "en": "Trace one Q-learning update",
+    "es": "Traza de una actualización de Q-learning"
+  },
+  "subtitle": {
+    "en": "Paper B §IV.3: one TD update, target and new Q",
+    "es": "Paper B §IV.3: una actualización TD, target y nuevo Q"
+  },
+  "question": {
+    "en": "What are the target and the final Q printed on one line?",
+    "es": "¿Cuáles son el target y el Q final impresos en una línea?"
+  },
+  "assumptions": [
+    {
+      "en": "Q moves toward the bootstrapped target by alpha × TD error.",
+      "es": "Q se acerca al target bootstrap en alpha × error TD."
+    }
+  ],
+  "code": "Q = 1.5\nr = 2.0\ngamma = 0.8\nnext_best = 5.0\nalpha = 0.25\n\ntarget = r + gamma * next_best\nQ = Q + alpha * (target - Q)\nprint(target, Q)",
+  "steps": [
+    {
+      "line": 1,
+      "vars": {
+        "Q": "1.5"
+      },
+      "output": [],
+      "narration": {
+        "en": "Q starts at 1.5: the current estimate of the action value.",
+        "es": "Q empieza en 1.5: la estimación actual del valor de la acción."
+      }
+    },
+    {
+      "line": 2,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0"
+      },
+      "output": [],
+      "narration": {
+        "en": "r = 2.0: the immediate reward just observed.",
+        "es": "r = 2.0: la recompensa inmediata observada."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8"
+      },
+      "output": [],
+      "narration": {
+        "en": "gamma = 0.8: the discount factor for future rewards.",
+        "es": "gamma = 0.8: el factor de descuento de las recompensas futuras."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0"
+      },
+      "output": [],
+      "narration": {
+        "en": "next_best = 5.0: the best value of the next state.",
+        "es": "next_best = 5.0: el mejor valor del siguiente estado."
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25"
+      },
+      "output": [],
+      "narration": {
+        "en": "alpha = 0.25: the learning rate.",
+        "es": "alpha = 0.25: la tasa de aprendizaje."
+      }
+    },
+    {
+      "line": 7,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25"
+      },
+      "output": [],
+      "narration": {
+        "en": "Inside line 7, first product: gamma × next_best = 0.8 × 5.0 = 4.0.",
+        "es": "Dentro de la línea 7, primer producto: gamma × next_best = 0.8 × 5.0 = 4.0."
+      }
+    },
+    {
+      "line": 7,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25",
+        "target": "6.0"
+      },
+      "output": [],
+      "narration": {
+        "en": "target = r + gamma × next_best = 2.0 + 4.0 = 6.0.",
+        "es": "target = r + gamma × next_best = 2.0 + 4.0 = 6.0."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25",
+        "target": "6.0"
+      },
+      "output": [],
+      "narration": {
+        "en": "TD error = target − Q = 6.0 − 1.5 = 4.5 (Q still has its old value here).",
+        "es": "Error TD = target − Q = 6.0 − 1.5 = 4.5 (aquí Q todavía tiene su valor antiguo)."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "Q": "1.5",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25",
+        "target": "6.0"
+      },
+      "output": [],
+      "narration": {
+        "en": "alpha × TD error = 0.25 × 4.5 = 1.125.",
+        "es": "alpha × error TD = 0.25 × 4.5 = 1.125."
+      }
+    },
+    {
+      "line": 8,
+      "vars": {
+        "Q": "2.625",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25",
+        "target": "6.0"
+      },
+      "output": [],
+      "narration": {
+        "en": "Q = Q + alpha × (target − Q) = 1.5 + 1.125 = 2.625.",
+        "es": "Q = Q + alpha × (target − Q) = 1.5 + 1.125 = 2.625."
+      }
+    },
+    {
+      "line": 9,
+      "vars": {
+        "Q": "2.625",
+        "r": "2.0",
+        "gamma": "0.8",
+        "next_best": "5.0",
+        "alpha": "0.25",
+        "target": "6.0"
+      },
+      "output": [
+        "6.0 2.625"
+      ],
+      "narration": {
+        "en": "print(target, Q) writes 6.0 2.625: Q moved up toward the target.",
+        "es": "print(target, Q) escribe 6.0 2.625: Q subió hacia el target."
+      }
+    }
+  ],
+  "answer": {
+    "output": [
+      "6.0 2.625"
+    ],
+    "explanation": {
+      "en": "target = r + gamma × next_best = 2.0 + 0.8 × 5.0 = 6.0. The TD error is 6.0 − 1.5 = 4.5, so Q = 1.5 + 0.25 × 4.5 = 2.625; the printed line is 6.0 2.625.",
+      "es": "target = r + gamma × next_best = 2.0 + 0.8 × 5.0 = 6.0. El error TD es 6.0 − 1.5 = 4.5, así que Q = 1.5 + 0.25 × 4.5 = 2.625; la línea impresa es 6.0 2.625."
+    }
+  }
+}

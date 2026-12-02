@@ -60,7 +60,11 @@ if (!fs.existsSync(path.join(ROOT, TRACE_DIR))) {
     else if (t.id !== f.replace(/\.json$/, '')) err(rel, `id "${t.id}" must equal file name`);
     if (traceIds.has(t.id)) err(rel, `duplicate trace id "${t.id}"`);
     if (isStr(t.id)) traceIds.set(t.id, rel);
-    if (!['search', 'tree'].includes(t.kind)) err(rel, 'kind must be "search" or "tree"');
+    if (!['search', 'tree', 'prob', 'logistic', 'qlearn', 'code'].includes(t.kind)) err(rel, 'unknown kind');
+    if (t.alsoModules !== undefined) {
+      if (!Array.isArray(t.alsoModules)) err(rel, 'alsoModules must be an array');
+      else t.alsoModules.forEach((m) => { if (!MODULES.includes(m)) err(rel, 'unknown alsoModules entry ' + m); if (m === t.module) warn(rel, 'alsoModules repeats the primary module'); });
+    }
     if (!MODULES.includes(t.module)) err(rel, 'module must be m01…m12');
     bi(rel, 'title', t.title);
     bi(rel, 'subtitle', t.subtitle);
@@ -139,6 +143,49 @@ if (!fs.existsSync(path.join(ROOT, TRACE_DIR))) {
       }
     }
 
+    if (t.kind === 'prob') {
+      bi(rel, 'hypothesis', t.hypothesis);
+      bi(rel, 'evidence', t.evidence);
+      if (!isNum(t.prior) || t.prior <= 0 || t.prior >= 1) err(rel, 'prior must be a number in (0,1)');
+      ['likelihoodGivenHyp', 'likelihoodGivenNotHyp'].forEach((k) => {
+        if (!isNum(t[k]) || t[k] < 0 || t[k] > 1) err(rel, k + ' must be a number in [0,1]');
+      });
+      if (!Array.isArray(t.actions) || t.actions.length < 2) err(rel, 'prob needs at least two actions');
+      else {
+        const ids = new Set();
+        t.actions.forEach((a, i) => {
+          if (!isObj(a) || !isStr(a.id) || !isObj(a.label)) return err(rel, 'actions[' + i + '] needs id and bilingual label');
+          if (ids.has(a.id)) err(rel, 'duplicate action id ' + a.id);
+          ids.add(a.id);
+          bi(rel, 'actions[' + i + '].label', a.label);
+          if (!isNum(a.utilityIfHyp) || !isNum(a.utilityIfNotHyp)) err(rel, 'actions[' + i + '] needs numeric utilities');
+        });
+      }
+      if (t.conclusion !== undefined) bi(rel, 'conclusion', t.conclusion);
+    }
+    if (t.kind === 'logistic' || t.kind === 'qlearn') {
+      const need = t.kind === 'logistic' ? ['w', 'b', 'x', 'y', 'eta'] : ['Q', 'r', 'gamma', 'nextBest', 'alpha'];
+      if (!isObj(t.params)) err(rel, 'params object required');
+      else need.forEach((k) => { if (!isNum(t.params[k])) err(rel, 'params.' + k + ' must be a number'); });
+    }
+    if (t.kind === 'code') {
+      if (!isStr(t.code)) err(rel, 'code string required');
+      const lineCount = isStr(t.code) ? t.code.split('\n').length : 0;
+      if (!Array.isArray(t.steps) || t.steps.length < 3) err(rel, 'code steps must have at least 3 entries');
+      else {
+        t.steps.forEach((st, i) => {
+          if (!isObj(st)) return err(rel, 'steps[' + i + '] must be an object');
+          if (!Number.isInteger(st.line) || st.line < 1 || st.line > lineCount) err(rel, 'steps[' + i + '].line must be 1..' + lineCount);
+          if (!isObj(st.vars)) err(rel, 'steps[' + i + '].vars must be an object');
+          if (!Array.isArray(st.output) || st.output.some((x) => typeof x !== 'string')) err(rel, 'steps[' + i + '].output must be an array of strings');
+          bi(rel, 'steps[' + i + '].narration', st.narration);
+        });
+        const lastOutput = t.steps[t.steps.length - 1].output || [];
+        if (!isObj(t.answer) || !Array.isArray(t.answer.output)) err(rel, 'answer.output required');
+        else if (JSON.stringify(t.answer.output) !== JSON.stringify(lastOutput)) err(rel, 'answer.output must equal the output of the last step');
+        if (t.answer && t.answer.explanation !== undefined) bi(rel, 'answer.explanation', t.answer.explanation);
+      }
+    }
     if (t.kind === 'tree') {
       if (!['minimax', 'alphabeta'].includes(t.method)) err(rel, 'tree method must be minimax|alphabeta');
       let leaves = 0;
@@ -175,7 +222,7 @@ if (idx) {
     if (!isStr(e.file)) err(rel, `traces[${i}].file required`);
     else if (!fs.existsSync(path.join(ROOT, e.file))) warn(rel, `file "${e.file}" does not exist yet`);
     if (!MODULES.includes(e.module)) err(rel, `traces[${i}].module invalid`);
-    if (!['search', 'tree'].includes(e.kind)) err(rel, `traces[${i}].kind invalid`);
+    if (!['search', 'tree', 'prob', 'logistic', 'qlearn', 'code'].includes(e.kind)) err(rel, `traces[${i}].kind invalid`);
     bi(rel, `traces[${i}].title`, e.title);
     bi(rel, `traces[${i}].subtitle`, e.subtitle);
     (e.questionIds || []).forEach((qid) => { if (!qids.has(qid)) warn(rel, `questionId "${qid}" not found`); });

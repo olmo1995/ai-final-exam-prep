@@ -1003,7 +1003,7 @@
         <ul class="small" style="margin:0;padding-left:20px">
           <li><strong>12 study modules</strong> — one per exam topic, each with definitions, worked examples, a formula box, exam tips and a self-check list.</li>
           <li><strong>${App.data.questions.length} questions</strong> — auto-checked MCQ, true/false, multi-step calculations, Python code output, ordering and written-answer questions with rubrics.</li>
-          <li><strong>Visual guides</strong> — watch BFS, DFS, UCS, A*, minimax and alpha-beta run step by step, with the frontier, every calculation, α/β pruning and the exam answer, plus bilingual concept cards explaining why one method is better.</li>
+          <li><strong>Visual guides</strong> — watch BFS, DFS, UCS, A*, minimax and alpha-beta, Bayes + expected utility, one logistic gradient step, one Q-learning update and Python code tracing run step by step, with every calculation, α/β pruning, the parameter tables and the exam answer, plus bilingual concept cards explaining why one method is better.</li>
           <li><strong>2 full mock exams</strong> — Paper B and Paper C, 120 minutes and 100 marks each, with the published marking scheme.</li>
           <li><strong>One-page cheat sheet</strong> — all formulas and decision rules, printable.</li>
         </ul>

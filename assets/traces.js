@@ -438,6 +438,214 @@
     return { steps, answer: { value: rootValue, choice, pruned: pruned.size, leaves: Object.values(nodes).filter((n) => n.leaf).length } };
   }
 
+  /* ---------------------------------------------------------- probability (Bayes + expected utility) */
+  const round = (x, d = 4) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
+  const sigmoid = (z) => 1 / (1 + Math.exp(-z));
+
+  function buildProb(scn) {
+    const steps = [];
+    const p = scn.prior;
+    const q = round(1 - p);
+    const j1 = round(scn.likelihoodGivenHyp * p);
+    const j2 = round(scn.likelihoodGivenNotHyp * q);
+    const ev = round(j1 + j2);
+    const post = round(j1 / ev);
+    const npost = round(j2 / ev);
+    const H = scn.hypothesis, E = scn.evidence;
+    const push = (o) => steps.push(o);
+    push({
+      kind: 'probPrior', phase: 'run',
+      narrationKey: 'trace.prob.prior', params: { h: H, p: p, q: q },
+      calc: [{ labelKey: 'calc.pH', labelParams: { h: H }, expr: String(p), value: p },
+        { labelKey: 'calc.pNotH', labelParams: { h: H }, expr: '1 - ' + p, value: q }],
+      state: { prior: p, posterior: null, j1: null, j2: null, evidence: null, eus: {}, best: null },
+    });
+    push({
+      kind: 'probLikelihood', phase: 'run',
+      narrationKey: 'trace.prob.likelihood', params: { e: E, h: H, l1: scn.likelihoodGivenHyp, l2: scn.likelihoodGivenNotHyp },
+      calc: [{ labelKey: 'calc.pEgivenH', labelParams: { e: E, h: H }, expr: String(scn.likelihoodGivenHyp), value: scn.likelihoodGivenHyp },
+        { labelKey: 'calc.pEgivenNotH', labelParams: { e: E, h: H }, expr: String(scn.likelihoodGivenNotHyp), value: scn.likelihoodGivenNotHyp }],
+      state: { prior: p, posterior: null, j1: null, j2: null, evidence: null, eus: {}, best: null },
+    });
+    push({
+      kind: 'probJoint', phase: 'run',
+      narrationKey: 'trace.prob.joint', params: { e: E, h: H, l1: scn.likelihoodGivenHyp, l2: scn.likelihoodGivenNotHyp, p: p, q: q, j1: j1, j2: j2 },
+      calc: [{ labelKey: 'calc.jointH', labelParams: { e: E, h: H }, expr: scn.likelihoodGivenHyp + ' × ' + p, value: j1 },
+        { labelKey: 'calc.jointNotH', labelParams: { e: E, h: H }, expr: scn.likelihoodGivenNotHyp + ' × ' + q, value: j2 }],
+      state: { prior: p, posterior: null, j1: j1, j2: j2, evidence: null, eus: {}, best: null },
+    });
+    push({
+      kind: 'probEvidence', phase: 'run',
+      narrationKey: 'trace.prob.evidence', params: { e: E, j1: j1, j2: j2, ev: ev },
+      calc: [{ labelKey: 'calc.pE', labelParams: { e: E }, expr: j1 + ' + ' + j2, value: ev }],
+      state: { prior: p, posterior: null, j1: j1, j2: j2, evidence: ev, eus: {}, best: null },
+    });
+    push({
+      kind: 'probPosterior', phase: 'run',
+      narrationKey: 'trace.prob.posterior', params: { e: E, h: H, j1: j1, ev: ev, post: post, npost: npost },
+      calc: [{ labelKey: 'calc.posterior', labelParams: { e: E, h: H }, expr: j1 + ' / ' + ev, value: post },
+        { labelKey: 'calc.posteriorNot', labelParams: { e: E, h: H }, expr: j2 + ' / ' + ev, value: npost }],
+      state: { prior: p, posterior: post, j1: j1, j2: j2, evidence: ev, eus: {}, best: null },
+    });
+    const eus = {};
+    scn.actions.forEach((a) => {
+      const eu = round(post * a.utilityIfHyp + npost * a.utilityIfNotHyp);
+      eus[a.id] = eu;
+      push({
+        kind: 'probEU', phase: 'run', action: a.id,
+        narrationKey: 'trace.prob.eu', params: { action: a.label, post: post, npost: npost, uh: a.utilityIfHyp, un: a.utilityIfNotHyp, eu: eu },
+        calc: [{ labelKey: 'calc.eu', labelParams: { action: a.label }, expr: post + ' × ' + a.utilityIfHyp + ' + ' + npost + ' × ' + a.utilityIfNotHyp, value: eu }],
+        state: { prior: p, posterior: post, j1: j1, j2: j2, evidence: ev, eus: Object.assign({}, eus), best: null },
+      });
+    });
+    let best = scn.actions[0].id;
+    scn.actions.forEach((a) => { if (eus[a.id] > eus[best]) best = a.id; });
+    const bestAction = scn.actions.find((x) => x.id === best);
+    push({
+      kind: 'probChoice', phase: 'run', action: best,
+      narrationKey: 'trace.prob.choice', params: { action: bestAction.label, eu: eus[best] },
+      calc: scn.actions.map((a) => ({ labelKey: 'calc.eu', labelParams: { action: a.label }, expr: post + ' × ' + a.utilityIfHyp + ' + ' + npost + ' × ' + a.utilityIfNotHyp, value: eus[a.id] })),
+      state: { prior: p, posterior: post, j1: j1, j2: j2, evidence: ev, eus: Object.assign({}, eus), best: best },
+    });
+    push({
+      kind: 'probDone', phase: 'run',
+      narrationKey: 'trace.prob.done', params: {},
+      calc: [],
+      state: { prior: p, posterior: post, j1: j1, j2: j2, evidence: ev, eus: Object.assign({}, eus), best: best },
+    });
+    return {
+      steps,
+      answer: { posterior: post, npost: npost, evidence: ev, eus: eus, best: best, bestLabel: bestAction.label },
+    };
+  }
+
+  /* ---------------------------------------------------------- logistic regression: one gradient step */
+  function buildLogistic(scn) {
+    const d = scn.params;
+    const z = round(d.w * d.x + d.b);
+    const p0 = d.pApprox != null ? d.pApprox : round(sigmoid(z), 4);
+    const dz = round(p0 - d.y);
+    const dw = round(dz * d.x);
+    const db = dz;
+    const wn = round(d.w - d.eta * dw);
+    const bn = round(d.b - d.eta * db);
+    const nz = round(wn * d.x + bn);
+    const np = round(sigmoid(nz), 4);
+    const dir = d.y === 0 ? 'down' : 'up';
+    const steps = [];
+    const push = (o) => steps.push(o);
+    const base = { w: d.w, b: d.b, z: null, p: null, dz: null, dw: null, db: null, wn: null, bn: null, nz: null, np: null, dir: null };
+    push({
+      kind: 'logInit', phase: 'run',
+      narrationKey: 'trace.log.init', params: { w: d.w, b: d.b, x: d.x, y: d.y, eta: d.eta },
+      calc: [{ labelKey: 'calc.w', expr: String(d.w), value: d.w }, { labelKey: 'calc.b', expr: String(d.b), value: d.b }],
+      state: Object.assign({}, base),
+    });
+    push({
+      kind: 'logZ', phase: 'run',
+      narrationKey: 'trace.log.z', params: { w: d.w, b: d.b, x: d.x, z: z },
+      calc: [{ labelKey: 'calc.z', expr: d.w + ' × ' + d.x + ' + ' + d.b, value: z }],
+      state: Object.assign({}, base, { z: z }),
+    });
+    push({
+      kind: 'logP', phase: 'run',
+      narrationKey: 'trace.log.p', params: { z: z, p: p0 },
+      calc: [{ labelKey: 'calc.p', expr: 'σ(' + z + ')', value: p0 }],
+      state: Object.assign({}, base, { z: z, p: p0 }),
+    });
+    push({
+      kind: 'logDz', phase: 'run',
+      narrationKey: 'trace.log.dz', params: { p: p0, y: d.y, dz: dz },
+      calc: [{ labelKey: 'calc.dz', expr: p0 + ' − ' + d.y, value: dz }],
+      state: Object.assign({}, base, { z: z, p: p0, dz: dz }),
+    });
+    push({
+      kind: 'logGrad', phase: 'run',
+      narrationKey: 'trace.log.grad', params: { dz: dz, x: d.x, dw: dw, db: db },
+      calc: [{ labelKey: 'calc.dw', expr: dz + ' × ' + d.x, value: dw }, { labelKey: 'calc.db', expr: String(db), value: db }],
+      state: Object.assign({}, base, { z: z, p: p0, dz: dz, dw: dw, db: db }),
+    });
+    push({
+      kind: 'logW', phase: 'run',
+      narrationKey: 'trace.log.w', params: { w: d.w, eta: d.eta, dw: dw, wn: wn },
+      calc: [{ labelKey: 'calc.wNew', expr: d.w + ' − ' + d.eta + ' × ' + dw, value: wn }],
+      state: Object.assign({}, base, { z: z, p: p0, dz: dz, dw: dw, db: db, wn: wn }),
+    });
+    push({
+      kind: 'logB', phase: 'run',
+      narrationKey: 'trace.log.b', params: { b: d.b, eta: d.eta, db: db, bn: bn },
+      calc: [{ labelKey: 'calc.bNew', expr: d.b + ' − ' + d.eta + ' × ' + db, value: bn }],
+      state: Object.assign({}, base, { z: z, p: p0, dz: dz, dw: dw, db: db, wn: wn, bn: bn }),
+    });
+    push({
+      kind: 'logNew', phase: 'run',
+      narrationKey: 'trace.log.new', params: { wn: wn, x: d.x, bn: bn, nz: nz, np: np },
+      calc: [{ labelKey: 'calc.newZ', expr: wn + ' × ' + d.x + ' + ' + bn, value: nz }, { labelKey: 'calc.newP', expr: 'σ(' + nz + ')', value: np }],
+      state: Object.assign({}, base, { z: z, p: p0, dz: dz, dw: dw, db: db, wn: wn, bn: bn, nz: nz, np: np }),
+    });
+    push({
+      kind: 'logDone', phase: 'run',
+      narrationKey: dir === 'down' ? 'trace.log.done.down' : 'trace.log.done.up', params: { wn: wn, bn: bn },
+      calc: [],
+      state: Object.assign({}, base, { z: z, p: p0, dz: dz, dw: dw, db: db, wn: wn, bn: bn, nz: nz, np: np, dir: dir }),
+    });
+    return { steps, answer: { w: wn, b: bn, newP: np, direction: dir, oldP: p0 } };
+  }
+
+  /* ---------------------------------------------------------- Q-learning: one TD update */
+  function buildQlearn(scn) {
+    const d = scn.params;
+    const target = round(d.r + d.gamma * d.nextBest);
+    const err = round(target - d.Q);
+    const qn = round(d.Q + d.alpha * err);
+    const dir = err >= 0 ? 'up' : 'down';
+    const steps = [];
+    const push = (o) => steps.push(o);
+    push({
+      kind: 'qInit', phase: 'run',
+      narrationKey: 'trace.q.init', params: { Q: d.Q, r: d.r, g: d.gamma, nb: d.nextBest, a: d.alpha },
+      calc: [{ labelKey: 'calc.Q', expr: String(d.Q), value: d.Q }],
+      state: { Q: d.Q, target: null, err: null, qn: null, dir: null },
+    });
+    push({
+      kind: 'qTarget', phase: 'run',
+      narrationKey: 'trace.q.target', params: { r: d.r, g: d.gamma, nb: d.nextBest, target: target },
+      calc: [{ labelKey: 'calc.target', expr: d.r + ' + ' + d.gamma + ' × ' + d.nextBest, value: target }],
+      state: { Q: d.Q, target: target, err: null, qn: null, dir: null },
+    });
+    push({
+      kind: 'qError', phase: 'run',
+      narrationKey: 'trace.q.error', params: { target: target, Q: d.Q, err: err },
+      calc: [{ labelKey: 'calc.tdError', expr: target + ' − ' + d.Q, value: err }],
+      state: { Q: d.Q, target: target, err: err, qn: null, dir: null },
+    });
+    push({
+      kind: 'qUpdate', phase: 'run',
+      narrationKey: 'trace.q.update', params: { Q: d.Q, a: d.alpha, err: err, qn: qn },
+      calc: [{ labelKey: 'calc.Qnew', expr: d.Q + ' + ' + d.alpha + ' × ' + err, value: qn }],
+      state: { Q: d.Q, target: target, err: err, qn: qn, dir: dir },
+    });
+    push({
+      kind: 'qDone', phase: 'run',
+      narrationKey: dir === 'up' ? 'trace.q.done.up' : 'trace.q.done.down', params: { qn: qn },
+      calc: [],
+      state: { Q: d.Q, target: target, err: err, qn: qn, dir: dir },
+    });
+    return { steps, answer: { target: target, Q: qn, direction: dir, error: err } };
+  }
+
+  /* ---------------------------------------------------------- Python code tracing (authored steps) */
+  function buildCode(scn) {
+    const steps = (scn.steps || []).map((s, i) => {
+      const step = Object.assign({}, s);
+      step.i = i;
+      step.kind = 'codeStep';
+      step.phase = 'run';
+      return step;
+    });
+    return { steps, answer: scn.answer || { output: [] } };
+  }
+
   /* ---------------------------------------------------------- public API */
   Traces.build = function (scn) {
     if (!scn || !scn.kind) throw new Error('trace scenario needs kind');
@@ -452,6 +660,10 @@
       steps.forEach((s, i) => { s.i = i; });
       return { steps, answer: run.answer, partCount: part.length ? 1 : 0 };
     }
+    if (scn.kind === 'prob') { const res = buildProb(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
+    if (scn.kind === 'logistic') { const res = buildLogistic(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
+    if (scn.kind === 'qlearn') { const res = buildQlearn(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
+    if (scn.kind === 'code') { return buildCode(scn); }
     if (scn.kind === 'tree') {
       const res = treeSteps(scn);
       res.steps.forEach((s, i) => { s.i = i; });

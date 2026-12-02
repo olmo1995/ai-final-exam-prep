@@ -1,0 +1,196 @@
+{
+  "id": "code-rule-paper-c",
+  "kind": "code",
+  "module": "m12",
+  "papers": [
+    "Paper C §IV.1"
+  ],
+  "questionIds": [
+    "pc-code-01"
+  ],
+  "title": {
+    "en": "Trace the rule-priority agent",
+    "es": "Traza del agente con prioridad de reglas"
+  },
+  "subtitle": {
+    "en": "Paper C §IV.1: the same rules in the opposite order",
+    "es": "Paper C §IV.1: las mismas reglas en orden inverso"
+  },
+  "question": {
+    "en": "What are the two printed strings, and why does the second one differ?",
+    "es": "¿Cuáles son las dos cadenas impresas y por qué difiere la segunda?"
+  },
+  "assumptions": [
+    {
+      "en": "Rule order decides: the first true branch returns, so lower branches are skipped.",
+      "es": "El orden de las reglas decide: la primera rama verdadera retorna, así que las ramas inferiores se saltan."
+    }
+  ],
+  "code": "state = {\"battery_low\": 1, \"person_ahead\": 1}\n\ndef choose(s):\n    if s[\"person_ahead\"] == 1:\n        return \"stop\"\n    if s[\"battery_low\"] == 1:\n        return \"charge\"\n    return \"move\"\n\nprint(choose(state))\nstate[\"person_ahead\"] = 0\nprint(choose(state))",
+  "steps": [
+    {
+      "line": 1,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 1}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Create the state dictionary: battery_low = 1 and person_ahead = 1.",
+        "es": "Crea el diccionario de estado con battery_low = 1 y person_ahead = 1."
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 1}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Define choose(s). Still nothing inside its body runs.",
+        "es": "Define la función choose(s); todavía no se ejecuta nada de su cuerpo."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 1}",
+        "s": "{'battery_low': 1, 'person_ahead': 1}"
+      },
+      "output": [],
+      "narration": {
+        "en": "print calls choose(state): s refers to the same dictionary.",
+        "es": "print llama a choose(state): s apunta al mismo diccionario que state."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 1}",
+        "s": "{'battery_low': 1, 'person_ahead': 1}"
+      },
+      "output": [],
+      "narration": {
+        "en": "Check s['person_ahead'] == 1: 1 == 1 is true.",
+        "es": "Comprueba s['person_ahead'] == 1: 1 == 1 es verdadero."
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 1}",
+        "s": "{'battery_low': 1, 'person_ahead': 1}"
+      },
+      "output": [],
+      "narration": {
+        "en": "The first branch returns 'stop' at once; the battery rule is not even evaluated.",
+        "es": "La primera rama retorna 'stop' de inmediato; la regla de la batería ni se evalúa."
+      }
+    },
+    {
+      "line": 10,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 1}"
+      },
+      "output": [
+        "stop"
+      ],
+      "narration": {
+        "en": "print receives 'stop' and writes the first output line: stop.",
+        "es": "print recibe 'stop' y escribe la primera línea de salida: stop."
+      }
+    },
+    {
+      "line": 11,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "stop"
+      ],
+      "narration": {
+        "en": "state['person_ahead'] = 0 edits the dictionary; now only battery_low = 1 remains.",
+        "es": "state['person_ahead'] = 0 modifica el diccionario; ahora solo queda battery_low = 1."
+      }
+    },
+    {
+      "line": 12,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "stop"
+      ],
+      "narration": {
+        "en": "Second call choose(state): s no longer has person_ahead = 1.",
+        "es": "Segunda llamada choose(state): s ya no tiene person_ahead = 1."
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "stop"
+      ],
+      "narration": {
+        "en": "Check s['person_ahead'] == 1: 0 == 1 is false, so the next rule is tried.",
+        "es": "Comprueba s['person_ahead'] == 1: 0 == 1 es falso, así que se pasa a la siguiente regla."
+      }
+    },
+    {
+      "line": 6,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "stop"
+      ],
+      "narration": {
+        "en": "Check s['battery_low'] == 1: 1 == 1 is true.",
+        "es": "Comprueba s['battery_low'] == 1: 1 == 1 es verdadero."
+      }
+    },
+    {
+      "line": 7,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}",
+        "s": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "stop"
+      ],
+      "narration": {
+        "en": "The second branch returns 'charge'.",
+        "es": "La segunda rama retorna 'charge'."
+      }
+    },
+    {
+      "line": 12,
+      "vars": {
+        "state": "{'battery_low': 1, 'person_ahead': 0}"
+      },
+      "output": [
+        "stop",
+        "charge"
+      ],
+      "narration": {
+        "en": "print receives 'charge' and writes the second output line: charge.",
+        "es": "print recibe 'charge' y escribe la segunda línea de salida: charge."
+      }
+    }
+  ],
+  "answer": {
+    "output": [
+      "stop",
+      "charge"
+    ],
+    "explanation": {
+      "en": "With both flags 1 the first rule (person_ahead) fires, so choose returns 'stop'. After state['person_ahead'] = 0 the first rule fails and the second rule (battery_low) returns 'charge': rule order changes the result.",
+      "es": "Con los dos indicadores a 1 se activa la primera regla (person_ahead), así que choose retorna 'stop'. Tras state['person_ahead'] = 0 la primera regla falla y la segunda (battery_low) retorna 'charge': el orden de las reglas cambia el resultado."
+    }
+  }
+}

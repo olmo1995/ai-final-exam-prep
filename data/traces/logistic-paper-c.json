@@ -1,0 +1,46 @@
+{
+  "id": "logistic-paper-c",
+  "kind": "logistic",
+  "module": "m10",
+  "papers": ["Paper C §III.5"],
+  "questionIds": ["pc-calc-05"],
+  "title": {
+    "en": "One logistic gradient step — label 1",
+    "es": "Un paso de gradiente logístico — etiqueta 1"
+  },
+  "subtitle": {
+    "en": "Paper C §III.5: w 0.3, b 0, x 2, y 1, η 0.1, p ≈ 0.646",
+    "es": "Paper C §III.5: w 0.3, b 0, x 2, y 1, η 0.1, p ≈ 0.646"
+  },
+  "question": {
+    "en": "How do w and b change in one gradient-descent step, and does p rise or fall for x = 2?",
+    "es": "¿Cómo cambian w y b en un paso de descenso de gradiente (gradient descent) y p sube o baja para x = 2?"
+  },
+  "assumptions": [
+    {
+      "en": "Binary cross-entropy loss; the supplied sigmoid value is used as in the paper.",
+      "es": "Pérdida de entropía cruzada binaria; se usa el valor de sigmoide (sigmoid) dado como en el examen."
+    },
+    {
+      "en": "The label is y = 1, so a correct update must raise p for the same input.",
+      "es": "La etiqueta es y = 1, así que una actualización correcta debe subir p para la misma entrada."
+    },
+    {
+      "en": "Only the data differ from Paper B; the update formulas are unchanged.",
+      "es": "Solo cambian los datos respecto al Paper B; las fórmulas de actualización no cambian."
+    }
+  ],
+  "params": {
+    "w": 0.3,
+    "b": 0,
+    "x": 2,
+    "y": 1,
+    "eta": 0.1,
+    "zApprox": 0.6,
+    "pApprox": 0.646
+  },
+  "conclusion": {
+    "en": "dz = −0.354, dw = −0.708 and db = −0.354, so w becomes 0.3708 and b becomes 0.0354; because y = 1 and p < 1, the predicted probability for x = 2 increases.",
+    "es": "dz = −0.354, dw = −0.708 y db = −0.354, así que w pasa a 0.3708 y b a 0.0354; como y = 1 y p < 1, la probabilidad predicha para x = 2 sube."
+  }
+}

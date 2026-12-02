@@ -1,0 +1,46 @@
+{
+  "id": "logistic-paper-b",
+  "kind": "logistic",
+  "module": "m10",
+  "papers": ["Paper B §III.5"],
+  "questionIds": ["pb-calc-05"],
+  "title": {
+    "en": "One logistic gradient step",
+    "es": "Un paso de gradiente logístico"
+  },
+  "subtitle": {
+    "en": "Paper B §III.5: w 0.1, b 0, x 4, y 0, η 0.1, p ≈ 0.599",
+    "es": "Paper B §III.5: w 0.1, b 0, x 4, y 0, η 0.1, p ≈ 0.599"
+  },
+  "question": {
+    "en": "How do w and b change in one gradient-descent step, and does p rise or fall?",
+    "es": "¿Cómo cambian w y b en un paso de descenso de gradiente (gradient descent) y p sube o baja?"
+  },
+  "assumptions": [
+    {
+      "en": "Binary cross-entropy loss; the supplied sigmoid value is used as in the paper.",
+      "es": "Pérdida de entropía cruzada binaria; se usa el valor de sigmoide (sigmoid) dado como en el examen."
+    },
+    {
+      "en": "One training example is used once, with no regularisation, momentum or mini-batches.",
+      "es": "Se usa un único ejemplo de entrenamiento una vez, sin regularización, momento ni mini-batches."
+    },
+    {
+      "en": "The update uses the exam formulas dz = p − y, dw = dz × x, db = dz, then w ← w − η·dw and b ← b − η·db.",
+      "es": "La actualización usa las fórmulas del examen dz = p − y, dw = dz × x, db = dz y después w ← w − η·dw y b ← b − η·db."
+    }
+  ],
+  "params": {
+    "w": 0.1,
+    "b": 0,
+    "x": 4,
+    "y": 0,
+    "eta": 0.1,
+    "zApprox": 0.4,
+    "pApprox": 0.599
+  },
+  "conclusion": {
+    "en": "dz = 0.599, dw = 2.396 and db = 0.599, so w becomes −0.1396 and b becomes −0.0599; because y = 0 and p > 0, the predicted probability for x = 4 decreases.",
+    "es": "dz = 0.599, dw = 2.396 y db = 0.599, así que w pasa a −0.1396 y b a −0.0599; como y = 0 y p > 0, la probabilidad predicha para x = 4 baja."
+  }
+}

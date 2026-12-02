@@ -2,45 +2,20 @@
   "version": 1,
   "traces": [
     {
-      "id": "search-ucs-paper-b",
-      "file": "data/traces/search-ucs-paper-b.json",
-      "module": "m03",
+      "id": "search-astar-demo",
+      "file": "data/traces/search-astar-demo.json",
+      "module": "m04",
       "kind": "search",
-      "method": "ucs",
-      "papers": [
-        "Paper B §III.1"
-      ],
-      "questionIds": [
-        "pb-calc-01"
-      ],
+      "method": "astar",
+      "papers": [],
+      "questionIds": [],
       "title": {
-        "en": "UCS — compare three complete routes",
-        "es": "UCS — comparar tres rutas completas"
+        "en": "A* — same optimal route, guided by h",
+        "es": "A* — la misma ruta óptima, guiada por h"
       },
       "subtitle": {
-        "en": "Paper B §III.1: routes P1 2+3+3, P2 1+4+4 and P3 3+2+2",
-        "es": "Paper B §III.1: rutas P1 2+3+3, P2 1+4+4 y P3 3+2+2"
-      }
-    },
-    {
-      "id": "search-ucs-paper-c",
-      "file": "data/traces/search-ucs-paper-c.json",
-      "module": "m03",
-      "kind": "search",
-      "method": "ucs",
-      "papers": [
-        "Paper C §III.1"
-      ],
-      "questionIds": [
-        "pc-calc-01"
-      ],
-      "title": {
-        "en": "UCS — the same routes, new costs",
-        "es": "UCS — las mismas rutas, nuevos costes"
-      },
-      "subtitle": {
-        "en": "Paper C §III.1: routes P1 4+1+3, P2 2+5+2 and P3 3+2+2",
-        "es": "Paper C §III.1: rutas P1 4+1+3, P2 2+5+2 y P3 3+2+2"
+        "en": "Same map as the UCS demo plus h: A* expands S, A, B and G instead of all five nodes",
+        "es": "El mismo mapa que la demo de UCS más h: A* expande S, A, B y G en lugar de los cinco nodos"
       }
     },
     {
@@ -91,6 +66,8 @@
       "module": "m02",
       "kind": "search",
       "method": "bfs",
+      "papers": [],
+      "questionIds": [],
       "title": {
         "en": "BFS — fewest edges, level by level",
         "es": "BFS — menos aristas, nivel por nivel"
@@ -106,6 +83,8 @@
       "module": "m02",
       "kind": "search",
       "method": "dfs",
+      "papers": [],
+      "questionIds": [],
       "title": {
         "en": "DFS — dive deep before backtracking",
         "es": "DFS — profundizar antes de retroceder"
@@ -121,6 +100,8 @@
       "module": "m03",
       "kind": "search",
       "method": "ucs",
+      "papers": [],
+      "questionIds": [],
       "title": {
         "en": "UCS — cheapest, not fewest edges",
         "es": "UCS — lo más barato, no lo de menos aristas"
@@ -131,18 +112,84 @@
       }
     },
     {
-      "id": "search-astar-demo",
-      "file": "data/traces/search-astar-demo.json",
-      "module": "m04",
+      "id": "search-ucs-paper-b",
+      "file": "data/traces/search-ucs-paper-b.json",
+      "module": "m03",
       "kind": "search",
-      "method": "astar",
+      "method": "ucs",
+      "papers": [
+        "Paper B §III.1"
+      ],
+      "questionIds": [
+        "pb-calc-01"
+      ],
       "title": {
-        "en": "A* — same optimal route, guided by h",
-        "es": "A* — la misma ruta óptima, guiada por h"
+        "en": "UCS — compare three complete routes",
+        "es": "UCS — comparar tres rutas completas"
       },
       "subtitle": {
-        "en": "Same map as the UCS demo plus h: A* expands S, A, B and G instead of all five nodes",
-        "es": "El mismo mapa que la demo de UCS más h: A* expande S, A, B y G en lugar de los cinco nodos"
+        "en": "Paper B §III.1: routes P1 2+3+3, P2 1+4+4 and P3 3+2+2",
+        "es": "Paper B §III.1: rutas P1 2+3+3, P2 1+4+4 y P3 3+2+2"
+      }
+    },
+    {
+      "id": "search-ucs-paper-c",
+      "file": "data/traces/search-ucs-paper-c.json",
+      "module": "m03",
+      "kind": "search",
+      "method": "ucs",
+      "papers": [
+        "Paper C §III.1"
+      ],
+      "questionIds": [
+        "pc-calc-01"
+      ],
+      "title": {
+        "en": "UCS — the same routes, new costs",
+        "es": "UCS — las mismas rutas, nuevos costes"
+      },
+      "subtitle": {
+        "en": "Paper C §III.1: routes P1 4+1+3, P2 2+5+2 and P3 3+2+2",
+        "es": "Paper C §III.1: rutas P1 4+1+3, P2 2+5+2 y P3 3+2+2"
+      }
+    },
+    {
+      "id": "tree-alphabeta-demo",
+      "file": "data/traces/tree-alphabeta-demo.json",
+      "module": "m05",
+      "kind": "tree",
+      "method": "alphabeta",
+      "papers": [],
+      "questionIds": [],
+      "title": {
+        "en": "Alpha-beta — cut what cannot matter",
+        "es": "Alpha-beta — podar lo que no puede importar"
+      },
+      "subtitle": {
+        "en": "Left MIN 5 and 6, right MIN 4 and 9: one leaf is skipped without changing the decision",
+        "es": "MIN izquierdo 5 y 6, MIN derecho 4 y 9: se salta una hoja sin cambiar la decisión"
+      }
+    },
+    {
+      "id": "tree-alphabeta-paper-b",
+      "file": "data/traces/tree-alphabeta-paper-b.json",
+      "module": "m05",
+      "kind": "tree",
+      "method": "alphabeta",
+      "papers": [
+        "Paper B §II.3",
+        "Paper C §II.3"
+      ],
+      "questionIds": [
+        "pb-calc-03"
+      ],
+      "title": {
+        "en": "Alpha-beta — the Paper B tree with bounds",
+        "es": "Alpha-beta — el árbol del Paper B con cotas"
+      },
+      "subtitle": {
+        "en": "Same tree as the Paper B minimax question, now with α/β bookkeeping and one pruned leaf",
+        "es": "El mismo árbol que la pregunta minimax del Paper B, ahora con registro de α/β y una hoja podada"
       }
     },
     {
@@ -188,40 +235,261 @@
       }
     },
     {
-      "id": "tree-alphabeta-demo",
-      "file": "data/traces/tree-alphabeta-demo.json",
-      "module": "m05",
-      "kind": "tree",
-      "method": "alphabeta",
+      "id": "prob-bayes-paper-b",
+      "file": "data/traces/prob-bayes-paper-b.json",
+      "module": "m07",
+      "kind": "prob",
+      "method": "prob",
+      "papers": [
+        "Paper B §III.4"
+      ],
+      "questionIds": [
+        "pb-calc-04"
+      ],
       "title": {
-        "en": "Alpha-beta — cut what cannot matter",
-        "es": "Alpha-beta — podar lo que no puede importar"
+        "en": "Bayes then expected utility",
+        "es": "Bayes y después utilidad esperada"
       },
       "subtitle": {
-        "en": "Left MIN 5 and 6, right MIN 4 and 9: one leaf is skipped without changing the decision",
-        "es": "MIN izquierdo 5 y 6, MIN derecho 4 y 9: se salta una hoja sin cambiar la decisión"
+        "en": "Paper B §III.4: prior 0.30, P(wet | rain) 0.70, P(wet | no rain) 0.20; outdoor 3/10, corridor 8/6",
+        "es": "Paper B §III.4: prior 0.30, P(mojada | lluvia) 0.70, P(mojada | no lluvia) 0.20; exterior 3/10, pasillo 8/6"
+      },
+      "alsoModules": [
+        "m08"
+      ]
+    },
+    {
+      "id": "prob-bayes-paper-c",
+      "file": "data/traces/prob-bayes-paper-c.json",
+      "module": "m07",
+      "kind": "prob",
+      "method": "prob",
+      "papers": [
+        "Paper C §III.4"
+      ],
+      "questionIds": [
+        "pc-calc-04"
+      ],
+      "title": {
+        "en": "Bayes then expected utility — new data, same decision",
+        "es": "Bayes y después utilidad esperada — nuevos datos, misma decisión"
+      },
+      "subtitle": {
+        "en": "Paper C §III.4: prior 0.40, P(wet | rain) 0.75, P(wet | no rain) 0.25; outdoor 3/9, corridor 7/6",
+        "es": "Paper C §III.4: prior 0.40, P(mojada | lluvia) 0.75, P(mojada | no lluvia) 0.25; exterior 3/9, pasillo 7/6"
+      },
+      "alsoModules": [
+        "m08"
+      ]
+    },
+    {
+      "id": "logistic-paper-b",
+      "file": "data/traces/logistic-paper-b.json",
+      "module": "m10",
+      "kind": "logistic",
+      "method": "logistic",
+      "papers": [
+        "Paper B §III.5"
+      ],
+      "questionIds": [
+        "pb-calc-05"
+      ],
+      "title": {
+        "en": "One logistic gradient step",
+        "es": "Un paso de gradiente logístico"
+      },
+      "subtitle": {
+        "en": "Paper B §III.5: w 0.1, b 0, x 4, y 0, η 0.1, p ≈ 0.599",
+        "es": "Paper B §III.5: w 0.1, b 0, x 4, y 0, η 0.1, p ≈ 0.599"
       }
     },
     {
-      "id": "tree-alphabeta-paper-b",
-      "file": "data/traces/tree-alphabeta-paper-b.json",
-      "module": "m05",
-      "kind": "tree",
-      "method": "alphabeta",
+      "id": "logistic-paper-c",
+      "file": "data/traces/logistic-paper-c.json",
+      "module": "m10",
+      "kind": "logistic",
+      "method": "logistic",
       "papers": [
-        "Paper B §II.3",
-        "Paper C §II.3"
+        "Paper C §III.5"
       ],
       "questionIds": [
-        "pb-calc-03"
+        "pc-calc-05"
       ],
       "title": {
-        "en": "Alpha-beta — the Paper B tree with bounds",
-        "es": "Alpha-beta — el árbol del Paper B con cotas"
+        "en": "One logistic gradient step — label 1",
+        "es": "Un paso de gradiente logístico — etiqueta 1"
       },
       "subtitle": {
-        "en": "Same tree as the Paper B minimax question, now with α/β bookkeeping and one pruned leaf",
-        "es": "El mismo árbol que la pregunta minimax del Paper B, ahora con registro de α/β y una hoja podada"
+        "en": "Paper C §III.5: w 0.3, b 0, x 2, y 1, η 0.1, p ≈ 0.646",
+        "es": "Paper C §III.5: w 0.3, b 0, x 2, y 1, η 0.1, p ≈ 0.646"
+      }
+    },
+    {
+      "id": "qlearn-paper-b",
+      "file": "data/traces/qlearn-paper-b.json",
+      "module": "m11",
+      "kind": "qlearn",
+      "method": "qlearn",
+      "papers": [
+        "Paper B §IV.3"
+      ],
+      "questionIds": [
+        "pb-code-03"
+      ],
+      "title": {
+        "en": "One Q-learning update",
+        "es": "Una actualización de Q-learning"
+      },
+      "subtitle": {
+        "en": "Paper B §IV.3: Q 1.5, r 2.0, γ 0.8, next best 5.0, α 0.25",
+        "es": "Paper B §IV.3: Q 1.5, r 2.0, γ 0.8, mejor valor siguiente 5.0, α 0.25"
+      }
+    },
+    {
+      "id": "qlearn-paper-c",
+      "file": "data/traces/qlearn-paper-c.json",
+      "module": "m11",
+      "kind": "qlearn",
+      "method": "qlearn",
+      "papers": [
+        "Paper C §IV.3"
+      ],
+      "questionIds": [
+        "pc-code-03"
+      ],
+      "title": {
+        "en": "One Q-learning update — zero reward",
+        "es": "Una actualización de Q-learning — recompensa cero"
+      },
+      "subtitle": {
+        "en": "Paper C §IV.3: Q 3.0, r 0.0, γ 0.8, next best 5.0, α 0.5",
+        "es": "Paper C §IV.3: Q 3.0, r 0.0, γ 0.8, mejor valor siguiente 5.0, α 0.5"
+      }
+    },
+    {
+      "id": "code-astar-paper-c",
+      "file": "data/traces/code-astar-paper-c.json",
+      "module": "m12",
+      "kind": "code",
+      "method": "code",
+      "papers": [
+        "Paper C §IV.2"
+      ],
+      "questionIds": [
+        "pc-code-02"
+      ],
+      "title": {
+        "en": "Trace the A* ranking",
+        "es": "Traza de la clasificación A*"
+      },
+      "subtitle": {
+        "en": "Paper C §IV.2: g + h for three frontier nodes",
+        "es": "Paper C §IV.2: g + h para tres nodos de la frontera"
+      }
+    },
+    {
+      "id": "code-eu-paper-b",
+      "file": "data/traces/code-eu-paper-b.json",
+      "module": "m12",
+      "kind": "code",
+      "method": "code",
+      "papers": [
+        "Paper B §IV.2"
+      ],
+      "questionIds": [
+        "pb-code-02"
+      ],
+      "title": {
+        "en": "Trace expected utility",
+        "es": "Traza de la utilidad esperada"
+      },
+      "subtitle": {
+        "en": "Paper B §IV.2: p_rain = 0.6 and two routes",
+        "es": "Paper B §IV.2: p_rain = 0.6 y dos rutas"
+      }
+    },
+    {
+      "id": "code-qlearn-paper-b",
+      "file": "data/traces/code-qlearn-paper-b.json",
+      "module": "m12",
+      "kind": "code",
+      "method": "code",
+      "papers": [
+        "Paper B §IV.3"
+      ],
+      "questionIds": [
+        "pb-code-03"
+      ],
+      "title": {
+        "en": "Trace one Q-learning update",
+        "es": "Traza de una actualización de Q-learning"
+      },
+      "subtitle": {
+        "en": "Paper B §IV.3: one TD update, target and new Q",
+        "es": "Paper B §IV.3: una actualización TD, target y nuevo Q"
+      }
+    },
+    {
+      "id": "code-qlearn-paper-c",
+      "file": "data/traces/code-qlearn-paper-c.json",
+      "module": "m12",
+      "kind": "code",
+      "method": "code",
+      "papers": [
+        "Paper C §IV.3"
+      ],
+      "questionIds": [
+        "pc-code-03"
+      ],
+      "title": {
+        "en": "Trace one Q-learning update",
+        "es": "Traza de una actualización de Q-learning"
+      },
+      "subtitle": {
+        "en": "Paper C §IV.3: one TD update with gamma = 0.8",
+        "es": "Paper C §IV.3: una actualización TD con gamma = 0.8"
+      }
+    },
+    {
+      "id": "code-rule-paper-b",
+      "file": "data/traces/code-rule-paper-b.json",
+      "module": "m12",
+      "kind": "code",
+      "method": "code",
+      "papers": [
+        "Paper B §IV.1"
+      ],
+      "questionIds": [
+        "pb-code-01"
+      ],
+      "title": {
+        "en": "Trace the rule-based agent",
+        "es": "Traza del agente basado en reglas"
+      },
+      "subtitle": {
+        "en": "Paper B §IV.1: one if-chain, two printed lines",
+        "es": "Paper B §IV.1: una cadena de if, dos líneas impresas"
+      }
+    },
+    {
+      "id": "code-rule-paper-c",
+      "file": "data/traces/code-rule-paper-c.json",
+      "module": "m12",
+      "kind": "code",
+      "method": "code",
+      "papers": [
+        "Paper C §IV.1"
+      ],
+      "questionIds": [
+        "pc-code-01"
+      ],
+      "title": {
+        "en": "Trace the rule-priority agent",
+        "es": "Traza del agente con prioridad de reglas"
+      },
+      "subtitle": {
+        "en": "Paper C §IV.1: the same rules in the opposite order",
+        "es": "Paper C §IV.1: las mismas reglas en orden inverso"
       }
     }
   ]
