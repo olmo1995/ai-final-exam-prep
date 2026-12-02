@@ -1062,27 +1062,27 @@
     mount(`
       ${header(T('about.title'), T('about.subtitle'))}
       <div class="card pad stack">
-        <h3>What is inside</h3>
+        <h3>${escT('about.whatInside')}</h3>
         <ul class="small" style="margin:0;padding-left:20px">
-          <li><strong>12 study modules</strong> — one per exam topic, each with definitions, worked examples, a formula box, exam tips and a self-check list.</li>
-          <li><strong>${App.data.questions.length} questions</strong> — auto-checked MCQ, true/false, multi-step calculations, Python code output, ordering and written-answer questions with rubrics.</li>
-          <li><strong>Visual guides</strong> — watch BFS, DFS, UCS, A*, minimax and alpha-beta, Bayes + expected utility, one logistic gradient step, one Q-learning update Python code tracing, forward chaining and planning run step by step, with every calculation, α/β pruning, the parameter tables and the exam answer, plus a comparison arena, a predict-the-next-step mode and bilingual concept cards explaining why one method is better.</li>
-          <li><strong>2 full mock exams</strong> — Paper B and Paper C, 120 minutes and 100 marks each, with the published marking scheme.</li>
-          <li><strong>One-page cheat sheet</strong> — all formulas and decision rules, printable.</li>
+          <li><strong>${escT('about.modulesLabel')}</strong> — ${escT('about.modulesBody')}</li>
+          <li><strong>${escT('about.questionsLabel', { n: App.data.questions.length })}</strong> — ${escT('about.questionsBody')}</li>
+          <li><strong>${escT('about.visualLabel')}</strong> — ${escT('about.visualBody')}</li>
+          <li><strong>${escT('about.examsLabel')}</strong> — ${escT('about.examsBody')}</li>
+          <li><strong>${escT('about.sheetLabel')}</strong> — ${escT('about.sheetBody')}</li>
         </ul>
-        <h3>How to use it</h3>
+        <h3>${escT('about.howTo')}</h3>
         <div class="gk">
-          <div class="kv-row"><b>1. Learn</b><span>Read a module, re-do each worked example on paper, tick the checklist.</span></div>
-          <div class="kv-row"><b>2. Drill</b><span>Answer the module questions and read every explanation — even for correct answers.</span></div>
-          <div class="kv-row"><b>3. Replay</b><span>Replay mistakes until your accuracy is above 80% in every module.</span></div>
-          <div class="kv-row"><b>4. Simulate</b><span>Sit Paper B and Paper C under timed, closed-book conditions, then review every wrong answer.</span></div>
+          <div class="kv-row"><b>1. ${escT('about.stepLearn')}</b><span>${escT('about.stepLearnBody')}</span></div>
+          <div class="kv-row"><b>2. ${escT('about.stepDrill')}</b><span>${escT('about.stepDrillBody')}</span></div>
+          <div class="kv-row"><b>3. ${escT('about.stepReplay')}</b><span>${escT('about.stepReplayBody')}</span></div>
+          <div class="kv-row"><b>4. ${escT('about.stepSimulate')}</b><span>${escT('about.stepSimulateBody')}</span></div>
         </div>
-        <h3>Exam format</h3>
-        <p class="small muted" style="margin:0">${App.data.course.exam.durationMinutes} minutes · ${App.data.course.exam.totalMarks} marks · closed book · case study: ${App.esc(App.data.course.exam.caseStudy)}. Sections: multiple choice (20), true/false (10), calculations and algorithmic procedures (35), Python code reading (15), integrated understanding (20).</p>
-        <h3>Honest disclaimer</h3>
-        <p class="small muted" style="margin:0">This is a study aid generated from the two preparation papers. The explanations are written to match the published answer keys, but always check anything unclear with your instructor. Progress is stored in your browser's localStorage on this device.</p>
+        <h3>${escT('about.format')}</h3>
+        <p class="small muted" style="margin:0">${escT('about.formatBody', { minutes: App.data.course.exam.durationMinutes, marks: App.data.course.exam.totalMarks, caseStudy: App.data.course.exam.caseStudy })}</p>
+        <h3>${escT('about.disclaimer')}</h3>
+        <p class="small muted" style="margin:0">${escT('about.disclaimerBody')}</p>
       </div>
-      <div class="row" style="margin-top:16px"><a class="btn" href="#/">Back to home</a></div>
+      <div class="row" style="margin-top:16px"><a class="btn" href="#/">${escT('about.backHome')}</a></div>
     `);
   }
 
