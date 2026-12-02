@@ -84,7 +84,9 @@
       "add": [
         "has_package"
       ],
-      "del": []
+      "del": [
+        "package_at_library"
+      ]
     },
     {
       "id": "move",
@@ -115,7 +117,9 @@
       "add": [
         "delivered"
       ],
-      "del": []
+      "del": [
+        "has_package"
+      ]
     }
   ],
   "plan": [

@@ -350,12 +350,14 @@
       const frontier = (step.state && step.state.frontier ? step.state.frontier : []).map((e) => e.id).filter(Boolean);
       if (frontier.length < 2) return;
       const correct = next.node;
+      const shown = frontier.map((_, k) => frontier[(k + i + 1) % frontier.length]);
       const box = document.createElement('div');
       box.className = 'predict-card';
       box.innerHTML = '<div class="predict-q">' + esc(T('visual.predictPrompt')) + '</div><div class="row wrap">' +
-        frontier.map((id) => '<button class="btn sm" data-pred="' + esc(id) + '">' + esc(id) + '</button>').join('') +
+        shown.map((id) => '<button class="btn sm" data-pred="' + esc(id) + '">' + esc(id) + '</button>').join('') +
         '</div><div class="predict-feedback" id="pred-fb"></div>';
       narEl.appendChild(box);
+      if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
       $$('[data-pred]', box).forEach((btn) => btn.addEventListener('click', () => {
         if (predicted.has(i)) return;
         predicted.add(i);
@@ -380,7 +382,6 @@
       predictOn = !predictOn;
       predictBtn.classList.toggle('success', predictOn);
       predictBtn.textContent = predictOn ? T('visual.predictOn') : T('visual.predict');
-      predicted.clear();
       renderStep();
     });
     Visual._cleanup = stop;
@@ -796,12 +797,12 @@
     const active = step.action;
     const actionsHtml = (scn.plan || []).map((aid, idx2) => {
       const a = (scn.actions || []).find((x) => x.id === aid) || { id: aid, label: aid, pre: [] };
+      const isDone = done.has(aid);
       const pre = (a.pre || []).map((fid) => {
         const fact = (scn.facts || []).find((f) => f.id === fid) || { id: fid, label: fid };
-        const ok = known.has(fid);
-        return `<span class="cond ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${esc(P(fact.label))}</span>`;
+        const ok = isDone || known.has(fid);
+        return `<span class="cond ${ok ? 'ok' : 'no'}" title="${isDone ? esc(T('visual.checkedBefore')) : ''}">${ok ? '✓' : '✗'} ${esc(P(fact.label))}</span>`;
       }).join(' ');
-      const isDone = done.has(aid);
       const isActive = active === aid;
       return `<div class="rule-card${isDone ? ' fired' : ''}${isActive ? ' active' : ''}">
         <div class="rule-line"><span class="plan-step">${idx2 + 1}</span> ${esc(P(a.label))}${isDone ? `<span class="chip success">${esc(T('common.done'))}</span>` : ''}</div>
@@ -857,7 +858,7 @@
         try {
           const built = Traces.build(clone);
           const expandOrder = built.steps.filter((s) => s.kind === 'pop').map((s) => s.node);
-          out.search.push({ method: m, answer: built.answer, expanded: built.answer.expanded, order: expandOrder.slice(1), steps: built.steps.length });
+          out.search.push({ method: m, answer: built.answer, expanded: built.answer.expanded, order: expandOrder, steps: built.steps.length });
         } catch (e) { /* skip */ }
       });
     }
@@ -869,7 +870,7 @@
         clone.method = m;
         try {
           const built = Traces.build(clone);
-          out.unweighted.push({ method: m, answer: built.answer, expanded: built.answer.expanded, order: built.steps.filter((s) => s.kind === 'pop').map((s) => s.node).slice(1) });
+          out.unweighted.push({ method: m, answer: built.answer, expanded: built.answer.expanded, order: built.steps.filter((s) => s.kind === 'pop').map((s) => s.node) });
         } catch (e) { /* skip */ }
       });
     }
@@ -879,7 +880,9 @@
       const ab = JSON.parse(JSON.stringify(treeScn)); ab.method = 'alphabeta';
       try {
         const a = Traces.build(mm), b = Traces.build(ab);
-        out.tree = { minimax: a.answer, alphabeta: b.answer, stepsMinimax: a.steps.length, stepsAlphabeta: b.steps.length };
+        const leafCount = (b) => b.steps.filter((s) => s.kind === 'treeLeaf').length;
+        const nodeCount = (b) => new Set(b.steps.filter((s) => s.kind === 'treeLeaf').map((s) => s.node)).size + new Set(b.steps.filter((s) => s.kind === 'treeBackup').map((s) => s.node)).size;
+        out.tree = { minimax: a.answer, alphabeta: b.answer, leavesMinimax: leafCount(a), leavesAlphabeta: leafCount(b), nodesMinimax: nodeCount(a), nodesAlphabeta: nodeCount(b) };
       } catch (e) { out.tree = null; }
     }
     return out;
@@ -934,10 +937,10 @@
       ${tree ? `<div class="section-title"><h2>${esc(T('visual.compareTree'))}</h2></div>
       <div class="card pad">
         <div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th>${esc(T('visual.method'))}</th><th>${esc(T('visual.rootValue'))}</th><th>${esc(T('visual.prunedLeaves'))}</th><th>${esc(T('common.step'))}</th></tr></thead>
+          <thead><tr><th>${esc(T('visual.method'))}</th><th>${esc(T('visual.rootValueHeader'))}</th><th>${esc(T('visual.prunedLeaves'))}</th><th>${esc(T('visual.leavesEvaluated'))}</th><th>${esc(T('visual.nodesVisited'))}</th></tr></thead>
           <tbody>
-            <tr><td class="mrow">Minimax</td><td class="mono">${esc(fmt(tree.minimax.value))}</td><td class="mono">0</td><td class="mono">${tree.stepsMinimax}</td></tr>
-            <tr><td class="mrow">Alpha–Beta</td><td class="mono">${esc(fmt(tree.alphabeta.value))}</td><td class="mono">${tree.alphabeta.pruned}</td><td class="mono">${tree.stepsAlphabeta}</td></tr>
+            <tr><td class="mrow">Minimax</td><td class="mono">${esc(fmt(tree.minimax.value))}</td><td class="mono">0</td><td class="mono">${tree.leavesMinimax}</td><td class="mono">${tree.nodesMinimax}</td></tr>
+            <tr><td class="mrow">Alpha–Beta</td><td class="mono">${esc(fmt(tree.alphabeta.value))}</td><td class="mono">${tree.alphabeta.pruned}</td><td class="mono">${tree.leavesAlphabeta}</td><td class="mono">${tree.nodesAlphabeta}</td></tr>
           </tbody></table></div>
         <p class="small muted" style="margin:10px 0 0">${esc(T('visual.compareTreeNote'))}</p>
       </div>` : ''}

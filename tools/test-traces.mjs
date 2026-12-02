@@ -267,6 +267,42 @@ else {
   ok(last.kind === "planDone", "planning trace ends with the goal result");
 }
 
+
+// ---- phase 3 review regressions
+const astarDemo = s("search-astar-demo");
+if (astarDemo) {
+  ["bfs", "dfs", "ucs", "astar"].forEach((m) => {
+    const clone = JSON.parse(JSON.stringify(astarDemo));
+    clone.method = m;
+    const a = Traces.build(clone).answer;
+    ok(Number.isInteger(a.edges), "arena " + m + ": answer has an integer edge count", "got " + a.edges);
+  });
+  const ucs = Traces.analyze(astarDemo, "ucs").answer;
+  ok(ucs.edges === 3 && ucs.cost === 6, "arena UCS: S-A-B-G is 3 edges and cost 6", ucs.edges + " edges / cost " + ucs.cost);
+}
+["search-astar-paper-b", "search-astar-paper-c"].forEach((id) => {
+  if (!s(id)) return;
+  const a = Traces.build(s(id)).answer;
+  ok(a.edges === (a.path || []).length - 1, id + ": edge count matches the path", "edges=" + a.edges);
+});
+// planning: default goal = last action's effects; explicit goal can fail
+const planScn = s("planning-deliver-paper-b");
+if (planScn) {
+  const built = Traces.build(planScn);
+  const last = built.steps[built.steps.length - 1];
+  const facts = new Set(last.state.facts);
+  ok(facts.has("delivered") && facts.has("at_classroom"), "planning: final state reaches the goal facts", JSON.stringify(Array.from(facts)));
+  ok(!facts.has("package_at_library") && !facts.has("has_package"), "planning: effects remove superseded facts", JSON.stringify(Array.from(facts)));
+  const onlyPick = JSON.parse(JSON.stringify(planScn));
+  onlyPick.plan = ["pick"];
+  delete onlyPick.goal;
+  const pickBuilt = Traces.build(onlyPick);
+  ok(pickBuilt.answer.goalMet === true, "planning: goal defaults to the last action's effects");
+  const onlyPick2 = JSON.parse(JSON.stringify(onlyPick));
+  onlyPick2.goal = ["delivered"];
+  ok(Traces.build(onlyPick2).answer.goalMet === false, "planning: an unmet explicit goal is reported as not reached");
+}
+
 if (fails.length) {
   console.log(`\n✗ ${fails.length} failing check(s)`);
   fails.forEach((f) => console.log('  - ' + f));

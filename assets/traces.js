@@ -283,7 +283,7 @@
     }
     let answer = { found: false, path: [], cost: 0, expanded: visited.length, method };
     if (goalEntry) {
-      answer = { found: true, path: goalEntry.path, cost: goalEntry.g, expanded: visited.length, method };
+      answer = { found: true, path: goalEntry.path, cost: goalEntry.g, edges: goalEntry.path.length - 1, expanded: visited.length, method };
       steps.push({
         kind: 'goal', node: goal, g: goalEntry.g, h: 0, f: goalEntry.f,
         narrationKey: 'trace.goal', params: { n: goal, g: goalEntry.g },
@@ -741,17 +741,20 @@
         state: { facts: Array.from(facts), action: aid, plan, done: done.slice(), missing: missing.slice() },
       });
       if (missing.length) { failed = true; break; }
-      (action.del || []).forEach((fid) => facts.delete(fid));
-      (action.add || []).forEach((fid) => facts.add(fid));
+      const addedIds = action.add || [], removedIds = action.del || [];
+      removedIds.forEach((fid) => facts.delete(fid));
+      addedIds.forEach((fid) => facts.add(fid));
       done.push(aid);
+      const actKey = addedIds.length && removedIds.length ? 'trace.plan.act' : addedIds.length ? 'trace.plan.act.addonly' : removedIds.length ? 'trace.plan.act.delonly' : 'trace.plan.act.none';
       steps.push({
         kind: 'planAct', phase: 'run', action: aid,
-        narrationKey: 'trace.plan.act', params: { action: action.label, added: factsOf(action.add || []), removed: factsOf(action.del || []) },
+        narrationKey: actKey, params: { action: action.label, added: factsOf(addedIds), removed: factsOf(removedIds) },
         calc: [{ labelKey: 'calc.effects', expr: (action.add || []).join(', ') || '—', value: (action.add || []).length }],
         state: { facts: Array.from(facts), action: aid, plan, done: done.slice() },
       });
     }
-    const goal = scn.goal || [];
+    const lastAction = findAction(plan[plan.length - 1]) || {};
+    const goal = (scn.goal && scn.goal.length) ? scn.goal : (lastAction.add || []);
     const goalMet = goal.length ? goal.every((g) => facts.has(g)) : true;
     steps.push({
       kind: 'planDone', phase: 'run',
