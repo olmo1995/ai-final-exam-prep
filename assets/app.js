@@ -84,12 +84,15 @@
   App.modal = function ({ title, body, actions }) {
     return new Promise((resolve) => {
       const root = document.getElementById('modal-root');
+      const previousFocus = document.activeElement;
       const btns = (actions || [{ label: 'OK', value: true, primary: true }]);
-      root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">
-        <h3>${App.esc(title)}</h3><p>${App.inline(body)}</p>
+      root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body">
+        <h3 id="modal-title">${App.esc(title)}</h3><p id="modal-body">${App.inline(body)}</p>
         <div class="actions">${btns.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-mi="${i}">${App.esc(b.label)}</button>`).join('')}</div>
       </div></div>`;
-      const close = (v) => { root.innerHTML = ''; resolve(v); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(null); } };
+      const close = (v) => { document.removeEventListener('keydown', onKey); root.innerHTML = ''; resolve(v); if (previousFocus && previousFocus.focus) previousFocus.focus(); };
+      document.addEventListener('keydown', onKey);
       $$('[data-mi]', root).forEach((b) => b.addEventListener('click', () => close(btns[Number(b.dataset.mi)].value)));
       root.querySelector('.modal-backdrop').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) close(null);
@@ -478,6 +481,13 @@
       view().innerHTML = `<div class="card pad center stack"><h2>${escT('error.notFound')}</h2><p class="muted">${escT('error.notFoundBody')}</p><a class="btn primary" href="#/">Go home</a></div>`;
     }
     if (window.L10N && window.L10N.localizePhrases) window.L10N.localizePhrases(document.getElementById('view'));
+    const announcer = document.getElementById('sr-announcer');
+    if (announcer) announcer.textContent = document.title;
+    if (window.__aifxBooted) {
+      const main = document.getElementById('view');
+      if (main && main.focus) main.focus({ preventScroll: true });
+    }
+    window.__aifxBooted = true;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -488,7 +498,11 @@
     else if (path.startsWith('/exam')) nav = 'exam';
     else if (path.startsWith('/visual') || path.startsWith('/solve') || path.startsWith('/compare')) nav = 'visual';
     else if (path.startsWith('/cheatsheet')) nav = 'cheatsheet';
-    $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
+    $$('[data-nav]').forEach((a) => {
+      const on = a.dataset.nav === nav;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
   }
 
   const mount = (html) => { view().innerHTML = html; };
@@ -666,12 +680,12 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button data-tab="notes" class="active" role="tab">${escT('module.notes')}</button>
-        <button data-tab="practice" role="tab">${escT('module.practice')} (${qCount})</button>
-        ${hasVisual ? `<button data-tab="visualize" role="tab">${escT('module.visualize')}</button>` : ''}
-        <button data-tab="checklist" role="tab">${escT('module.checklist')} (${tx.checklist.length})</button>
+        <button data-tab="notes" id="tab-notes" class="active" role="tab" aria-selected="true" aria-controls="module-tab">${escT('module.notes')}</button>
+        <button data-tab="practice" id="tab-practice" role="tab" aria-selected="false" aria-controls="module-tab">${escT('module.practice')} (${qCount})</button>
+        ${hasVisual ? `<button data-tab="visualize" id="tab-visualize" role="tab" aria-selected="false" aria-controls="module-tab">${escT('module.visualize')}</button>` : ''}
+        <button data-tab="checklist" id="tab-checklist" role="tab" aria-selected="false" aria-controls="module-tab">${escT('module.checklist')} (${tx.checklist.length})</button>
       </div>
-      <div id="module-tab"></div>
+      <div id="module-tab" role="tabpanel" aria-labelledby="tab-notes"></div>
     `);
 
     const tabEl = $('#module-tab');
@@ -726,7 +740,13 @@
 
     const renderTab = (tab) => {
       tabEl.innerHTML = tab === 'notes' ? notesHtml : tab === 'practice' ? practiceHtml : tab === 'visualize' ? visualizeHtml : checklistHtml;
-      $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      $$('.tabs button').forEach((b) => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+      });
+      tabEl.setAttribute('aria-labelledby', 'tab-' + tab);
       if (tab === 'notes') {
         $$('[data-scroll]', tabEl).forEach((b) => b.addEventListener('click', () => {
           const target = document.getElementById(b.dataset.scroll);
@@ -743,6 +763,19 @@
       }
     };
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => renderTab(b.dataset.tab)));
+    $('.tabs').addEventListener('keydown', (e) => {
+      const tabs = $$('.tabs button');
+      const idx = tabs.findIndex((b) => b.classList.contains('active'));
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      let next = idx;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = tabs.length - 1;
+      tabs[next].focus();
+      renderTab(tabs[next].dataset.tab);
+    });
     renderTab('notes');
   }
 
@@ -1062,8 +1095,15 @@
         <h3>${escT('about.disclaimer')}</h3>
         <p class="small muted" style="margin:0">${escT('about.disclaimerBody')}</p>
       </div>
+      <div class="card pad stack" style="margin-top:14px">
+        <h3 style="margin:0">${escT('about.offlineTitle')}</h3>
+        <p class="small muted" style="margin:0">${escT('about.offlineBody')}</p>
+        <p class="small muted" style="margin:0">${escT('about.installNote')}</p>
+        <div class="row"><button class="btn primary" id="install-app" hidden>${escT('offline.install')}</button></div>
+      </div>
       <div class="row" style="margin-top:16px"><a class="btn" href="#/">${escT('about.backHome')}</a></div>
     `);
+    updateInstallUI();
   }
 
   /* ---------------------------------------------------------- boot */
@@ -1092,6 +1132,11 @@
   /** Apply the current language to the static shell (nav, buttons, banner). */
   function applyI18n() {
     if (window.L10N) window.L10N.applyToDom(document);
+    document.documentElement.lang = window.L10N ? window.L10N.lang : 'en';
+    const offlineBanner = document.getElementById('offline-banner');
+    if (offlineBanner && !offlineBanner.hidden) offlineBanner.textContent = T('offline.banner');
+    const installBtn2 = document.getElementById('install-app');
+    if (installBtn2) installBtn2.textContent = T('offline.install');
     const btn = document.getElementById('lang-toggle');
     if (btn) {
       btn.textContent = window.L10N && window.L10N.lang === 'es' ? 'ES' : 'EN';
@@ -1128,10 +1173,42 @@
     });
   }
 
+  let deferredInstallPrompt = null;
+  function updateInstallUI() {
+    const b = document.getElementById('install-app');
+    if (b) b.hidden = !deferredInstallPrompt;
+  }
+  function updateOnlineUI() {
+    if (window.__aifxForceOffline) { const banner = document.getElementById('offline-banner'); if (banner) { banner.hidden = false; banner.textContent = T('offline.banner'); } return; }
+    const banner = document.getElementById('offline-banner');
+    if (!banner) return;
+    const offline = navigator.onLine === false;
+    banner.hidden = !offline;
+    if (offline) banner.textContent = T('offline.banner');
+  }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; updateInstallUI(); });
+  window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; updateInstallUI(); });
+  window.addEventListener('online', updateOnlineUI);
+  window.addEventListener('offline', updateOnlineUI);
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('#install-app') : null;
+    if (!btn || !deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; updateInstallUI(); }).catch(() => {});
+  });
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker registration failed', err));
+  }
+  App.updateOnlineUI = updateOnlineUI;
+
   function boot() {
     if (window.L10N) window.L10N.init(App.store.lang || 'en');
     bindShell();
     applyI18n();
+    updateOnlineUI();
+    registerServiceWorker();
     App.loadData()
       .then(() => {
         currentHash = normalizeHash(location.hash);

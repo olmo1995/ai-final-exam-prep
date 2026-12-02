@@ -40,6 +40,8 @@ A static, mobile-first study website for the first-year **Fundamentals of Artifi
 ## Tech
 
 No build step, no framework, no external requests: plain HTML/CSS/JavaScript served by GitHub Pages.
+Installable as a PWA (manifest + generated service worker) with a full offline cache, keyboard-accessible
+navigation, skip link, focus management, ARIA tabs/dialogs and reduced-motion support.
 
 ```
 index.html              app shell
@@ -60,7 +62,18 @@ assets/visual.js        visual index, concept map and step-by-step trace player
 tools/validate.mjs      data schema/integrity validator
 tools/validate-visual.mjs  visual layer validator
 tools/test-traces.mjs   generator tests against the official answer keys
+tools/build-sw.mjs      service-worker generator (precaches every shipped file)
+manifest.webmanifest    PWA manifest + assets/icons/ (192/512 + maskable + Apple touch)
+sw.js                   generated offline cache (do not edit by hand)
+assets/icons/           app icons
 ```
+
+## Offline & install
+
+- Progressive web app: `manifest.webmanifest` + the generated `sw.js` precache the whole site (76 files),
+  so it keeps working without internet after the first visit.
+- Install it from the browser menu (“Add to Home Screen”) on a phone for a full-screen app window.
+- After changing content run `node tools/build-sw.mjs` to bump the cache version, then redeploy.
 
 ## Run locally
 
