@@ -11,7 +11,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, 'data/traces');
-const KIND_ORDER = { search: 0, tree: 1, prob: 2, logistic: 3, qlearn: 4, code: 5 };
+const KIND_ORDER = { search: 0, tree: 1, prob: 2, logistic: 3, qlearn: 4, code: 5, rules: 6, planning: 7 };
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'index.json').sort();
 const traces = [];
 for (const file of files) {

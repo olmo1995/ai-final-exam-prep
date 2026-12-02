@@ -60,7 +60,7 @@ if (!fs.existsSync(path.join(ROOT, TRACE_DIR))) {
     else if (t.id !== f.replace(/\.json$/, '')) err(rel, `id "${t.id}" must equal file name`);
     if (traceIds.has(t.id)) err(rel, `duplicate trace id "${t.id}"`);
     if (isStr(t.id)) traceIds.set(t.id, rel);
-    if (!['search', 'tree', 'prob', 'logistic', 'qlearn', 'code'].includes(t.kind)) err(rel, 'unknown kind');
+    if (!['search', 'tree', 'prob', 'logistic', 'qlearn', 'code', 'rules', 'planning'].includes(t.kind)) err(rel, 'unknown kind');
     if (t.alsoModules !== undefined) {
       if (!Array.isArray(t.alsoModules)) err(rel, 'alsoModules must be an array');
       else t.alsoModules.forEach((m) => { if (!MODULES.includes(m)) err(rel, 'unknown alsoModules entry ' + m); if (m === t.module) warn(rel, 'alsoModules repeats the primary module'); });
@@ -73,7 +73,7 @@ if (!fs.existsSync(path.join(ROOT, TRACE_DIR))) {
     if (t.kind === 'search') {
       if (!isStr(t.goal)) err(rel, 'goal must be the goal node id (string)');
       if (t.question !== undefined) bi(rel, 'question', t.question);
-    } else if (t.goal !== undefined) {
+    } else if (t.kind === 'tree' && t.goal !== undefined) {
       bi(rel, 'goal', t.goal);
     }
     if (t.assumptions !== undefined) {
@@ -143,6 +143,51 @@ if (!fs.existsSync(path.join(ROOT, TRACE_DIR))) {
       }
     }
 
+    if (t.kind === 'rules') {
+      const ids = new Set();
+      if (!Array.isArray(t.facts) || t.facts.length < 2) err(rel, 'rules need 2–8 facts');
+      else t.facts.forEach((f, i) => {
+        if (!isObj(f) || !isStr(f.id)) return err(rel, 'facts[' + i + '].id required');
+        if (ids.has(f.id)) err(rel, 'duplicate fact ' + f.id);
+        ids.add(f.id);
+        bi(rel, 'facts[' + i + '].label', f.label);
+        if (typeof f.initial !== 'boolean') err(rel, 'facts[' + i + '].initial must be boolean');
+      });
+      if (!Array.isArray(t.rules) || t.rules.length < 2) err(rel, 'rules need 2–6 rules');
+      else t.rules.forEach((rl, i) => {
+        if (!isObj(rl) || !isStr(rl.id)) return err(rel, 'rules[' + i + '].id required');
+        bi(rel, 'rules[' + i + '].label', rl.label);
+        if (!Array.isArray(rl.if) || !rl.if.length) err(rel, 'rules[' + i + '].if required');
+        else rl.if.forEach((fid) => { if (!ids.has(fid)) err(rel, 'rules[' + i + '] unknown condition fact ' + fid); });
+        (rl.add || []).forEach((fid) => { if (!ids.has(fid)) warn(rel, 'rules[' + i + '] adds unknown fact ' + fid); });
+        if (rl.action !== undefined) bi(rel, 'rules[' + i + '].action', rl.action);
+      });
+    }
+    if (t.kind === 'planning') {
+      const ids = new Set();
+      if (!Array.isArray(t.facts) || t.facts.length < 3) err(rel, 'planning needs 3–8 facts');
+      else t.facts.forEach((f, i) => {
+        if (!isObj(f) || !isStr(f.id)) return err(rel, 'facts[' + i + '].id required');
+        ids.add(f.id);
+        bi(rel, 'facts[' + i + '].label', f.label);
+        if (typeof f.initial !== 'boolean') err(rel, 'facts[' + i + '].initial must be boolean');
+      });
+      const aids = new Set();
+      if (!Array.isArray(t.actions) || t.actions.length < 2) err(rel, 'planning needs 2–5 actions');
+      else t.actions.forEach((a, i) => {
+        if (!isObj(a) || !isStr(a.id)) return err(rel, 'actions[' + i + '].id required');
+        aids.add(a.id);
+        bi(rel, 'actions[' + i + '].label', a.label);
+        (a.pre || []).forEach((fid) => { if (!ids.has(fid)) err(rel, 'actions[' + i + '] unknown precondition ' + fid); });
+        (a.add || []).concat(a.del || []).forEach((fid) => { if (!ids.has(fid)) warn(rel, 'actions[' + i + '] unknown effect fact ' + fid); });
+      });
+      if (!Array.isArray(t.plan) || !t.plan.length) err(rel, 'plan array required');
+      else t.plan.forEach((aid) => { if (!aids.has(aid)) err(rel, 'plan references unknown action ' + aid); });
+      if (t.goal !== undefined) {
+        if (!Array.isArray(t.goal)) err(rel, 'goal must be an array');
+        else t.goal.forEach((fid) => { if (!ids.has(fid)) err(rel, 'goal unknown fact ' + fid); });
+      }
+    }
     if (t.kind === 'prob') {
       bi(rel, 'hypothesis', t.hypothesis);
       bi(rel, 'evidence', t.evidence);
@@ -222,7 +267,7 @@ if (idx) {
     if (!isStr(e.file)) err(rel, `traces[${i}].file required`);
     else if (!fs.existsSync(path.join(ROOT, e.file))) warn(rel, `file "${e.file}" does not exist yet`);
     if (!MODULES.includes(e.module)) err(rel, `traces[${i}].module invalid`);
-    if (!['search', 'tree', 'prob', 'logistic', 'qlearn', 'code'].includes(e.kind)) err(rel, `traces[${i}].kind invalid`);
+    if (!['search', 'tree', 'prob', 'logistic', 'qlearn', 'code', 'rules', 'planning'].includes(e.kind)) err(rel, `traces[${i}].kind invalid`);
     bi(rel, `traces[${i}].title`, e.title);
     bi(rel, `traces[${i}].subtitle`, e.subtitle);
     (e.questionIds || []).forEach((qid) => { if (!qids.has(qid)) warn(rel, `questionId "${qid}" not found`); });

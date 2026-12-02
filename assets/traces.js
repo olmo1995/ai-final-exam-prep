@@ -658,6 +658,114 @@
     return { steps, answer: scn.answer || { output: [] } };
   }
 
+  /* ---------------------------------------------------------- rules: forward chaining */
+  function buildRules(scn) {
+    const steps = [];
+    const known = new Set((scn.facts || []).filter((f) => f.initial).map((f) => f.id));
+    const fired = new Set();
+    const actions = [];
+    const factsOf = (ids) => ids.map((id) => (scn.facts.find((f) => f.id === id) || {}).label || id);
+    const fire = (rule) => {
+      fired.add(rule.id);
+      (rule.add || []).forEach((fid) => known.add(fid));
+      if (rule.action) actions.push(rule.action);
+    };
+    steps.push({
+      kind: 'rulesInit', phase: 'run',
+      narrationKey: 'trace.rules.init', params: { facts: factsOf(Array.from(known)) },
+      calc: [{ labelKey: 'calc.factsKnown', expr: Array.from(known).join(', '), value: known.size }],
+      state: { known: Array.from(known), fired: [], actions: [] },
+    });
+    let changed = true;
+    let pass = 0;
+    while (changed && pass < 10) {
+      changed = false;
+      pass++;
+      for (const rule of scn.rules) {
+        if (fired.has(rule.id)) continue;
+        const missing = (rule.if || []).filter((fid) => !known.has(fid));
+        steps.push({
+          kind: 'ruleCheck', phase: 'run', rule: rule.id,
+          narrationKey: missing.length ? 'trace.rules.check.missing' : 'trace.rules.check.ok',
+          params: { rule: rule.label, missing: factsOf(missing) },
+          calc: [{ labelKey: 'calc.ruleConditions', expr: rule.if.join(' AND '), value: rule.if.length - missing.length }],
+          state: { known: Array.from(known), fired: Array.from(fired), actions: actions.slice(), checked: rule.id },
+        });
+        if (!missing.length) {
+          fire(rule);
+          changed = true;
+          steps.push({
+            kind: 'ruleFire', phase: 'run', rule: rule.id,
+            narrationKey: 'trace.rules.fire', params: { rule: rule.label, added: factsOf(rule.add || []), action: rule.action },
+            calc: [{ labelKey: 'calc.fired', expr: rule.id, value: (rule.add || []).length }],
+            state: { known: Array.from(known), fired: Array.from(fired), actions: actions.slice() },
+          });
+        }
+      }
+    }
+    steps.push({
+      kind: 'rulesDone', phase: 'run',
+      narrationKey: 'trace.rules.done', params: { actions: actions, known: factsOf(Array.from(known)) },
+      calc: [{ labelKey: 'calc.actionsInferred', expr: String(actions.length), value: actions.length }],
+      state: { known: Array.from(known), fired: Array.from(fired), actions: actions.slice() },
+    });
+    return {
+      steps,
+      answer: { fired: Array.from(fired), actions: actions.slice(), known: Array.from(known) },
+    };
+  }
+
+  /* ---------------------------------------------------------- planning: preconditions and effects */
+  function buildPlanning(scn) {
+    const facts = new Set((scn.facts || []).filter((f) => f.initial).map((f) => f.id));
+    const factsOf = (ids) => ids.map((id) => (scn.facts.find((f) => f.id === id) || {}).label || id);
+    const findAction = (id) => (scn.actions || []).find((a) => a.id === id) || { id, label: id, pre: [], add: [], del: [] };
+    const steps = [];
+    const plan = (scn.plan || []).slice();
+    steps.push({
+      kind: 'planInit', phase: 'run',
+      narrationKey: 'trace.plan.init', params: { facts: factsOf(Array.from(facts)) },
+      calc: [{ labelKey: 'calc.factsKnown', expr: Array.from(facts).join(', '), value: facts.size }],
+      state: { facts: Array.from(facts), action: null, plan, done: [] },
+    });
+    const done = [];
+    let failed = false;
+    for (const aid of plan) {
+      const action = findAction(aid);
+      const missing = (action.pre || []).filter((fid) => !facts.has(fid));
+      steps.push({
+        kind: 'planCheck', phase: 'run', action: aid,
+        narrationKey: missing.length ? 'trace.plan.fail' : 'trace.plan.check.ok',
+        params: { action: action.label, missing: factsOf(missing) },
+        calc: [{ labelKey: 'calc.preconditions', expr: (action.pre || []).join(' AND '), value: (action.pre || []).length - missing.length }],
+        state: { facts: Array.from(facts), action: aid, plan, done: done.slice(), missing: missing.slice() },
+      });
+      if (missing.length) { failed = true; break; }
+      (action.del || []).forEach((fid) => facts.delete(fid));
+      (action.add || []).forEach((fid) => facts.add(fid));
+      done.push(aid);
+      steps.push({
+        kind: 'planAct', phase: 'run', action: aid,
+        narrationKey: 'trace.plan.act', params: { action: action.label, added: factsOf(action.add || []), removed: factsOf(action.del || []) },
+        calc: [{ labelKey: 'calc.effects', expr: (action.add || []).join(', ') || '—', value: (action.add || []).length }],
+        state: { facts: Array.from(facts), action: aid, plan, done: done.slice() },
+      });
+    }
+    const goal = scn.goal || [];
+    const goalMet = goal.length ? goal.every((g) => facts.has(g)) : true;
+    steps.push({
+      kind: 'planDone', phase: 'run',
+      narrationKey: goalMet ? 'trace.plan.done' : 'trace.plan.notDone',
+      params: { goal: factsOf(goal), actions: done.map((id) => findAction(id).label) },
+      calc: [{ labelKey: 'calc.goalReached', expr: String(goalMet), value: goalMet ? 1 : 0 }],
+      state: { facts: Array.from(facts), action: null, plan, done: done.slice(), goalMet },
+    });
+    return {
+      steps,
+      answer: { plan: done.map((id) => findAction(id).label), goalMet, failed, facts: Array.from(facts) },
+    };
+  }
+
   /* ---------------------------------------------------------- public API */
   Traces.build = function (scn) {
     if (!scn || !scn.kind) throw new Error('trace scenario needs kind');
@@ -672,6 +780,8 @@
       steps.forEach((s, i) => { s.i = i; });
       return { steps, answer: run.answer, partCount: part.length ? 1 : 0 };
     }
+    if (scn.kind === 'rules') { const res = buildRules(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
+    if (scn.kind === 'planning') { const res = buildPlanning(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
     if (scn.kind === 'prob') { const res = buildProb(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
     if (scn.kind === 'logistic') { const res = buildLogistic(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }
     if (scn.kind === 'qlearn') { const res = buildQlearn(scn); res.steps.forEach((x, i) => { x.i = i; }); return res; }

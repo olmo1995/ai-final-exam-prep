@@ -403,6 +403,7 @@
     { re: /^\/drill\/(m\d{2})(?:\/(\d+))?$/, render: viewDrillModule },
     { re: /^\/exam$/, render: viewExams },
     { re: /^\/exam\/([a-z0-9-]+)$/, render: viewExamStart },
+    { re: /^\/compare$/, render: () => (window.Visual ? window.Visual.renderCompare() : false) },
     { re: /^\/visual$/, render: () => (window.Visual ? window.Visual.renderIndex() : false) },
     { re: /^\/visual\/([a-z0-9-]+)$/, render: (m) => (window.Visual ? window.Visual.renderTracePage(m[1]) : false) },
     { re: /^\/solve\/([a-z0-9-]+)$/, render: (m) => (window.Visual ? window.Visual.renderSolve(m[1]) : false) },
@@ -461,7 +462,7 @@
     if (path.startsWith('/learn')) nav = 'learn';
     else if (path.startsWith('/practice') || path.startsWith('/drill')) nav = 'practice';
     else if (path.startsWith('/exam')) nav = 'exam';
-    else if (path.startsWith('/visual') || path.startsWith('/solve')) nav = 'visual';
+    else if (path.startsWith('/visual') || path.startsWith('/solve') || path.startsWith('/compare')) nav = 'visual';
     else if (path.startsWith('/cheatsheet')) nav = 'cheatsheet';
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
   }
@@ -1003,7 +1004,7 @@
         <ul class="small" style="margin:0;padding-left:20px">
           <li><strong>12 study modules</strong> — one per exam topic, each with definitions, worked examples, a formula box, exam tips and a self-check list.</li>
           <li><strong>${App.data.questions.length} questions</strong> — auto-checked MCQ, true/false, multi-step calculations, Python code output, ordering and written-answer questions with rubrics.</li>
-          <li><strong>Visual guides</strong> — watch BFS, DFS, UCS, A*, minimax and alpha-beta, Bayes + expected utility, one logistic gradient step, one Q-learning update and Python code tracing run step by step, with every calculation, α/β pruning, the parameter tables and the exam answer, plus bilingual concept cards explaining why one method is better.</li>
+          <li><strong>Visual guides</strong> — watch BFS, DFS, UCS, A*, minimax and alpha-beta, Bayes + expected utility, one logistic gradient step, one Q-learning update Python code tracing, forward chaining and planning run step by step, with every calculation, α/β pruning, the parameter tables and the exam answer, plus a comparison arena, a predict-the-next-step mode and bilingual concept cards explaining why one method is better.</li>
           <li><strong>2 full mock exams</strong> — Paper B and Paper C, 120 minutes and 100 marks each, with the published marking scheme.</li>
           <li><strong>One-page cheat sheet</strong> — all formulas and decision rules, printable.</li>
         </ul>

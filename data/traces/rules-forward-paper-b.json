@@ -1,0 +1,156 @@
+{
+  "id": "rules-forward-paper-b",
+  "kind": "rules",
+  "module": "m06",
+  "papers": [
+    "Paper B §I.6",
+    "Paper B §I.7"
+  ],
+  "questionIds": [
+    "pb-mcq-06",
+    "pc-mcq-07"
+  ],
+  "title": {
+    "en": "Forward chaining fires rules",
+    "es": "El encadenamiento hacia delante (forward chaining) dispara reglas"
+  },
+  "subtitle": {
+    "en": "Facts and IF–THEN rules, fired one at a time",
+    "es": "Hechos y reglas SI–ENTONCES (IF–THEN), disparadas una a una"
+  },
+  "question": {
+    "en": "Which rules fire, and what action is inferred?",
+    "es": "¿Qué reglas se disparan y qué acción se infiere?"
+  },
+  "assumptions": [
+    {
+      "en": "A rule fires only when every condition is already known; fired rules do not fire twice.",
+      "es": "Una regla se dispara solo cuando ya se conoce cada condición (condition); una regla ya disparada no se repite."
+    },
+    {
+      "en": "Rules are checked in the listed order, which gives them their rule priority; a rule whose conditions are still missing is checked again on the next pass.",
+      "es": "Las reglas se comprueban en el orden indicado, que actúa como prioridad de reglas (rule priority); si aún falta alguna condición, la regla se omite y se vuelve a comprobar en la siguiente pasada."
+    }
+  ],
+  "facts": [
+    {
+      "id": "person_ahead",
+      "label": {
+        "en": "a person is ahead",
+        "es": "hay una persona delante"
+      },
+      "initial": true
+    },
+    {
+      "id": "battery_low",
+      "label": {
+        "en": "battery is low",
+        "es": "la batería está baja"
+      },
+      "initial": false
+    },
+    {
+      "id": "slow",
+      "label": {
+        "en": "robot must slow down",
+        "es": "el robot debe reducir la velocidad"
+      },
+      "initial": false
+    },
+    {
+      "id": "charging",
+      "label": {
+        "en": "robot is charging",
+        "es": "el robot está cargando"
+      },
+      "initial": false
+    },
+    {
+      "id": "seek_charger",
+      "label": {
+        "en": "robot must seek a charger",
+        "es": "el robot debe buscar un cargador"
+      },
+      "initial": false
+    },
+    {
+      "id": "wait",
+      "label": {
+        "en": "robot must wait",
+        "es": "el robot debe esperar"
+      },
+      "initial": false
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "label": {
+        "en": "If a person is ahead → slow down",
+        "es": "Si hay una persona delante → reducir la velocidad"
+      },
+      "if": [
+        "person_ahead"
+      ],
+      "add": [
+        "slow"
+      ],
+      "action": {
+        "en": "slow down",
+        "es": "reducir la velocidad"
+      }
+    },
+    {
+      "id": "r2",
+      "label": {
+        "en": "If the battery is low → charge",
+        "es": "Si la batería está baja → cargar"
+      },
+      "if": [
+        "battery_low"
+      ],
+      "add": [
+        "charging"
+      ],
+      "action": {
+        "en": "charge",
+        "es": "cargar"
+      }
+    },
+    {
+      "id": "r3",
+      "label": {
+        "en": "If the battery is low AND the robot slows down → seek a charger",
+        "es": "Si la batería está baja Y el robot reduce la velocidad → buscar un cargador"
+      },
+      "if": [
+        "battery_low",
+        "slow"
+      ],
+      "add": [
+        "seek_charger"
+      ],
+      "action": {
+        "en": "seek a charger",
+        "es": "buscar un cargador"
+      }
+    },
+    {
+      "id": "r4",
+      "label": {
+        "en": "If a person is ahead → wait",
+        "es": "Si hay una persona delante → esperar"
+      },
+      "if": [
+        "person_ahead"
+      ],
+      "add": [
+        "wait"
+      ],
+      "action": {
+        "en": "wait",
+        "es": "esperar"
+      }
+    }
+  ]
+}

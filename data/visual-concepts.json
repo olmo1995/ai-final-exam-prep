@@ -964,7 +964,10 @@
         "astar"
       ],
       "traces": [
-        "search-ucs-paper-b"
+        "search-ucs-paper-b",
+        "rules-forward-paper-b",
+        "rules-forward-paper-c",
+        "planning-deliver-paper-b"
       ],
       "icon": "rule",
       "title": {

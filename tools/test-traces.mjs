@@ -225,6 +225,48 @@ Object.entries(EXPECTED_CODE).forEach(([id, expected]) => {
   ok(built.steps.every((x) => x.narration && x.narration.en && x.narration.es), id + ': every step has bilingual narration');
 });
 
+
+// ---- phase 3: rules & planning
+const i18nSrc = fs.readFileSync("assets/i18n.js", "utf8");
+let missingKey = null;
+for (const [id, scn] of Object.entries(scenarios)) {
+  if (scn.kind === "code") continue;
+  const built = Traces.build(scn);
+  for (const st of built.steps) {
+    if (scn.kind !== "code" && st.narrationKey && !i18nSrc.includes("'" + st.narrationKey + "'")) { missingKey = id + ": " + st.narrationKey; break; }
+    (st.calc || []).forEach((c) => { if (c.labelKey && !i18nSrc.includes("'" + c.labelKey + "'")) missingKey = id + ": " + c.labelKey; });
+  }
+  if (missingKey) break;
+}
+ok(!missingKey, "every generated narration/calc key exists in the EN/ES dictionary", missingKey || "all present");
+
+const rulesB = s("rules-forward-paper-b");
+if (!rulesB) ok(false, "rules-forward-paper-b exists");
+else {
+  const built = Traces.build(rulesB);
+  ok(built.steps.some((x) => x.kind === "ruleCheck"), "rules trace shows condition checks");
+  ok(built.steps.some((x) => x.kind === "ruleFire"), "rules trace fires at least one rule");
+  ok(built.steps[built.steps.length - 1].kind === "rulesDone", "rules trace ends with the chaining result");
+  ok((built.answer.fired || []).length >= 1 && (built.answer.actions || []).length >= 1, "rules trace infers at least one action", JSON.stringify(built.answer.fired));
+}
+const rulesC = s("rules-forward-paper-c");
+if (!rulesC) ok(false, "rules-forward-paper-c exists");
+else {
+  const built = Traces.build(rulesC);
+  ok((built.answer.fired || []).length >= 1, "Paper C rules trace fires rules", JSON.stringify(built.answer.fired));
+  ok(built.steps.length >= 6, "Paper C rules trace is detailed", built.steps.length + " steps");
+}
+const plan = s("planning-deliver-paper-b");
+if (!plan) ok(false, "planning-deliver-paper-b exists");
+else {
+  const built = Traces.build(plan);
+  ok(built.answer.goalMet === true, "planning trace reaches the goal");
+  ok(JSON.stringify(built.answer.plan.map((x) => x.en || x)) .length > 0 && (built.answer.plan || []).length === (plan.plan || []).length, "planning trace executes the whole plan", (built.answer.plan || []).length + " actions");
+  ok(built.steps.some((x) => x.kind === "planCheck") && built.steps.some((x) => x.kind === "planAct"), "planning trace shows preconditions and effects");
+  const last = built.steps[built.steps.length - 1];
+  ok(last.kind === "planDone", "planning trace ends with the goal result");
+}
+
 if (fails.length) {
   console.log(`\n✗ ${fails.length} failing check(s)`);
   fails.forEach((f) => console.log('  - ' + f));

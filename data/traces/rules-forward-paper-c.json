@@ -1,0 +1,131 @@
+{
+  "id": "rules-forward-paper-c",
+  "kind": "rules",
+  "module": "m06",
+  "papers": [
+    "Paper C §I.1",
+    "Paper B §I.6"
+  ],
+  "questionIds": [
+    "pc-mcq-01",
+    "pb-mcq-06"
+  ],
+  "title": {
+    "en": "Rule-based inference fires IF–THEN rules",
+    "es": "La inferencia basada en reglas (rule-based inference) dispara reglas SI–ENTONCES"
+  },
+  "subtitle": {
+    "en": "New facts satisfy the next rule condition through forward chaining",
+    "es": "Hechos nuevos cumplen la condición (condition) de la regla siguiente mediante encadenamiento hacia delante (forward chaining)"
+  },
+  "question": {
+    "en": "Which rules does forward chaining fire, and what do they infer?",
+    "es": "¿Qué reglas dispara el encadenamiento hacia delante y qué infieren?"
+  },
+  "assumptions": [
+    {
+      "en": "A rule fires only when all its conditions are already known; fired rules never fire twice, so the process stops when no rule adds a new fact.",
+      "es": "Una regla se dispara solo cuando todas sus condiciones (condition) ya se conocen; una regla disparada no se repite, así que el proceso termina cuando ninguna regla añade un hecho nuevo."
+    },
+    {
+      "en": "Rules are checked in the listed order, which is their rule priority; a fact inferred earlier can satisfy a later condition in the same pass.",
+      "es": "Las reglas se comprueban en el orden indicado, que es su prioridad de reglas (rule priority); un hecho inferido antes puede cumplir la condición de una regla posterior en la misma pasada."
+    }
+  ],
+  "facts": [
+    {
+      "id": "congestion_ahead",
+      "label": {
+        "en": "traffic congestion is ahead",
+        "es": "hay congestión de tráfico delante"
+      },
+      "initial": true
+    },
+    {
+      "id": "road_wet",
+      "label": {
+        "en": "the road is wet",
+        "es": "la carretera está mojada"
+      },
+      "initial": false
+    },
+    {
+      "id": "choose_side_road",
+      "label": {
+        "en": "a side road is chosen",
+        "es": "se elige una carretera secundaria"
+      },
+      "initial": false
+    },
+    {
+      "id": "increase_distance",
+      "label": {
+        "en": "the following distance is increased",
+        "es": "se aumenta la distancia de seguridad"
+      },
+      "initial": false
+    },
+    {
+      "id": "report_delay",
+      "label": {
+        "en": "the delay is reported",
+        "es": "se notifica el retraso"
+      },
+      "initial": false
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "label": {
+        "en": "If congestion is ahead → choose a side road",
+        "es": "Si hay congestión delante → elegir una carretera secundaria"
+      },
+      "if": [
+        "congestion_ahead"
+      ],
+      "add": [
+        "choose_side_road"
+      ],
+      "action": {
+        "en": "choose a side road",
+        "es": "elegir una carretera secundaria"
+      }
+    },
+    {
+      "id": "r2",
+      "label": {
+        "en": "If the road is wet → increase the following distance",
+        "es": "Si la carretera está mojada → aumentar la distancia de seguridad"
+      },
+      "if": [
+        "road_wet"
+      ],
+      "add": [
+        "increase_distance"
+      ],
+      "action": {
+        "en": "increase the following distance",
+        "es": "aumentar la distancia de seguridad"
+      }
+    },
+    {
+      "id": "r3",
+      "label": {
+        "en": "If congestion is ahead AND a side road is chosen → report the delay",
+        "es": "Si hay congestión delante Y se elige una carretera secundaria → notificar el retraso"
+      },
+      "if": [
+        "congestion_ahead",
+        "choose_side_road"
+      ],
+      "add": [
+        "report_delay"
+      ],
+      "action": {
+        "en": "report the delay",
+        "es": "notificar el retraso"
+      }
+    }
+  ]
+}

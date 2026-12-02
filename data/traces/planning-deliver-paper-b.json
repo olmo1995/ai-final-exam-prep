@@ -1,0 +1,129 @@
+{
+  "id": "planning-deliver-paper-b",
+  "kind": "planning",
+  "module": "m06",
+  "papers": [
+    "Paper B §I.7",
+    "Paper C §I.6"
+  ],
+  "questionIds": [
+    "pb-mcq-07",
+    "pc-mcq-06"
+  ],
+  "title": {
+    "en": "Plan: collect, then deliver",
+    "es": "Plan: recoger y después entregar"
+  },
+  "subtitle": {
+    "en": "Preconditions checked before every action; effects update the state",
+    "es": "Precondiciones (preconditions) comprobadas antes de cada acción; los efectos (effects) actualizan el estado"
+  },
+  "question": {
+    "en": "Which actions are legal, in what order, and why?",
+    "es": "¿Qué acciones son legales, en qué orden y por qué?"
+  },
+  "assumptions": [
+    {
+      "en": "An action is legal only when all its preconditions hold; its effects are applied immediately.",
+      "es": "Una acción es legal solo si se cumplen todas sus precondiciones (preconditions); sus efectos (effects) se aplican de inmediato."
+    }
+  ],
+  "facts": [
+    {
+      "id": "at_library",
+      "label": {
+        "en": "robot is at the library",
+        "es": "el robot está en la biblioteca"
+      },
+      "initial": true
+    },
+    {
+      "id": "package_at_library",
+      "label": {
+        "en": "package is at the library",
+        "es": "el paquete está en la biblioteca"
+      },
+      "initial": true
+    },
+    {
+      "id": "has_package",
+      "label": {
+        "en": "robot is carrying the package",
+        "es": "el robot lleva el paquete"
+      },
+      "initial": false
+    },
+    {
+      "id": "at_classroom",
+      "label": {
+        "en": "robot is at the classroom",
+        "es": "el robot está en el aula"
+      },
+      "initial": false
+    },
+    {
+      "id": "delivered",
+      "label": {
+        "en": "package delivered",
+        "es": "paquete entregado"
+      },
+      "initial": false
+    }
+  ],
+  "actions": [
+    {
+      "id": "pick",
+      "label": {
+        "en": "Pick up the package",
+        "es": "Recoger el paquete"
+      },
+      "pre": [
+        "at_library",
+        "package_at_library"
+      ],
+      "add": [
+        "has_package"
+      ],
+      "del": []
+    },
+    {
+      "id": "move",
+      "label": {
+        "en": "Move to the classroom",
+        "es": "Ir al aula"
+      },
+      "pre": [
+        "has_package"
+      ],
+      "add": [
+        "at_classroom"
+      ],
+      "del": [
+        "at_library"
+      ]
+    },
+    {
+      "id": "deliver",
+      "label": {
+        "en": "Deliver the package",
+        "es": "Entregar el paquete"
+      },
+      "pre": [
+        "has_package",
+        "at_classroom"
+      ],
+      "add": [
+        "delivered"
+      ],
+      "del": []
+    }
+  ],
+  "plan": [
+    "pick",
+    "move",
+    "deliver"
+  ],
+  "goal": [
+    "delivered"
+  ]
+}

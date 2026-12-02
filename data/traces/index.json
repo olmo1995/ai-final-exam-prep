@@ -491,6 +491,75 @@
         "en": "Paper C §IV.1: the same rules in the opposite order",
         "es": "Paper C §IV.1: las mismas reglas en orden inverso"
       }
+    },
+    {
+      "id": "rules-forward-paper-b",
+      "file": "data/traces/rules-forward-paper-b.json",
+      "module": "m06",
+      "kind": "rules",
+      "method": "rules",
+      "papers": [
+        "Paper B §I.6",
+        "Paper B §I.7"
+      ],
+      "questionIds": [
+        "pb-mcq-06",
+        "pc-mcq-07"
+      ],
+      "title": {
+        "en": "Forward chaining fires rules",
+        "es": "El encadenamiento hacia delante (forward chaining) dispara reglas"
+      },
+      "subtitle": {
+        "en": "Facts and IF–THEN rules, fired one at a time",
+        "es": "Hechos y reglas SI–ENTONCES (IF–THEN), disparadas una a una"
+      }
+    },
+    {
+      "id": "rules-forward-paper-c",
+      "file": "data/traces/rules-forward-paper-c.json",
+      "module": "m06",
+      "kind": "rules",
+      "method": "rules",
+      "papers": [
+        "Paper C §I.1",
+        "Paper B §I.6"
+      ],
+      "questionIds": [
+        "pc-mcq-01",
+        "pb-mcq-06"
+      ],
+      "title": {
+        "en": "Rule-based inference fires IF–THEN rules",
+        "es": "La inferencia basada en reglas (rule-based inference) dispara reglas SI–ENTONCES"
+      },
+      "subtitle": {
+        "en": "New facts satisfy the next rule condition through forward chaining",
+        "es": "Hechos nuevos cumplen la condición (condition) de la regla siguiente mediante encadenamiento hacia delante (forward chaining)"
+      }
+    },
+    {
+      "id": "planning-deliver-paper-b",
+      "file": "data/traces/planning-deliver-paper-b.json",
+      "module": "m06",
+      "kind": "planning",
+      "method": "planning",
+      "papers": [
+        "Paper B §I.7",
+        "Paper C §I.6"
+      ],
+      "questionIds": [
+        "pb-mcq-07",
+        "pc-mcq-06"
+      ],
+      "title": {
+        "en": "Plan: collect, then deliver",
+        "es": "Plan: recoger y después entregar"
+      },
+      "subtitle": {
+        "en": "Preconditions checked before every action; effects update the state",
+        "es": "Precondiciones (preconditions) comprobadas antes de cada acción; los efectos (effects) actualizan el estado"
+      }
     }
   ]
 }
