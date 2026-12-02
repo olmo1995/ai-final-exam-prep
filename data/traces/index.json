@@ -248,11 +248,11 @@
       ],
       "title": {
         "en": "Bayes then expected utility",
-        "es": "Bayes y después utilidad esperada"
+        "es": "Bayes y luego la utilidad esperada"
       },
       "subtitle": {
         "en": "Paper B §III.4: prior 0.30, P(wet | rain) 0.70, P(wet | no rain) 0.20; outdoor 3/10, corridor 8/6",
-        "es": "Paper B §III.4: prior 0.30, P(mojada | lluvia) 0.70, P(mojada | no lluvia) 0.20; exterior 3/10, pasillo 8/6"
+        "es": "Paper B §III.4: a priori 0.30, P(mojada | lluvia) 0.70, P(mojada | no lluvia) 0.20; exterior 3/10, pasillo 8/6"
       },
       "alsoModules": [
         "m08"
@@ -276,7 +276,7 @@
       },
       "subtitle": {
         "en": "Paper C §III.4: prior 0.40, P(wet | rain) 0.75, P(wet | no rain) 0.25; outdoor 3/9, corridor 7/6",
-        "es": "Paper C §III.4: prior 0.40, P(mojada | lluvia) 0.75, P(mojada | no lluvia) 0.25; exterior 3/9, pasillo 7/6"
+        "es": "Paper C §III.4: a priori 0.40, P(mojada | lluvia) 0.75, P(mojada | no lluvia) 0.25; exterior 3/9, pasillo 7/6"
       },
       "alsoModules": [
         "m08"
@@ -380,7 +380,7 @@
       ],
       "title": {
         "en": "Trace the A* ranking",
-        "es": "Traza de la clasificación A*"
+        "es": "Traza de la ordenación de candidatos A*"
       },
       "subtitle": {
         "en": "Paper C §IV.2: g + h for three frontier nodes",

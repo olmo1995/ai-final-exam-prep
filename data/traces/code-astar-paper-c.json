@@ -10,7 +10,7 @@
   ],
   "title": {
     "en": "Trace the A* ranking",
-    "es": "Traza de la clasificación A*"
+    "es": "Traza de la ordenación de candidatos A*"
   },
   "subtitle": {
     "en": "Paper C §IV.2: g + h for three frontier nodes",
@@ -18,7 +18,7 @@
   },
   "question": {
     "en": "What are the printed scores dictionary and the printed best node?",
-    "es": "¿Cuáles son el diccionario de puntuaciones impreso y el mejor nodo impreso?"
+    "es": "¿Cuál es el diccionario de puntuaciones impreso y cuál es el mejor nodo impreso?"
   },
   "assumptions": [
     {

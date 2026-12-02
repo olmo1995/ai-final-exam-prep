@@ -2,16 +2,22 @@
   "id": "prob-bayes-paper-b",
   "kind": "prob",
   "module": "m07",
-  "alsoModules": ["m08"],
-  "papers": ["Paper B §III.4"],
-  "questionIds": ["pb-calc-04"],
+  "alsoModules": [
+    "m08"
+  ],
+  "papers": [
+    "Paper B §III.4"
+  ],
+  "questionIds": [
+    "pb-calc-04"
+  ],
   "title": {
     "en": "Bayes then expected utility",
-    "es": "Bayes y después utilidad esperada"
+    "es": "Bayes y luego la utilidad esperada"
   },
   "subtitle": {
     "en": "Paper B §III.4: prior 0.30, P(wet | rain) 0.70, P(wet | no rain) 0.20; outdoor 3/10, corridor 8/6",
-    "es": "Paper B §III.4: prior 0.30, P(mojada | lluvia) 0.70, P(mojada | no lluvia) 0.20; exterior 3/10, pasillo 8/6"
+    "es": "Paper B §III.4: a priori 0.30, P(mojada | lluvia) 0.70, P(mojada | no lluvia) 0.20; exterior 3/10, pasillo 8/6"
   },
   "question": {
     "en": "What is P(rain | wet road), and which route has the higher expected utility?",
@@ -31,21 +37,33 @@
       "es": "Las utilidades son los valores del Paper B §III.4: exterior 3 si llueve / 10 si no llueve, pasillo 8 si llueve / 6 si no llueve."
     }
   ],
-  "hypothesis": { "en": "rain", "es": "lluvia" },
-  "evidence": { "en": "wet road", "es": "carretera mojada" },
+  "hypothesis": {
+    "en": "rain",
+    "es": "lluvia"
+  },
+  "evidence": {
+    "en": "wet road",
+    "es": "carretera mojada"
+  },
   "prior": 0.3,
   "likelihoodGivenHyp": 0.7,
   "likelihoodGivenNotHyp": 0.2,
   "actions": [
     {
       "id": "outdoor",
-      "label": { "en": "Outdoor route", "es": "Ruta exterior" },
+      "label": {
+        "en": "Outdoor route",
+        "es": "Ruta exterior"
+      },
       "utilityIfHyp": 3,
       "utilityIfNotHyp": 10
     },
     {
       "id": "corridor",
-      "label": { "en": "Covered corridor", "es": "Pasillo cubierto" },
+      "label": {
+        "en": "Covered corridor",
+        "es": "Pasillo cubierto"
+      },
       "utilityIfHyp": 8,
       "utilityIfNotHyp": 6
     }

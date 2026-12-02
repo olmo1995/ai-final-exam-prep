@@ -701,7 +701,7 @@ pre.code .cap { color: #8fa0c9; font-family: var(--sans); font-size: .74rem; dis
 .q-cell { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
 .q-cell.active { border-color: var(--accent); background: var(--accent-soft); }
 .q-cell.warn { border-color: var(--warn); background: var(--warn-soft); }
-.q-cell-title { font-size: .68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.q-cell-title { font-size: .68rem; color: var(--muted); font-weight: 700; letter-spacing: .03em; }
 .q-cell-val { font-family: var(--mono); font-weight: 800; font-size: 1rem; }
 .td-row { display: grid; grid-template-columns: minmax(96px, 1fr) 1.4fr auto; gap: 8px; align-items: center; font-size: .8rem; }
 .td-label { color: var(--text-soft); }

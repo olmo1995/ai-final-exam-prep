@@ -451,6 +451,18 @@
     const ev = round(j1 + j2);
     const post = round(j1 / ev);
     const npost = round(j2 / ev);
+    const postRaw = j1 / ev;
+    const npostRaw = j2 / ev;
+    const ratio = (num, den) => {
+      const k = 10000;
+      let a = Math.round(num * k), b = Math.round(den * k);
+      const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+      const g = gcd(a, b) || 1;
+      a /= g; b /= g;
+      return b === 1 ? String(a) : a + '/' + b;
+    };
+    const postExpr = Math.abs(postRaw - post) < 1e-12 ? String(post) : ratio(j1, ev);
+    const npostExpr = Math.abs(npostRaw - npost) < 1e-12 ? String(npost) : ratio(j2, ev);
     const H = scn.hypothesis, E = scn.evidence;
     const push = (o) => steps.push(o);
     push({
@@ -489,12 +501,12 @@
     });
     const eus = {};
     scn.actions.forEach((a) => {
-      const eu = round(post * a.utilityIfHyp + npost * a.utilityIfNotHyp);
+      const eu = round(postRaw * a.utilityIfHyp + npostRaw * a.utilityIfNotHyp);
       eus[a.id] = eu;
       push({
         kind: 'probEU', phase: 'run', action: a.id,
         narrationKey: 'trace.prob.eu', params: { action: a.label, post: post, npost: npost, uh: a.utilityIfHyp, un: a.utilityIfNotHyp, eu: eu },
-        calc: [{ labelKey: 'calc.eu', labelParams: { action: a.label }, expr: post + ' × ' + a.utilityIfHyp + ' + ' + npost + ' × ' + a.utilityIfNotHyp, value: eu }],
+        calc: [{ labelKey: 'calc.eu', labelParams: { action: a.label }, expr: postExpr + ' × ' + a.utilityIfHyp + ' + ' + npostExpr + ' × ' + a.utilityIfNotHyp, value: eu }],
         state: { prior: p, posterior: post, j1: j1, j2: j2, evidence: ev, eus: Object.assign({}, eus), best: null },
       });
     });
@@ -504,7 +516,7 @@
     push({
       kind: 'probChoice', phase: 'run', action: best,
       narrationKey: 'trace.prob.choice', params: { action: bestAction.label, eu: eus[best] },
-      calc: scn.actions.map((a) => ({ labelKey: 'calc.eu', labelParams: { action: a.label }, expr: post + ' × ' + a.utilityIfHyp + ' + ' + npost + ' × ' + a.utilityIfNotHyp, value: eus[a.id] })),
+      calc: scn.actions.map((a) => ({ labelKey: 'calc.eu', labelParams: { action: a.label }, expr: postExpr + ' × ' + a.utilityIfHyp + ' + ' + npostExpr + ' × ' + a.utilityIfNotHyp, value: eus[a.id] })),
       state: { prior: p, posterior: post, j1: j1, j2: j2, evidence: ev, eus: Object.assign({}, eus), best: best },
     });
     push({

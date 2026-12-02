@@ -270,6 +270,8 @@
         </div>`).join('')}</div>` : ''}
       ${(scn.assumptions || []).length ? `<div class="section-title"><h2>${esc(T('visual.assumptions'))}</h2></div>
         <div class="card pad"><ul class="small" style="margin:0;padding-left:20px">${scn.assumptions.map((a) => `<li>${inline(P(a))}</li>`).join('')}</ul></div>` : ''}
+      ${scn.conclusion ? `<div class="section-title"><h2>${esc(T('visual.decision'))}</h2></div>
+        <div class="card pad"><p class="small" style="margin:0">${inline(P(scn.conclusion))}</p></div>` : ''}
     `;
 
     let i = 0;
@@ -440,6 +442,7 @@
 
   /* ---------------------------------------------------------- phase 2 stages */
   const sig = (z) => 1 / (1 + Math.exp(-z));
+  const pyFmt = (v) => (typeof v === 'number' && Number.isInteger(v) ? v.toFixed(1) : fmt(v));
   const R = (x) => (typeof x === 'number' ? Math.round(x * 10000) / 10000 : x);
 
   function locParams(params) {
@@ -473,10 +476,12 @@
     const st = step.state || {};
     const active = step.kind || '';
     const H = P(scn.hypothesis), E = P(scn.evidence);
-    const card = (key, title, inner) => `<div class="prob-card${active.indexOf(key) >= 0 ? ' active' : ''}">
+    const card = (isActive, title, inner) => `<div class="prob-card${isActive ? ' active' : ''}">
       <div class="prob-card-title">${esc(title)}</div>${inner}</div>`;
     const belief = `${bar(T('visual.prior') + ': P(' + H + ')', scn.prior)}
       ${st.posterior != null ? bar(T('visual.posterior') + ': P(' + H + ' | ' + E + ')', st.posterior, 'accent') : ''}`;
+    const beliefActive = active === 'probPrior';
+    const evActive = /probLikelihood|probJoint|probEvidence|probPosterior/.test(active);
     const evidence = `${bar('P(' + E + ' | ' + H + ')', scn.likelihoodGivenHyp)}
       ${bar('P(' + E + ' | not ' + H + ')', scn.likelihoodGivenNotHyp)}
       ${st.j1 != null ? bar('P(' + E + ' & ' + H + ')', st.j1) : ''}
@@ -490,9 +495,9 @@
         <span class="eu-val">${v == null ? '—' : esc(fmt(v))}</span></div>`;
     }).join('');
     return `<div class="prob-stage">
-      ${card('probPrior', T('visual.prior') + ' → ' + T('visual.posterior'), belief)}
-      ${card('probLikelihood', T('visual.likelihood') + ' / ' + T('visual.evidence'), evidence)}
-      <div class="prob-card${active.indexOf('probEU') >= 0 || active.indexOf('probChoice') >= 0 || active.indexOf('probDone') >= 0 ? ' active' : ''}">
+      ${card(beliefActive, T('visual.prior') + ' → ' + T('visual.posterior'), belief)}
+      ${card(evActive, T('visual.likelihood') + ' / ' + T('visual.evidence'), evidence)}
+      <div class="prob-card${/probEU|probChoice|probDone/.test(active) ? ' active' : ''}">
         <div class="prob-card-title">${esc(T('visual.expectedUtility'))}</div>${eu}
         ${st.best ? `<div class="prob-best">${esc(T('visual.bestAction'))}: <b>${esc(P((scn.actions.find((a) => a.id === st.best) || {}).label))}</b></div>` : ''}
       </div>
@@ -529,7 +534,7 @@
     const d = scn.params;
     const W = 700, Hh = 360, x0 = 46, x1 = 664, y0 = 316, y1 = 40;
     const mapX = (z) => x0 + ((Math.max(-6, Math.min(6, z)) + 6) / 12) * (x1 - x0);
-    const mapY = (p) => y0 + ((1 - Math.max(0, Math.min(1, p))) * (y1 - y0));
+    const mapY = (p) => y0 + (Math.max(0, Math.min(1, p)) * (y1 - y0));
     let path = '';
     for (let k = 0; k <= 60; k++) {
       const z = -6 + (k * 12) / 60;
@@ -579,7 +584,7 @@
     if (idx < 0 || i < idx || !built.answer) return null;
     const a = built.answer;
     return [
-      { k: 'w, b', v: fmt(a.w) + ' , ' + fmt(a.b) },
+      { k: T('calc.wNew') + ', ' + T('calc.bNew'), v: fmt(a.w) + ', ' + fmt(a.b) },
       { k: T('visual.prediction'), v: T('visual.newProbability', { v: fmt(a.newP) }) },
       { k: T('visual.decision'), v: a.direction === 'down' ? 'p ↓' : 'p ↑' },
     ];
@@ -627,7 +632,7 @@
     if (idx < 0 || i < idx || !built.answer) return null;
     const a = built.answer;
     return [
-      { k: T('visual.target'), v: fmt(a.target) },
+      { k: T('visual.target'), v: pyFmt(a.target) },
       { k: 'Q(s, a)', v: fmt(a.Q) },
       { k: T('visual.decision'), v: a.direction === 'up' ? 'Q ↑' : 'Q ↓' },
     ];

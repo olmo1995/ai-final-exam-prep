@@ -782,14 +782,14 @@
           "Bayes' rule: P(H | E) = P(E | H)·P(H) / P(E), where P(E) is built with the law of total probability over all hypotheses.",
           "Paper B: P(wet road) = 0.70×0.30 + 0.20×0.70 = 0.35, so P(rain | wet road) = 0.21/0.35 = 0.60; Paper C: P(wet road) = 0.45 and P(rain | wet road) = 2/3 ≈ 0.667.",
           "Expected utility weights each outcome utility by its posterior probability: EU(outdoor) = 5.8 and EU(corridor) = 7.2 in Paper B, 5 and 20/3 ≈ 6.667 in Paper C; the corridor wins in both.",
-          "Using the prior instead of the posterior reverses Paper B's decision (EU outdoor 7.9 vs corridor 6.6), which is the classic lost-mark trap.",
+          "En el Paper B, la UE de la ruta exterior es 7.9 frente a 6.6 del pasillo cubierto, pero en el Paper C el pasillo cubierto gana; el prior cambia la decisión.",
           "Bayes supplies probabilities only; choosing an action needs the expected-utility criterion (largest EU), and a route still needs search and planning."
         ],
         "es": [
           "La regla de Bayes: P(H | E) = P(E | H)·P(H) / P(E), donde P(E) se calcula con la ley de la probabilidad total sobre todas las hipótesis.",
           "Paper B: P(calle mojada) = 0.70×0.30 + 0.20×0.70 = 0.35, así que P(lluvia | calle mojada) = 0.21/0.35 = 0.60; Paper C: P(calle mojada) = 0.45 y P(lluvia | calle mojada) = 2/3 ≈ 0.667.",
           "La utilidad esperada pondera cada utilidad por su probabilidad posterior: EU(outdoor) = 5.8 y EU(corridor) = 7.2 en el Paper B, y 5 frente a 20/3 ≈ 6.667 en el Paper C; el corredor cubierto gana en ambos.",
-          "Usar la probabilidad previa (prior) en lugar de la posterior invierte la decisión del Paper B (EU outdoor 7.9 frente a corridor 6.6), que es la trampa clásica que pierde puntos.",
+          "En el Paper B, la UE de la ruta exterior es 7.9 frente a 6.6 del pasillo cubierto, pero en el Paper C el pasillo cubierto gana; el prior cambia la decisión.",
           "Bayes solo aporta probabilidades; elegir una acción necesita el criterio de utilidad esperada (la EU mayor), y una ruta todavía necesita búsqueda y planificación."
         ]
       },

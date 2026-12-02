@@ -172,6 +172,10 @@ const expectProb = (id, { posterior, eus, best, tol = 0.002 }) => {
 };
 expectProb('prob-bayes-paper-b', { posterior: 0.6, eus: { outdoor: 5.8, corridor: 7.2 }, best: 'corridor' });
 expectProb('prob-bayes-paper-c', { posterior: 0.6667, eus: { outdoor: 5, corridor: 6.6667 }, best: 'corridor' });
+{
+  const a = Traces.build(s('prob-bayes-paper-c')).answer;
+  ok(Math.abs(a.eus.outdoor - 5) < 1e-9, 'prob-bayes-paper-c: EU(outdoor) is exactly 5 (official key)', 'got ' + a.eus.outdoor);
+}
 
 // ---- phase 2: logistic regression
 const expectLogistic = (id, { w, b, direction }) => {
